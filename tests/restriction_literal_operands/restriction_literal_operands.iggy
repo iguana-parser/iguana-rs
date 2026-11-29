@@ -1,0 +1,22 @@
+grammar RestrictionLiteralOperands
+
+S = Unary+
+
+Unary
+  = Op Unary
+  | Name \ "if"
+  | Number
+
+Op = "+" !>> "+" | "++"
+
+@Regex
+Name = [0-9] !<< [a-zA-Z]+ \ "Digit" !>> [0-9] !>> '+'
+
+@Regex
+Number = Digit+
+
+@Regex
+Digit = [0-9]
+
+@Layout @Regex
+WS = [\ ]*

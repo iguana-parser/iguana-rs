@@ -9,8 +9,8 @@ use crate::{
     grammar::{
         regex::Regex,
         symbols::{
-            Definition, DefinitionId, Expr, Identifier, Nonterminal, RestrictionOperand,
-            Restrictions, Symbol, Terminal,
+            Definition, DefinitionId, Expr, Identifier, Literal, Nonterminal, RestrictionOperand,
+            Symbol, Terminal,
         },
         transformations::{
             ebnf_to_bnf, exact_keyword_match, exclude_desugaring, layout_insertion,
@@ -206,6 +206,13 @@ impl GrammarDef {
         create_symbol_table(&self.syntax_rules, &self.lexical_rules).1
     }
 
+    /// The lexical rule that `id` refers to, or `None` if `id` refers to a
+    /// syntax rule. `create_symbol_table` numbers the lexical rules first, in
+    /// order, and the syntax rules after them.
+    pub fn lexical_rule(&self, id: DefinitionId) -> Option<&LexicalRule> {
+        self.lexical_rules.get(usize::from(id.0))
+    }
+
     pub fn resolve(self) -> GrammarDef {
         let symbol_table = self.symbol_table();
         let (syntax_rules, lexical_rules) =
@@ -368,7 +375,9 @@ pub fn create_symbol_table(
 
 /// Converts string literals (e.g., `"+"`) in syntax rules into terminal references
 /// and generates corresponding lexical rules. Specifically:
-/// 1. Converts each `Symbol::Literal` into a `Symbol::Identifier` referencing a terminal
+/// 1. Converts each `Symbol::Literal` into a `Symbol::Identifier` referencing a terminal,
+///    and each literal restriction operand, such as `"+"` in `"+" !>> "+"`, into a
+///    reference to the terminal of the literal
 /// 2. Creates a lexical rule that matches the literal string exactly
 ///
 /// The name of the terminal is the same as the string literal.
@@ -400,19 +409,11 @@ fn add_lexical_rules(
                 symbol: Box::new(transformed),
             }
         }
-        Symbol::Literal(literal) => {
-            let terminal = literal.terminal();
-            let regex = literal.regex();
-            let terminal_name = terminal.name.clone();
-            if !added_terminals.contains(&terminal) {
-                added_terminals.insert(terminal.clone());
-                lexical_rules.push(LexicalRule::new(terminal, regex));
-            }
-            Symbol::Identifier(Identifier {
-                name: terminal_name,
-                definition: None,
-            })
-        }
+        Symbol::Literal(literal) => Symbol::Identifier(add_lexical_rule_for_literal(
+            &literal,
+            lexical_rules,
+            added_terminals,
+        )),
         Symbol::Group(symbols) => {
             let transformed_symbols = symbols
                 .into_iter()
@@ -471,10 +472,97 @@ fn add_lexical_rules(
             let transformed = add_lexical_rules(*symbol, lexical_rules, added_terminals);
             Symbol::Restricted {
                 symbol: Box::new(transformed),
-                restrictions,
+                restrictions: restrictions.map_operands(|operand| match operand {
+                    RestrictionOperand::Literal(literal) => RestrictionOperand::Identifier(
+                        add_lexical_rule_for_literal(&literal, lexical_rules, added_terminals),
+                    ),
+                    identifier @ RestrictionOperand::Identifier(_) => identifier,
+                }),
             }
         }
         _ => symbol,
+    }
+}
+
+/// Adds the lexical rule of the terminal of `literal`, unless an earlier
+/// literal added it, and returns a reference to the terminal.
+fn add_lexical_rule_for_literal(
+    literal: &Literal,
+    lexical_rules: &mut Vec<LexicalRule>,
+    added_terminals: &mut FxHashSet<Terminal>,
+) -> Identifier {
+    let terminal = literal.terminal();
+    let name = terminal.name.clone();
+    if added_terminals.insert(terminal.clone()) {
+        lexical_rules.push(LexicalRule::new(terminal, literal.regex()));
+    }
+    Identifier {
+        name,
+        definition: None,
+    }
+}
+
+/// In each lexical rule, replaces a restriction operand that is not a rule
+/// name with a reference to a lexical rule that matches the operand. For
+/// example, `[a-z]` in `Keyword = "if" !>> [a-z]` becomes a reference to the
+/// rule `[a-z]`, which the pass adds on first use.
+///
+/// The terminal of the added rule is:
+/// - for a character or a string, the terminal of its string literal, such as
+///   `"Digit"` for `"Digit"` and `"x"` for `'x'`. The rendering of the
+///   operand, `Digit`, can be the name of a rule in the grammar. A syntax
+///   literal with the same text has the same terminal, so the operand refers
+///   to its rule.
+/// - for any other operand, a terminal whose name is the rendering of the
+///   operand, such as `[a-z]`. The class rules of `exact_keyword_match` have
+///   the same names.
+fn add_lexical_rules_for_operands(mut lexical_rules: Vec<LexicalRule>) -> Vec<LexicalRule> {
+    let mut names: FxHashSet<String> = lexical_rules
+        .iter()
+        .map(|rule| rule.head.name.clone())
+        .collect();
+    let mut added = vec![];
+    for rule in &mut lexical_rules {
+        let operands = rule
+            .except
+            .iter_mut()
+            .chain(&mut rule.follow_restriction)
+            .chain(&mut rule.precede_restriction);
+        for operand in operands {
+            if matches!(operand, Regex::Identifier(_)) {
+                continue;
+            }
+            let terminal = match exact_text(operand) {
+                Some(text) => Literal::exact(text).terminal(),
+                None => Terminal::new(operand.to_string()),
+            };
+            let reference = Regex::Identifier(Identifier {
+                name: terminal.name.clone(),
+                definition: None,
+            });
+            let regex = std::mem::replace(operand, reference);
+            if names.insert(terminal.name.clone()) {
+                added.push(LexicalRule::new(terminal, regex));
+            }
+        }
+    }
+    lexical_rules.extend(added);
+    lexical_rules
+}
+
+/// The text that `regex` matches if it is a character or a sequence of
+/// characters, such as the regex of `"else"`.
+fn exact_text(regex: &Regex) -> Option<String> {
+    match regex {
+        Regex::Char(c) => Some(c.to_string()),
+        Regex::Seq(parts) => parts
+            .iter()
+            .map(|part| match part {
+                Regex::Char(c) => Some(*c),
+                _ => None,
+            })
+            .collect(),
+        _ => None,
     }
 }
 
@@ -504,6 +592,16 @@ fn resolve_identifiers(
                 }),
                 other => other,
             });
+            let operands = rule
+                .except
+                .iter_mut()
+                .chain(&mut rule.follow_restriction)
+                .chain(&mut rule.precede_restriction);
+            for operand in operands {
+                if let Regex::Identifier(identifier) = operand {
+                    identifier.definition = symbol_table.get(&identifier.name);
+                }
+            }
             rule
         })
         .collect();
@@ -575,32 +673,16 @@ fn resolve_identifier(symbol: Symbol, symbol_table: &SymbolTable) -> Symbol {
         Symbol::Restricted {
             symbol,
             restrictions,
-        } => {
-            let resolve = |operands: Vec<RestrictionOperand>| -> Vec<RestrictionOperand> {
-                operands
-                    .into_iter()
-                    .map(|operand| match operand {
-                        RestrictionOperand::Identifier(id) => {
-                            RestrictionOperand::Identifier(Identifier {
-                                definition: symbol_table.get(&id.name),
-                                name: id.name,
-                            })
-                        }
-                        literal @ RestrictionOperand::Literal(_) => literal,
-                    })
-                    .collect()
-            };
-            Symbol::Restricted {
-                symbol: Box::new(resolve_identifier(*symbol, symbol_table)),
-                restrictions: Restrictions {
-                    precede: resolve(restrictions.precede),
-                    excepts: resolve(restrictions.excepts),
-                    required: resolve(restrictions.required),
-                    follow: resolve(restrictions.follow),
-                    layout_aware_follow: resolve(restrictions.layout_aware_follow),
-                },
-            }
-        }
+        } => Symbol::Restricted {
+            symbol: Box::new(resolve_identifier(*symbol, symbol_table)),
+            restrictions: restrictions.map_operands(|operand| match operand {
+                RestrictionOperand::Identifier(id) => RestrictionOperand::Identifier(Identifier {
+                    definition: symbol_table.get(&id.name),
+                    name: id.name,
+                }),
+                literal @ RestrictionOperand::Literal(_) => literal,
+            }),
+        },
         Symbol::Exclude { symbol, labels } => Symbol::Exclude {
             symbol: Box::new(resolve_identifier(*symbol, symbol_table)),
             labels,
@@ -1020,6 +1102,7 @@ fn build_grammar(grammar_def: GrammarDef, dump: &[Phase]) -> Result<Grammar, Vec
         .map(|(i, r)| (r.head.name.clone(), i as u16))
         .collect();
     let syntax_rules = add_lexical_rules_for_literals(syntax_rules, &mut lexical_rules);
+    let lexical_rules = add_lexical_rules_for_operands(lexical_rules);
     let syntax_rules = restriction_dedup::transform(syntax_rules);
     let (_, symbol_table) = create_symbol_table(&syntax_rules, &lexical_rules);
     let (syntax_rules, lexical_rules) =
@@ -1753,7 +1836,8 @@ macro_rules! grammar_def {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::grammar::regex::Regex;
+    use crate::grammar::regex::{CharRange, Regex};
+    use crate::grammar::symbols::TerminalKind;
 
     #[test]
     fn condition_macros_compose_expressions_and_evaluate_arguments_once() {
@@ -1927,5 +2011,64 @@ mod tests {
         let errors = inline_regex_refs(vec![identifier, alias]).unwrap_err();
         assert_eq!(errors.len(), 1);
         assert!(errors[0].contains("`Alias` references `Identifier` inside a larger regex"));
+    }
+
+    /// In `Name = Digit !<< [a-z]+ \ "Digit" !>> [0-9] !>> '+'`, the operand
+    /// `"Digit"` refers to a new rule `"Digit"`, not to the rule `Digit`, and
+    /// `'+'` refers to the rule of the syntax literal `"+"`.
+    #[test]
+    fn lexical_operands_become_references_to_added_rules() {
+        let digits = Regex::char_class(
+            vec![CharRange {
+                start: '0',
+                end: '9',
+            }],
+            false,
+        );
+        let plus = Literal::exact("+");
+        let plus = LexicalRule::new(plus.terminal(), plus.regex());
+        let digit = lexical("Digit", digits.clone());
+        let mut name = lexical("Name", Regex::plus(Regex::range('a', 'z')));
+        name.precede_restriction = Some(reference("Digit"));
+        name.except = vec![Regex::exact_literal("Digit")];
+        name.follow_restriction = vec![digits.clone(), Regex::Char('+')];
+
+        let rules = add_lexical_rules_for_operands(vec![plus, digit, name]);
+
+        let name = find(&rules, "Name");
+        assert_eq!(name.precede_restriction, Some(reference("Digit")));
+        assert_eq!(names(&name.except), [r#""Digit""#]);
+        assert_eq!(names(&name.follow_restriction), ["[0-9]", r#""+""#]);
+        let heads: Vec<&str> = rules.iter().map(|rule| rule.head.name.as_str()).collect();
+        assert_eq!(heads, [r#""+""#, "Digit", "Name", r#""Digit""#, "[0-9]"]);
+        let digit_text = find(&rules, r#""Digit""#);
+        assert_eq!(digit_text.regex, Regex::exact_literal("Digit"));
+        assert_eq!(digit_text.head.kind, TerminalKind::Literal);
+        let digits_class = find(&rules, "[0-9]");
+        assert_eq!(digits_class.regex, digits);
+        assert_eq!(digits_class.head.kind, TerminalKind::LexicalRule);
+    }
+
+    /// In `Name = [a-z]+ !>> i"a+" !>> i"+"`, the operand `i"a+"` refers to a
+    /// new rule `[A a]+`, the rendering of its regex. The operand `i"+"`
+    /// refers to a new rule `"+"`, because its regex is the regex of `"+"`.
+    #[test]
+    fn ignore_case_lexical_operands_become_references_to_added_rules() {
+        let mut name = lexical("Name", Regex::plus(Regex::range('a', 'z')));
+        name.follow_restriction = vec![
+            Regex::ignore_case_literal("a+"),
+            Regex::ignore_case_literal("+"),
+        ];
+
+        let rules = add_lexical_rules_for_operands(vec![name]);
+
+        let name = find(&rules, "Name");
+        assert_eq!(names(&name.follow_restriction), ["[A a]+", r#""+""#]);
+        let a_plus = find(&rules, "[A a]+");
+        assert_eq!(a_plus.regex, Regex::ignore_case_literal("a+"));
+        assert_eq!(a_plus.head.kind, TerminalKind::LexicalRule);
+        let plus = find(&rules, r#""+""#);
+        assert_eq!(plus.regex, Regex::exact_literal("+"));
+        assert_eq!(plus.head.kind, TerminalKind::Literal);
     }
 }

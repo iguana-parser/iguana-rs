@@ -1,0 +1,11 @@
+(Start
+  WS
+  (S
+    (Unary+
+      (Unary Name)
+      WS
+      (Unary
+        (Op "+")
+        WS
+        (Unary Name))))
+  WS)

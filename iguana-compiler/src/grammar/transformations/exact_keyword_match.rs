@@ -77,8 +77,8 @@
 //!
 //! The fix is a restriction pair on each keyword, as in
 //! `[a-zA-Z_0-9] !<< "else" !>> [a-zA-Z_0-9]`. The notation is conceptual
-//! and is not valid Iggy syntax, because a restriction operand in Iggy is
-//! the name of a lexical rule, not a character class.
+//! and is not valid Iggy syntax, because the operand of a restriction in a
+//! syntax rule is a rule name or a string literal, not a character class.
 //!
 //! Writing the pair by hand for every keyword in the grammar is tedious,
 //! so Iguana automates it. With `@Identifier` on the identifier rules, the

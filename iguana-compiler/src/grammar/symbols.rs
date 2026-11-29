@@ -357,19 +357,36 @@ impl Restrictions {
             || !self.layout_aware_follow.is_empty()
     }
 
-    /// The identifiers of all restrictions. A literal operand has no
-    /// identifier and is skipped.
-    pub fn ids(&self) -> impl Iterator<Item = &Identifier> {
+    /// The restrictions with `f` applied to each operand.
+    pub fn map_operands(self, mut f: impl FnMut(RestrictionOperand) -> RestrictionOperand) -> Self {
+        let mut map =
+            |operands: Vec<RestrictionOperand>| operands.into_iter().map(&mut f).collect();
+        Restrictions {
+            precede: map(self.precede),
+            excepts: map(self.excepts),
+            required: map(self.required),
+            follow: map(self.follow),
+            layout_aware_follow: map(self.layout_aware_follow),
+        }
+    }
+
+    /// The operands of all restrictions.
+    pub fn operands(&self) -> impl Iterator<Item = &RestrictionOperand> {
         self.precede
             .iter()
             .chain(&self.excepts)
             .chain(&self.required)
             .chain(&self.follow)
             .chain(&self.layout_aware_follow)
-            .filter_map(|operand| match operand {
-                RestrictionOperand::Identifier(identifier) => Some(identifier),
-                RestrictionOperand::Literal(_) => None,
-            })
+    }
+
+    /// The identifiers of all restrictions. A literal operand has no
+    /// identifier and is skipped.
+    pub fn ids(&self) -> impl Iterator<Item = &Identifier> {
+        self.operands().filter_map(|operand| match operand {
+            RestrictionOperand::Identifier(identifier) => Some(identifier),
+            RestrictionOperand::Literal(_) => None,
+        })
     }
 }
 
@@ -784,8 +801,9 @@ pub enum RestrictionOperand {
 }
 
 impl RestrictionOperand {
-    /// The identifier of the operand. Panics on a literal, which validation
-    /// rejects (`check_restriction_targets`).
+    /// The identifier of the operand. Panics on a literal, which
+    /// `add_lexical_rules_for_literals` replaces with a reference to its
+    /// terminal.
     pub fn identifier(&self) -> &Identifier {
         match self {
             RestrictionOperand::Identifier(identifier) => identifier,
@@ -810,7 +828,9 @@ impl Display for RestrictionOperand {
 pub enum TerminalKind {
     /// A lexical rule, such as `Identifier`.
     LexicalRule,
-    /// A string literal in a syntax rule, such as `"else"`.
+    /// A string literal in a syntax rule, such as `"else"`, or a character or
+    /// string operand of a restriction in a lexical rule, such as `'+'` in
+    /// `Name = [a-z]+ !>> '+'`.
     Literal,
     /// A string literal in a syntax rule whose ASCII letters match in both
     /// cases, such as `i"select"`.

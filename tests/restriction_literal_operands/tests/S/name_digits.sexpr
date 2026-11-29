@@ -1,0 +1,6 @@
+(Start
+  WS
+  (S
+    (Unary+
+      (Unary Name)))
+  WS)

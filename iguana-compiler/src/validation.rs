@@ -12,7 +12,7 @@ use crate::generator::utils::is_rust_keyword;
 use crate::grammar::{
     def::{GrammarDef, LexicalRule, SyntaxRule},
     regex::Regex,
-    symbols::{Identifier, RestrictionOperand, Symbol, Terminal},
+    symbols::{DefinitionId, Identifier, Literal, RestrictionOperand, Symbol, Terminal},
 };
 use crate::spans::GrammarSpans;
 use crate::utils::{to_pascal_case, to_snake_case};
@@ -69,6 +69,7 @@ pub fn validate<'a>(grammar_def: &'a GrammarDef, spans: &GrammarSpans<'a>) -> Ve
     check_layout_is_not_an_identifier_rule(grammar_def, spans, &mut errors);
     check_string_literals_are_not_empty(grammar_def, spans, &mut errors);
     check_ignore_case_literals_have_letters(grammar_def, spans, &mut errors);
+    check_precede_operands_are_single_characters(grammar_def, spans, &mut errors);
     check_grammar_has_a_syntax_rule(grammar_def, &mut errors);
     errors
 }
@@ -270,9 +271,8 @@ fn check_unresolved_identifiers<'a>(
         }
     });
 
-    // Restrictions attached directly to lexical rules are resolved only after
-    // validation, so this check compares their names with the defined rule
-    // names.
+    // `for_each_identifier` does not visit the restrictions of lexical rules,
+    // so this check compares their names with the defined rule names.
     let defined = defined_names(grammar_def);
     for rule in &grammar_def.lexical_rules {
         for (_, operand) in lexical_restrictions(rule) {
@@ -407,12 +407,9 @@ impl RestrictionKind {
     }
 }
 
-/// - The operand of a restriction (`\`, `&`, `!>>`, `!>>>`, or `!<<`) must be
-///   a rule name. A string literal, such as `"+"` in `"+" !>> "+"`, is an
-///   error, and so are a character and a character class in a lexical rule,
-///   such as `[a-z]` in `Keyword = "if" !>> [a-z]`.
-/// - The operand of a restriction must refer to a lexical rule, because the
-///   scanner matches only lexical rules.
+/// - A rule name as the operand of a restriction (`\`, `&`, `!>>`, `!>>>`, or
+///   `!<<`) must refer to a lexical rule, because the scanner matches only
+///   lexical rules.
 /// - The operand of an except (`\`) or a required match (`&`) must refer to a
 ///   lexical rule without restrictions of its own, because both use only the
 ///   regex of their operand. For example, `Id \ Keyword` is an error when
@@ -446,53 +443,114 @@ fn check_restriction_targets<'a>(
             (RestrictionKind::Precede, &restrictions.precede),
         ] {
             for operand in operands {
-                match operand {
-                    RestrictionOperand::Identifier(identifier) => {
-                        if identifier.definition.is_some() {
-                            check_restriction_target(
-                                kind,
-                                identifier,
-                                &lexical_rules,
-                                spans,
-                                errors,
-                            );
-                        }
-                    }
-                    RestrictionOperand::Literal(_) => errors.push(GrammarError {
-                        message: format!(
-                            "{} must be a rule name: a string literal is not supported as a \
-                             restriction operand",
-                            kind.name()
-                        ),
-                        span: spans.restriction_operand(operand).span,
-                    }),
+                if let RestrictionOperand::Identifier(identifier) = operand
+                    && identifier.definition.is_some()
+                {
+                    check_restriction_target(kind, identifier, &lexical_rules, spans, errors);
                 }
             }
         }
     });
 
-    // Resolution does not assign definition IDs to restriction operands on
-    // lexical rules. Check only operands whose names belong to defined rules.
+    // Check only operands whose names belong to defined rules.
     // `check_unresolved_identifiers` reports missing names.
     let defined = defined_names(grammar_def);
     for rule in &grammar_def.lexical_rules {
         for (kind, operand) in lexical_restrictions(rule) {
-            match operand {
-                Regex::Identifier(identifier) => {
-                    if defined.contains(identifier.name.as_str()) {
-                        check_restriction_target(kind, identifier, &lexical_rules, spans, errors);
-                    }
-                }
-                _ => errors.push(GrammarError {
-                    message: format!(
-                        "{} must be a rule name: a character, a string, or a character class \
-                         is not supported as a restriction operand",
-                        kind.name()
-                    ),
-                    span: spans.restriction_regex(operand).span,
-                }),
+            if let Regex::Identifier(identifier) = operand
+                && defined.contains(identifier.name.as_str())
+            {
+                check_restriction_target(kind, identifier, &lexical_rules, spans, errors);
             }
         }
+    }
+}
+
+/// The operand of a precede restriction (`!<<`) must match only single
+/// characters, because the generated check matches the operand from the
+/// character before the restricted symbol. The operand can be:
+/// - a string literal of one character, such as `"."`
+/// - a character or a character class, such as `[a-z]`, in a lexical rule
+/// - a reference to a lexical rule whose regex matches only single
+///   characters, such as `Letter = [a-z] | '_'`
+///
+/// For example, `"ab" !<< Id` is an error.
+fn check_precede_operands_are_single_characters<'a>(
+    grammar_def: &'a GrammarDef,
+    spans: &GrammarSpans<'a>,
+    errors: &mut Vec<GrammarError>,
+) {
+    const MESSAGE: &str = "the operand of a precede restriction must match a single character";
+    grammar_def.for_each_symbol(&mut |symbol| {
+        let Symbol::Restricted { restrictions, .. } = symbol else {
+            return;
+        };
+        for operand in &restrictions.precede {
+            let single = match operand {
+                // An empty literal passes, because it is an error of
+                // `check_string_literals_are_not_empty`.
+                RestrictionOperand::Literal(literal) => literal.text().chars().count() <= 1,
+                // A name that does not refer to a lexical rule is an error of
+                // `check_restriction_targets` or `check_unresolved_identifiers`.
+                RestrictionOperand::Identifier(identifier) => identifier
+                    .definition
+                    .and_then(|id| grammar_def.lexical_rule(id))
+                    .is_none_or(|rule| {
+                        matches_single_characters(
+                            &rule.regex,
+                            grammar_def,
+                            &mut FxHashSet::default(),
+                        )
+                    }),
+            };
+            if !single {
+                errors.push(GrammarError {
+                    message: MESSAGE.to_string(),
+                    span: spans.restriction_operand(operand).span,
+                });
+            }
+        }
+    });
+    for rule in &grammar_def.lexical_rules {
+        if let Some(operand) = &rule.precede_restriction
+            && !matches_single_characters(operand, grammar_def, &mut FxHashSet::default())
+        {
+            errors.push(GrammarError {
+                message: MESSAGE.to_string(),
+                span: spans.restriction_regex(operand).span,
+            });
+        }
+    }
+}
+
+/// Whether every string that `regex` matches is one character long. An empty
+/// string literal is not counted, because it is an error of
+/// `check_string_literals_are_not_empty`.
+fn matches_single_characters(
+    regex: &Regex,
+    grammar_def: &GrammarDef,
+    visited: &mut FxHashSet<DefinitionId>,
+) -> bool {
+    match regex {
+        Regex::Char(_) | Regex::CharRange(_) | Regex::CharClass(_) => true,
+        Regex::Seq(parts) => match parts.as_slice() {
+            [] => true,
+            [part] => matches_single_characters(part, grammar_def, visited),
+            _ => false,
+        },
+        Regex::Alt(choices) => choices
+            .iter()
+            .all(|choice| matches_single_characters(choice, grammar_def, visited)),
+        // A name that does not refer to a lexical rule is an error of
+        // `check_restriction_targets` or `check_unresolved_identifiers`. A
+        // rule visited before is already part of the result.
+        Regex::Identifier(identifier) => match identifier.definition {
+            Some(id) if visited.insert(id) => grammar_def
+                .lexical_rule(id)
+                .is_none_or(|rule| matches_single_characters(&rule.regex, grammar_def, visited)),
+            _ => true,
+        },
+        Regex::Star(_) | Regex::Plus(_) | Regex::Opt(_) | Regex::Epsilon => false,
     }
 }
 
@@ -888,32 +946,60 @@ fn check_duplicate_layout_rules(spans: &GrammarSpans<'_>, errors: &mut Vec<Gramm
 }
 
 /// A string literal must not be empty. For example, `""` and `i""` are
-/// errors in both syntax and lexical rules. An optional part is written
-/// `A?` instead of `A | ""`.
+/// errors in syntax rules, in lexical rules, and as restriction operands. An
+/// optional part is written `A?` instead of `A | ""`.
 fn check_string_literals_are_not_empty<'a>(
     grammar_def: &'a GrammarDef,
     spans: &GrammarSpans<'a>,
     errors: &mut Vec<GrammarError>,
 ) {
-    let mut report = |span| {
+    const MESSAGE: &str = "a string literal must not be empty";
+    grammar_def.for_each_symbol(&mut |symbol| match symbol {
+        Symbol::Literal(literal) if literal.text().is_empty() => {
+            errors.push(GrammarError {
+                message: MESSAGE.to_string(),
+                span: spans.symbol(symbol).span,
+            });
+        }
+        Symbol::Restricted { restrictions, .. } => {
+            for operand in restrictions.operands() {
+                if let RestrictionOperand::Literal(literal) = operand
+                    && literal.text().is_empty()
+                {
+                    errors.push(GrammarError {
+                        message: MESSAGE.to_string(),
+                        span: spans.restriction_operand(operand).span,
+                    });
+                }
+            }
+        }
+        _ => {}
+    });
+    for &span in &spans.empty_strings {
         errors.push(GrammarError {
-            message: "a string literal must not be empty".to_string(),
+            message: MESSAGE.to_string(),
             span,
         });
-    };
-    grammar_def.for_each_symbol(&mut |symbol| {
-        if matches!(symbol, Symbol::Literal(literal) if literal.text().is_empty()) {
-            report(spans.symbol(symbol).span);
+    }
+    for rule in &grammar_def.lexical_rules {
+        for (_, operand) in lexical_restrictions(rule) {
+            if matches!(operand, Regex::Seq(parts) if parts.is_empty()) {
+                errors.push(GrammarError {
+                    message: MESSAGE.to_string(),
+                    span: spans.restriction_regex(operand).span,
+                });
+            }
         }
-    });
-    spans.empty_strings.iter().copied().for_each(report);
+    }
 }
 
 /// An `i` literal of a syntax rule must have at least one ASCII letter. For
-/// example, `i"+"` is an error, because the prefix changes only how ASCII
-/// letters match, and `i"+"` would be a second terminal for the text of
-/// `"+"`. An `i` literal of a lexical rule is not a terminal, so it is not
-/// checked. An empty `i` literal is an error of
+/// example, `i"+"` is an error, also as a restriction operand, because the
+/// prefix changes only how ASCII letters match, and `i"+"` would be a second
+/// terminal for the text of `"+"`. An `i` literal of a lexical rule is not
+/// checked, because it is a regex: the regex of `i"+"` is the regex of `"+"`,
+/// and as a restriction operand it refers to the terminal of `"+"`
+/// (`add_lexical_rules_for_operands`). An empty `i` literal is an error of
 /// `check_string_literals_are_not_empty`.
 ///
 /// An `i` literal with U+FFFD is not checked, because U+FFFD is the
@@ -926,23 +1012,37 @@ fn check_ignore_case_literals_have_letters<'a>(
     spans: &GrammarSpans<'a>,
     errors: &mut Vec<GrammarError>,
 ) {
-    grammar_def.for_each_symbol(&mut |symbol| {
-        let Symbol::Literal(literal) = symbol else {
-            return;
-        };
-        let text = literal.text();
-        if literal.ignores_case()
-            && !text.is_empty()
-            && !text.contains(char::REPLACEMENT_CHARACTER)
-            && !text.contains(|c: char| c.is_ascii_alphabetic())
-        {
-            errors.push(GrammarError {
-                message: "a literal with the `i` prefix must have at least one ASCII letter"
-                    .to_string(),
-                span: spans.symbol(symbol).span,
-            });
+    grammar_def.for_each_symbol(&mut |symbol| match symbol {
+        Symbol::Literal(literal) => {
+            check_case_insensitive_literal(literal, spans.symbol(symbol).span, errors);
         }
+        Symbol::Restricted { restrictions, .. } => {
+            for operand in restrictions.operands() {
+                if let RestrictionOperand::Literal(literal) = operand {
+                    let span = spans.restriction_operand(operand).span;
+                    check_case_insensitive_literal(literal, span, errors);
+                }
+            }
+        }
+        _ => {}
     });
+}
+
+/// Reports `literal` at `span` if it is an `i` literal without an ASCII
+/// letter (`check_ignore_case_literals_have_letters`).
+fn check_case_insensitive_literal(literal: &Literal, span: Span, errors: &mut Vec<GrammarError>) {
+    let text = literal.text();
+    if literal.ignores_case()
+        && !text.is_empty()
+        && !text.contains(char::REPLACEMENT_CHARACTER)
+        && !text.contains(|c: char| c.is_ascii_alphabetic())
+    {
+        errors.push(GrammarError {
+            message: "a literal with the `i` prefix must have at least one ASCII letter"
+                .to_string(),
+            span,
+        });
+    }
 }
 
 /// A rule must not be both the layout rule (`@Layout`) and an identifier rule

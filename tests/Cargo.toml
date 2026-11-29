@@ -5,6 +5,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "restriction_literal_operands",
     "ignore_case_grammar",
     "required_match_implication",
     "required_match_combined",

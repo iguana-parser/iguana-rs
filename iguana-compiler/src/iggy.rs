@@ -1133,17 +1133,119 @@ S = "a"
     }
 
     #[test]
-    fn test_restriction_operand_must_not_be_a_literal() {
-        let source = r#"grammar g S = A !>> "+" A = "a""#;
-        let errors = parse_grammar(source).expect_err("a literal operand is not supported");
+    fn test_precede_operand_must_be_a_single_character() {
+        let syntax_literal = r#"
+            grammar g
+            S = "ab" !<< A
+            A = "a"
+            "#;
+        let syntax_rule_name = r#"
+            grammar g
+            S = Ab !<< A
+            A = "a"
+            @Regex Ab = "ab"
+            "#;
+        let lexical_literal = r#"
+            grammar g
+            S = Id
+            @Regex Id = "ab" !<< [a-z]+
+            "#;
+        let lexical_rule_name = r#"
+            grammar g
+            S = Id
+            @Regex Id = L !<< [a-z]+
+            @Regex L = [a-z]+
+            "#;
+        for (source, operand) in [
+            (syntax_literal, r#""ab""#),
+            (syntax_rule_name, "Ab"),
+            (lexical_literal, r#""ab""#),
+            (lexical_rule_name, "L"),
+        ] {
+            let errors = parse_grammar(source).expect_err(source);
+            assert_eq!(
+                messages(&errors),
+                ["the operand of a precede restriction must match a single character"],
+                "{source}"
+            );
+            let start = source.find(operand).unwrap() as u32;
+            let end = start + operand.len() as u32;
+            assert_eq!(errors[0].span, Span::new(start, end), "{source}");
+        }
+
+        let syntax_string = r#"
+            grammar g
+            S = "." !<< A
+            A = "a"
+            "#;
+        let lexical_char = r#"
+            grammar g
+            S = Id
+            @Regex Id = '.' !<< [a-z]+
+            "#;
+        let lexical_rule_name = r#"
+            grammar g
+            S = Id
+            @Regex Id = L !<< [a-z]+
+            @Regex L = [a-z] | "_" | M
+            @Regex M = [0-9]
+            "#;
+        for source in [syntax_string, lexical_char, lexical_rule_name] {
+            parse_grammar(source).unwrap_or_else(|errors| panic!("{source}: {errors:?}"));
+        }
+    }
+
+    #[test]
+    fn test_literal_operands_are_checked_like_literals() {
+        let source = r#"
+            grammar g
+            S = A !>> i"+"
+            A = "a"
+            "#;
+        let errors = parse_grammar(source).expect_err("an `i` literal needs a letter");
         assert_eq!(
             messages(&errors),
-            [
-                "follow restriction must be a rule name: a string literal is not supported as a restriction operand"
-            ]
+            ["a literal with the `i` prefix must have at least one ASCII letter"]
         );
-        let start = source.find(r#""+""#).unwrap() as u32;
-        assert_eq!(errors[0].span, Span::new(start, start + 3));
+        let start = source.find(r#"i"+""#).unwrap() as u32;
+        assert_eq!(errors[0].span, Span::new(start, start + 4));
+
+        let syntax_follow = r#"
+            grammar g
+            S = A !>> ""
+            A = "a"
+            "#;
+        let lexical_follow = r#"
+            grammar g
+            S = Id
+            @Regex Id = [a-z]+ !>> ""
+            "#;
+        let lexical_precede = r#"
+            grammar g
+            S = Id
+            @Regex Id = "" !<< [a-z]+
+            "#;
+        let lexical_precede_rule = r#"
+            grammar g
+            S = Id
+            @Regex Id = L !<< [a-z]+
+            @Regex L = "" | [a-z]
+            "#;
+        for source in [
+            syntax_follow,
+            lexical_follow,
+            lexical_precede,
+            lexical_precede_rule,
+        ] {
+            let errors = parse_grammar(source).expect_err(source);
+            assert_eq!(
+                messages(&errors),
+                ["a string literal must not be empty"],
+                "{source}"
+            );
+            let start = source.find(r#""""#).unwrap() as u32;
+            assert_eq!(errors[0].span, Span::new(start, start + 2), "{source}");
+        }
     }
 
     #[test]
@@ -1167,20 +1269,6 @@ S = "a"
                 Regex::ignore_case_char('x')
             ]
         );
-    }
-
-    #[test]
-    fn test_lexical_restriction_operand_must_be_a_rule_name() {
-        let source = r#"grammar g S = Kw @Regex Kw = "if" !>> [a-z]"#;
-        let errors = parse_grammar(source).expect_err("a class operand is not supported");
-        assert_eq!(
-            messages(&errors),
-            [
-                "follow restriction must be a rule name: a character, a string, or a character class is not supported as a restriction operand"
-            ]
-        );
-        let start = source.find("[a-z]").unwrap() as u32;
-        assert_eq!(errors[0].span, Span::new(start, start + 5));
     }
 
     #[test]
