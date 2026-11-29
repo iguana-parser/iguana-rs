@@ -26,8 +26,10 @@
     highlightClickedEdge,
     PARSE_TREE_LAYOUT,
     PARSE_TREE_WEBGL_NODE_THRESHOLD,
+    PARSE_TREE_GRAPH_MAX_NODES,
   } from "./graph-styles";
   import { createGraphControls } from "./graph-controls";
+  import { LatestQueue } from "./latest-queue";
   import {
     GraphCollapseManager,
     buildParseTreeElements,
@@ -98,10 +100,9 @@
     // host without this prop does not bundle it.
     inputEditor?: typeof import("./InputEditor.svelte").default;
     // How a parse starts. "button" (default) parses when the user presses ▶.
-    // "auto" parses once the parser is ready and again after each pause in
-    // editing, and hides ▶. The parse runs on the main thread, so a parse slower
-    // than AUTO_PARSE_MAX_MS pauses "auto" and brings ▶ back until a manual parse
-    // is fast again, and a large input does not stall typing.
+    // "auto" parses once the parser is ready and again after each edit, and
+    // hides ▶. An edit made while a parse runs is parsed when that parse
+    // finishes, so "auto" suits a backend whose parse does not block the page.
     parseTrigger?: "button" | "auto";
     // Flash the tree row that a click or selection in the input reveals. True by
     // default; the web viewer sets it false and keeps only the jump.
@@ -109,6 +110,11 @@
     // Show the "Export as PNG" control in the graph toolbar. True by default;
     // the web viewer sets it false.
     exportable?: boolean;
+    // The largest parse tree, in nodes, that the Graph tab draws while
+    // parseTrigger is "auto". A larger tree gets a message in place of the
+    // graph. With "button" a parse is asked for, and its graph is drawn at any
+    // size. Defaults to PARSE_TREE_GRAPH_MAX_NODES.
+    graphMaxNodes?: number;
     // Host controls at the right end of the result tabs (the standalone web
     // viewer's theme toggle). Shown only while the tabs are, so with more than
     // one view.
@@ -156,6 +162,7 @@
     parseTrigger = "button",
     flashOnReveal = true,
     exportable = true,
+    graphMaxNodes = PARSE_TREE_GRAPH_MAX_NODES,
     tabActions,
     isProfiling = false,
     onStatus,
@@ -287,9 +294,14 @@
   // Parse Tree data: the raw DAG from to_json, and the display DAG the three
   // tabs render (layout/empties/wrappers resolved). displayOptions drives the
   // transform, so toggling is instant, no re-parse.
-  let parseTree = $state<ParseTree | null>(null);
+  let parseTree = $state.raw<ParseTree | null>(null);
   let displayTree = $derived(parseTree ? buildDisplayGraph(parseTree, displayOptions) : null);
   let ambiguityWarnings = $derived(parseTree ? collectOutermostAmbs(parseTree) : []);
+  // While every edit parses, the graph of a tree past graphMaxNodes is not
+  // drawn. The nodes are counted before any of the graph is built.
+  let graphTooLarge = $derived(
+    parseTrigger === "auto" && (displayTree?.nodes.length ?? 0) > graphMaxNodes,
+  );
   // svelte-ignore non_reactive_update
   let parseTreeContainer: HTMLDivElement;
   let parseTreeCy: Core | null = null;
@@ -344,8 +356,8 @@
   // The s-expression node currently under the pointer. Only its row mounts the
   // copy button, so we never instantiate one lucide icon per node.
   let hoveredSexprId = $state<number | null>(null);
-  // Collapsed s-expression nodes (empty = fully expanded). Kept separate from the
-  // tree's expandedNodes so the s-expression reads fully expanded by default.
+  // Collapsed s-expression nodes (empty = fully expanded), with the ids of the
+  // tree's rows. A new parse opens the s-expression as far as it opens the tree.
   let sexprCollapsed = $state(new Set<number>());
   // svelte-ignore non_reactive_update
   let sexprContainerEl: HTMLDivElement;
@@ -383,7 +395,7 @@
   // actually changes what it draws. A no-op toggle (e.g. hiding empty nodes when
   // there are none) leaves the signature unchanged, so nothing redraws or flickers.
   function refreshGraphAfterToggle() {
-    if (!parseTree || graphSignature() === lastGraphSig) return;
+    if (!parseTree || graphTooLarge || graphSignature() === lastGraphSig) return;
     if (activeTab === "graph") rebuildAndFitGraph();
     else graphDirty = true; // rebuild lazily when the graph tab is next shown
   }
@@ -559,12 +571,16 @@
   // was display:none while hidden, so Cytoscape needs to re-read its size).
   $effect(() => {
     if (activeTab === "graph" && parseTree) {
+      if (graphTooLarge) {
+        untrack(teardownParseTreeGraph);
+        return;
+      }
       if (!createGraph) {
         loadGraphLibrary();
         return;
       }
-      tick().then(() => {
-        if (!parseTreeContainer) return;
+      afterPaint(() => {
+        if (!parseTreeContainer || activeTab !== "graph" || !parseTree || graphTooLarge) return;
         // Stale elements (new parse or a view toggle) rebuild and re-fit to the
         // panel; revisiting the tab with fresh elements only resizes, keeping the
         // user's zoom/pan.
@@ -574,11 +590,19 @@
     }
   });
 
+  // Runs `work` after the browser has painted the current state. A new result
+  // is shown in steps this way: the colors of the input, then the tree, then
+  // the graph, so a step that blocks the page does not delay the steps before
+  // it.
+  function afterPaint(work: () => void) {
+    requestAnimationFrame(() => setTimeout(work, 0));
+  }
+
   // The shared control strip (createGraphControls) renders into the graph
   // container while a tree is shown, so the buttons match the tree widget
   // and any other host. Pop out appears only when the host provides the hook.
   $effect(() => {
-    if (!parseTree || !parseTreeContainer) return;
+    if (!parseTree || !parseTreeContainer || graphTooLarge) return;
     return createGraphControls(parseTreeContainer, {
       zoomIn,
       zoomOut,
@@ -588,25 +612,28 @@
     });
   });
 
-  // Sequence number of the newest parse. Parses run concurrently, so without it
-  // a slower earlier parse can land after a faster later one and leave the views
-  // showing a tree for input the user has already edited.
+  // A request to parse an input. It holds the backend, the input, and the
+  // start symbol of the moment it was made, because it can wait for a running
+  // parse while the user edits the input.
+  interface ParseRequest {
+    seq: number;
+    backend: ParserBackend;
+    text: string;
+    startNonterminal: string;
+  }
+
+  // The number of the newest parse request. The result of an older request is
+  // discarded, because the views would otherwise show a tree for input that the
+  // user has already edited.
   let parseSeq = 0;
 
-  // Auto-parse waits this long after the last edit, so a burst of typing runs one
-  // parse rather than one per keystroke.
-  const AUTO_PARSE_DELAY_MS = 250;
-  // A parse slower than this pauses auto-parse. The parse runs on the main thread,
-  // so each keystroke would otherwise stall the editor for as long.
-  const AUTO_PARSE_MAX_MS = 100;
+  // One parse runs at a time. Of the requests made while it runs, only the
+  // newest is parsed next.
+  const parseQueue = new LatestQueue<ParseRequest>(runParse);
+
   let autoParse = $derived(parseTrigger === "auto");
-  let autoParsePaused = $state(false);
-  // The input and start symbol of the newest parse, so the paused hint shows only
-  // when there is something new to parse.
+  // The input of the parse that the views show.
   let parsedInput = $state<string | null>(null);
-  let parsedStart = $state<string | null>(null);
-  let inputChanged = $derived(inputText !== parsedInput || startNonterminal !== parsedStart);
-  let showParseButton = $derived(!autoParse || (autoParsePaused && inputChanged));
 
   // A parse failure, laid out for the result pane the way the runtime's
   // ParseError::render prints it: the position, the failing line with a caret
@@ -642,34 +669,38 @@
 
   // Exported so the page-level Cmd+P keybinding can fire the same parse via bind:this.
   export function parse() {
-    return runParse(false);
+    requestParse(false);
   }
 
-  // An auto-parse keeps the current tree until the result arrives, so a
-  // successful parse replaces it without a blank frame. A manual parse clears it
+  // An auto-parse keeps the current tree and error until the result arrives, so
+  // the result replaces them without a blank frame. A manual parse clears them
   // first.
-  async function runParse(auto: boolean) {
+  function requestParse(auto: boolean) {
     if (!backend || buildStatus !== "success" || !startNonterminal) return;
-    const seq = ++parseSeq;
+    if (!auto) {
+      parseTree = null;
+      parseTreeSelectedSpan = null;
+      parseError = null;
+      failureText = null;
+    }
+    parseQueue.submit({ seq: ++parseSeq, backend, text: inputText, startNonterminal });
+  }
+
+  async function runParse(request: ParseRequest) {
+    const { seq, text } = request;
     onStatus?.("Parsing...", "info");
     onParseStart?.();
+    onLogCommand?.(`${parserName} <input> --start ${request.startNonterminal}`);
 
-    // Reset previous results
-    if (!auto) parseTree = null;
-    parseTreeSelectedSpan = null;
-    parseError = null;
-    failureText = null;
-
-    onLogCommand?.(`${parserName} <input> --start ${startNonterminal}`);
-
-    const text = inputText;
-    parsedInput = text;
-    parsedStart = startNonterminal;
-    const started = performance.now();
-    const result = await backend.parse(text, startNonterminal);
-    // A newer parse started while this one ran, and the newer one owns the views.
+    const result = await request.backend.parse(text, request.startNonterminal);
+    // A newer request was made while this parse ran, and its result owns the views.
     if (seq !== parseSeq) return;
-    if (autoParse) autoParsePaused = performance.now() - started > AUTO_PARSE_MAX_MS;
+
+    // A result with a tree replaces the previous result when the tree is
+    // loaded, which is after a paint. Clearing the previous error before that
+    // would leave the pane empty in between.
+    const loadsTree = !("error" in result) && result.treeJson != null && result.summary != null;
+    if (!loadsTree) resetParseResult(text, null);
 
     if ("error" in result) {
       // The parser could not be run at all (missing binary, spawn failure): an
@@ -697,7 +728,7 @@
     } else {
       // Expected parse failure: the input does not match the grammar. The input
       // editor places the marker; the log line states the span offsets.
-      parseError = summary.error;
+      if (!loadsTree) parseError = summary.error;
       const { span, message } = summary.error;
       onLogError?.(`Parse error at ${span.left_extent}..${span.right_extent}: ${message}`);
       onStatus?.("Parse failed", "error");
@@ -706,7 +737,14 @@
     // An unexpected error means the parser crashed, so any partial tree it wrote
     // is unreliable; do not render it.
     if (treeJson != null && summary != null) {
-      loadParseTree(treeJson);
+      // The colors of the input are painted before the tree is loaded, since
+      // loading a large tree blocks the page.
+      const error = summary.error;
+      afterPaint(() => {
+        if (seq !== parseSeq) return;
+        resetParseResult(text, error);
+        loadParseTree(treeJson);
+      });
     } else {
       // No tree to show (parse failure or crash): clear any tree left from a prior
       // parse so every tab matches the error state instead of showing stale data.
@@ -714,40 +752,45 @@
     }
   }
 
+  // Replaces the selection, the error, and the failure of the previous result
+  // with those of the result for `text`. The error report shows `error` against
+  // `text`, so the two are set together.
+  function resetParseResult(text: string, error: ParseError | null) {
+    parseTreeSelectedSpan = null;
+    parseError = error;
+    failureText = null;
+    parsedInput = text;
+  }
+
   function clearParseTree() {
     parseTree = null;
     teardownParseTreeGraph();
   }
 
-  // Clears the result for an emptied input. A parse still running is discarded,
-  // and parsing as you type resumes, since an empty input is never slow.
+  // Clears the result for an emptied input. The result of a parse still running
+  // is discarded, and a request waiting behind it is not parsed.
   function clearAutoParse() {
     parseSeq++;
+    parseQueue.clear();
     clearParseTree();
     parseError = null;
     failureText = null;
     inputSyntax = null;
-    autoParsePaused = false;
     parsedInput = inputText;
-    parsedStart = startNonterminal;
   }
 
-  // Auto-parse: once when the parser is ready, then after each pause in editing.
+  // Auto-parse: once when the parser is ready, then after each edit.
   // Reading inputText and startNonterminal makes an edit to either rerun this.
   // An empty input is not parsed: a grammar that accepts it would show a tree of
   // empty nodes before the user has typed anything. The result pane then shows
   // a hint, and a later edit parses again.
-  let autoParsedOnce = false;
   $effect(() => {
     if (!autoParse || !backend || buildStatus !== "success" || !startNonterminal) return;
     if (inputText === "") {
       untrack(clearAutoParse);
       return;
     }
-    if (untrack(() => autoParsePaused)) return;
-    const timer = setTimeout(() => runParse(true), autoParsedOnce ? AUTO_PARSE_DELAY_MS : 0);
-    autoParsedOnce = true;
-    return () => clearTimeout(timer);
+    untrack(() => requestParse(true));
   });
 
   // An error that is not the input failing to match the grammar: the parser
@@ -777,12 +820,16 @@
         teardownParseTreeGraph();
       }
       graphDirty = true;
-      // A small tree opens fully; a larger one opens at the root only, so its
-      // rows do not run to thousands.
+      // A small tree opens fully in the tree and the s-expression; a larger one
+      // opens at the root only, so its rows do not run to thousands.
       if ((displayTree?.nodes.length ?? 0) <= TREE_EXPAND_ALL_MAX_NODES) {
         expandAllTreeNodes();
+        expandAllSexprNodes();
       } else if (treeRoot) {
         expandedNodes = new Set([treeRoot.id]);
+        const collapsed = new Set(expandableTreeNodes);
+        collapsed.delete(treeRoot.id);
+        sexprCollapsed = collapsed;
       }
       onParseTreeChange?.();
     } catch (e) {
@@ -1332,10 +1379,9 @@
       {/if}
       <!-- Parse trigger lives on the header bar when there is one, using its empty
            right side, rather than floating over the editor. -->
-      {#if showParseButton}
+      {#if !autoParse}
       <button
         class="parse-play parse-play--bar"
-        class:attention={autoParsePaused && inputChanged}
         onclick={parse}
         disabled={!backend || buildStatus !== "success" || !startNonterminal}
         title="Parse"
@@ -1382,10 +1428,9 @@
       {/if}
       <!-- Parse trigger: floats in the input pane's corner only when there is no
            header bar to host it (a single-start grammar with no Profile action). -->
-      {#if showParseButton && !(nonterminals.length > 1 || onProfile)}
+      {#if !autoParse && !(nonterminals.length > 1 || onProfile)}
       <button
         class="parse-play"
-        class:attention={autoParsePaused && inputChanged}
         onclick={parse}
         disabled={!backend || buildStatus !== "success" || !startNonterminal}
         title="Parse"
@@ -1397,8 +1442,6 @@
     </div>
     {#if failureText}
       <div class="parse-message parse-message--error" title={failureText}>{failureText}</div>
-    {:else if autoParsePaused && inputChanged}
-      <div class="parse-message">Parsing as you type is off for inputs this slow to parse. Press ▶ to parse.</div>
     {/if}
   </div>
 
@@ -1620,6 +1663,12 @@
              mid-parse; only the controls are gated on having a parse tree. -->
         <div class="graph-view" class:hidden={activeTab !== "graph" || (errorReport && !parseTree)}>
           <div class="cytoscape-container" bind:this={parseTreeContainer}></div>
+          {#if graphTooLarge && displayTree}
+            <div class="empty-input-hint">
+              The parse tree is too large to draw as a graph: it has {displayTree.nodes.length.toLocaleString("en-US")} nodes,
+              and the limit is {graphMaxNodes.toLocaleString("en-US")}.
+            </div>
+          {/if}
           {#if graphRenderer?.webgl}
             <div class="renderer-badge" title="Rendered on the GPU (WebGL) because this tree exceeds the node threshold">WebGL</div>
           {/if}
@@ -1709,14 +1758,8 @@
     opacity: 0.4;
     cursor: default;
   }
-  /* Auto-parse is paused and the input has changed since the last parse, so the
-     button is the way to see the new tree. */
-  .parse-play.attention:not(:disabled) {
-    color: var(--iguana-text, #d4d4d4);
-  }
-
-  /* A line under the input: why the parser could not run, or why auto-parse is
-     paused. A long message is cut at two lines; the title holds the whole of it. */
+  /* A line under the input: why the parser could not run. A long message is cut
+     at two lines; the title holds the whole of it. */
   .parse-message {
     flex-shrink: 0;
     padding: 6px 12px;

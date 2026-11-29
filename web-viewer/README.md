@@ -3,7 +3,7 @@
 `@iguana-parser/web-viewer` runs a WebAssembly parser in the browser and shows
 its parse tree. The app reads `manifest.json`, loads the parser module, and
 mounts `ParseView` from [`web-ui`](../web-ui) through a `WasmBackend`. Parsing
-runs in the page and does not require a server-side parser.
+runs in a worker of the page and does not require a server-side parser.
 
 Each deployment serves one grammar-specific WebAssembly module and manifest.
 The viewer code is independent of that grammar.

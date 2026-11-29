@@ -6,16 +6,15 @@
     <link rel="icon" href="data:," />
     <title>iguana parse viewer</title>
     <!--
-      The grammar's manifest and wasm parser sit next to this page in a
-      generated bundle. App.svelte loads them once the viewer script runs, and
-      these hints start the downloads while that script is still loading. The
-      wasm-bindgen glue and App.svelte fetch with fetch() defaults, a CORS
-      request with same-origin credentials. `crossorigin` gives the preloads
-      the same mode, and the browser reuses a preloaded response only when the
-      modes match.
+      The grammar's manifest sits next to this page in a generated bundle.
+      App.svelte loads it once the viewer script runs, and this hint starts
+      the download while that script is still loading. App.svelte fetches with
+      fetch() defaults, a CORS request with same-origin credentials.
+      `crossorigin` gives the preload the same mode, and the browser reuses a
+      preloaded response only when the modes match. The wasm parser has no
+      hint, because the parse worker loads it, and a worker does not use the
+      preloads of the page.
     -->
-    <link rel="modulepreload" href="./wasm/pkg/parser.js"  />
-    <link rel="preload" href="./wasm/pkg/parser_bg.wasm" as="fetch" crossorigin  />
     <link rel="preload" href="./manifest.json" as="fetch" crossorigin  />
     <!-- Host overrides, empty by default; see public/theme.css. -->
     <link rel="stylesheet" href="./theme.css" />

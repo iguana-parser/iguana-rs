@@ -20,6 +20,10 @@
       "types": "./src/graph.ts",
       "default": "./src/graph.ts"
     },
+    "./wasm-backend": {
+      "types": "./src/wasm-backend.ts",
+      "default": "./src/wasm-backend.ts"
+    },
     "./graph.css": "./src/graph.css",
     "./parse-view.css": "./src/parse-view.css"
   },

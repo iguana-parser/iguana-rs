@@ -563,7 +563,7 @@
 
   // Bound to the parse-mode component so Cmd+P can trigger the same parse and the
   // parse-tree pop-out can read the visible tree.
-  let parseViewRef = $state<{ parse: () => Promise<void>; getParseTreeForPopup: () => ParseTreeData | null; focusInput: () => void } | undefined>(undefined);
+  let parseViewRef = $state<{ parse: () => void; getParseTreeForPopup: () => ParseTreeData | null; focusInput: () => void } | undefined>(undefined);
   let debugInputEditorRef = $state<{ focus: () => void } | undefined>(undefined);
   let graphWindows = $state<Map<GraphType, WebviewWindow>>(new Map());
 

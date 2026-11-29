@@ -41,6 +41,13 @@ export default defineConfig({
       },
     },
   },
+  // The parse worker is an ES module, because it imports the wasm parser's
+  // module at runtime. Its file has a stable name for the same reason as the
+  // other output.
+  worker: {
+    format: "es",
+    rollupOptions: { output: { entryFileNames: "assets/[name].js" } },
+  },
   server: {
     port: 5174,
     strictPort: true,

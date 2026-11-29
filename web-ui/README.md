@@ -6,7 +6,8 @@ a collapsible tree, a graph, and an interactive s-expression. `DesignView`
 provides the Monaco-based Iggy editor used by Terrarium.
 
 The components reach parser and language-server functions through backend
-interfaces rather than host APIs. `WasmBackend` runs a WebAssembly parser.
+interfaces rather than host APIs. `WasmBackend` runs a WebAssembly parser in a
+worker.
 Terrarium supplies Tauri-backed implementations of the same interfaces.
 
 ## What the package exports
@@ -16,6 +17,11 @@ Terrarium supplies Tauri-backed implementations of the same interfaces.
 - **Grammar UI.** `DesignView` provides grammar editing and navigation.
 - **Parser backends.** `ParserBackend`, `ParseSummary`, `ParseTreeResult`, and
   `WasmBackend` define and implement parser access.
+- **Parse worker.** The `@iguana-parser/web-ui/wasm-backend` export provides
+  `serveParser` without importing the Svelte components. A host that uses
+  `WasmBackend` supplies the worker script, which calls `serveParser` with a
+  function that loads the wasm wrapper, and passes the worker to
+  `WasmBackend.load`.
 - **Language backend.** `LspBackend` and its result types define grammar
   analysis.
 - **Graph API.** The `@iguana-parser/web-ui/graph` export provides the plain

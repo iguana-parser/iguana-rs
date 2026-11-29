@@ -414,6 +414,15 @@ export const PARSE_TREE_LAYOUT = {
 // so a large tree pans more smoothly on the GPU even with softer atlas text.
 export const PARSE_TREE_WEBGL_NODE_THRESHOLD = 1000;
 
+// Node count past which the parse-tree graph is not drawn, and the view shows
+// a message in its place. Building and laying out the graph blocks the page,
+// and a host that parses on every edit builds it for every result. One build
+// of a graph of this size was measured at about 100 ms in headless Chrome. The
+// value is also PARSE_TREE_WEBGL_NODE_THRESHOLD, so a host that applies this
+// limit draws the graph on Canvas2D, and the WebGL renderer serves the hosts
+// that draw a graph of any size.
+export const PARSE_TREE_GRAPH_MAX_NODES = 1000;
+
 // Clamp the post-fit zoom to a readable band. Above the max, a tiny graph would
 // blow up into huge nodes; below the min, a large graph would shrink into an
 // unreadable speck. So a small graph fills the pane (up to the max), and a large
@@ -545,17 +554,37 @@ export function highlightOutgoingEdges(cy: Core, nodeId: string) {
   if (node.empty()) return;
 
   const edgeClass = getEdgeClassForNode(node);
-  const outgoingEdges = node.outgoers('edge');
-  outgoingEdges.addClass(edgeClass);
+  highlightEdges(cy, node.outgoers('edge'), edgeClass);
+}
+
+// The scratch key of the ids of the edges that have a selection class. The
+// functions below are the only code that adds these classes, so clearing them
+// takes time in the number of highlighted edges and not in the size of the
+// graph. A host clears the highlights on every edit of the input. The ids are
+// kept and not the edges, because a host that rebuilds the graph replaces an
+// edge with a new one of the same id.
+const HIGHLIGHTED_EDGES = "_highlightedEdges";
+
+function highlightEdges(cy: Core, edges: cytoscape.EdgeCollection, edgeClass: string) {
+  edges.addClass(edgeClass);
+  let highlighted: Set<string> | undefined = cy.scratch(HIGHLIGHTED_EDGES);
+  if (!highlighted) {
+    highlighted = new Set();
+    cy.scratch(HIGHLIGHTED_EDGES, highlighted);
+  }
+  for (const edge of edges) highlighted.add(edge.id());
 }
 
 // Clear all edge selection highlighting
 export function clearEdgeHighlights(cy: Core) {
-  cy.edges().removeClass(EDGE_SELECTED_CLASSES);
+  const highlighted: Set<string> | undefined = cy.scratch(HIGHLIGHTED_EDGES);
+  if (!highlighted) return;
+  for (const id of highlighted) cy.getElementById(id).removeClass(EDGE_SELECTED_CLASSES);
+  cy.removeScratch(HIGHLIGHTED_EDGES);
 }
 
 // Highlight a single clicked edge
 export function highlightClickedEdge(cy: Core, edgeId: string) {
   clearEdgeHighlights(cy);
-  cy.getElementById(edgeId).addClass('edge-clicked');
+  highlightEdges(cy, cy.getElementById(edgeId), 'edge-clicked');
 }

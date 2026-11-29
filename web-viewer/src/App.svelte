@@ -5,7 +5,6 @@
     WasmBackend,
     preloadEditor,
     type ParserBackend,
-    type WasmParse,
   } from "@iguana-parser/web-ui";
 
   // The grammar-derived data the bundle ships alongside the wasm module. The
@@ -222,26 +221,23 @@
       const base = new URL(import.meta.env.BASE_URL, document.baseURI).href;
 
       // The manifest, the wasm parser, and the input editor do not depend on
-      // one another, so they load in parallel. index.html preloads the manifest
-      // and the wasm parser, which starts their downloads before this script
-      // runs.
+      // one another, so they load in parallel. index.html preloads the
+      // manifest, which starts its download before this script runs.
       //
       // The wasm bundle is a static sibling of the viewer, not a source
       // dependency, so it loads at runtime. The viewer is grammar-independent,
       // so the module name is fixed (`iguana generate --wasm` builds it with
-      // `wasm-pack --out-name parser`). The @vite-ignore keeps Vite from
-      // trying to resolve it at build time.
+      // `wasm-pack --out-name parser`). The parser loads and runs in a worker
+      // (parse-worker.ts), so a parse does not block the editor.
       log("loading manifest, wasm parser, and editor...");
       preloadEditor();
       const manifestLoad: Promise<Manifest> = fetch(`${base}manifest.json`).then((r) => r.json());
-      const wasmLoad = import(/* @vite-ignore */ `${base}wasm/pkg/parser.js`).then(async (wasm) => {
-        await wasm.default();
-        return wasm;
-      });
-      const [manifest, wasm] = await Promise.all([manifestLoad, wasmLoad]);
+      const worker = new Worker(new URL("./parse-worker.ts", import.meta.url), { type: "module" });
+      const backendLoad = WasmBackend.load(worker, `${base}wasm/pkg/parser.js`);
+      const [manifest, wasmBackend] = await Promise.all([manifestLoad, backendLoad]);
       log(`grammar: ${manifest.grammar}`);
 
-      backend = new WasmBackend(wasm.parse as WasmParse);
+      backend = wasmBackend;
       grammarName = manifest.grammar;
       nonterminals = manifest.start_nonterminals;
       startNonterminal = manifest.start_nonterminals[0] ?? null;
