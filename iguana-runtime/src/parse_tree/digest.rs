@@ -12,6 +12,13 @@ const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
 /// The 64-bit FNV prime, 2^40 + 2^8 + 0xb3.
 const FNV_PRIME: u64 = 0x100_0000_01b3;
 
+/// Continues the FNV-1a hash `hash` with `bytes`.
+pub(super) fn fnv1a(hash: u64, bytes: &[u8]) -> u64 {
+    bytes.iter().fold(hash, |hash, byte| {
+        (hash ^ *byte as u64).wrapping_mul(FNV_PRIME)
+    })
+}
+
 pub(super) fn digest<N: ParseTreeNode>(root: N) -> u64 {
     let root = display_root(root, None, DisplayOptions::default());
     let mut digest = TreeDigest {
@@ -42,10 +49,7 @@ struct TreeDigest {
 
 impl TreeDigest {
     fn write(&mut self, bytes: &[u8]) {
-        for byte in bytes {
-            self.hash ^= *byte as u64;
-            self.hash = self.hash.wrapping_mul(FNV_PRIME);
-        }
+        self.hash = fnv1a(self.hash, bytes);
     }
 }
 

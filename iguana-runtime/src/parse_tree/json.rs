@@ -4,7 +4,7 @@ use rustc_hash::FxHashMap;
 use serde::Serialize;
 
 use super::{
-    DisplayOptions, NodeKind, Origin, ParseTreeNode, display_root, is_empty_opt_or_list,
+    DisplayOptions, NodeKind, Origin, ParseTreeNode, digest::fnv1a, is_empty_opt_or_list,
     is_hidden_layout, is_wrapper, resolve_cycle,
 };
 
@@ -18,7 +18,13 @@ struct JsonGraph<'a> {
     edges: Vec<JsonEdge>,
 }
 
-/// A node of the JSON. Its id is its index in the nodes.
+/// A node of the JSON. Its id is its index in the nodes. `path_key` is the key
+/// of the node's place in the whole tree (the function `path_key`). A viewer
+/// uses it to find the node in the tree of a later parse.
+///
+/// A node that several parents share is written once, with the key of the
+/// first path to it in preorder. When the display options hide that path, the
+/// node has the key of another path.
 #[derive(Serialize)]
 struct JsonNode {
     id: u32,
@@ -27,6 +33,7 @@ struct JsonNode {
     start: u32,
     end: u32,
     origin: Option<&'static str>,
+    path_key: u64,
 }
 
 /// An edge of the JSON, from a node to one of its children.
@@ -47,11 +54,12 @@ pub(super) fn to_json<N: ParseTreeNode>(
         edges: Vec::new(),
     };
     let mut ids: FxHashMap<Identity, u32> = FxHashMap::default();
-    let root = display_root(root, layout_name, options);
-    // A node to write, its identity, and the edge from its parent, which gets
-    // the node's id as its target. The root does not have an edge to it.
-    let mut stack = vec![(root, root.node_id().map(Identity::Node), None::<usize>)];
-    while let Some((node, identity, edge)) = stack.pop() {
+    let root = keyed_root(root, layout_name, options);
+    // A node to write, and the edge from its parent, which gets the node's id
+    // as its target. The root does not have an edge to it.
+    let mut stack = vec![(root, None::<usize>)];
+    while let Some((child, edge)) = stack.pop() {
+        let KeyedNode { node, identity, .. } = child;
         // A node already written (shared in an ambiguity DAG, or the target of
         // a cycle) keeps its id and is linked but not written again.
         let seen = identity.and_then(|identity| ids.get(&identity).copied());
@@ -78,9 +86,10 @@ pub(super) fn to_json<N: ParseTreeNode>(
             start: span.left_extent,
             end: span.right_extent,
             origin: origin_name(node.origin()),
+            path_key: child.path_key,
         });
         let mut children = Vec::new();
-        identified_children(node, layout_name, options, None, &mut children);
+        identified_children(&child, layout_name, options, None, &mut children);
         // An edge to each child, with a target that the child fills in when it
         // gets its id.
         let first_edge = graph.edges.len();
@@ -89,8 +98,8 @@ pub(super) fn to_json<N: ParseTreeNode>(
         }
         // The children are pushed in reverse to pop in their order in the
         // tree, which gives the nodes their ids in preorder.
-        for (i, (child, identity)) in children.into_iter().enumerate().rev() {
-            stack.push((child, identity, Some(first_edge + i)));
+        for (i, child) in children.into_iter().enumerate().rev() {
+            stack.push((child, Some(first_edge + i)));
         }
     }
     serde_json::to_string(&graph).expect("the graph of a parse tree is valid JSON")
@@ -119,44 +128,109 @@ enum Identity {
     Promoted { wrapper: usize, position: u32 },
 }
 
-/// Appends the display children of `node` (`display_children`) to `children`,
-/// each with its identity. `wrapper` is the id of the spliced wrapper whose
-/// place `children` takes, if there is one.
-fn identified_children<N: ParseTreeNode>(
+/// A node to write, with its identity and its key (`path_key`).
+struct KeyedNode<N> {
     node: N,
+    identity: Option<Identity>,
+    path_key: u64,
+}
+
+/// The key of a node: an FNV-1a hash of its label and its position among the
+/// children of its parent with the same label, continued from the key of the
+/// parent (0 for the root). The position counts every child in the whole
+/// tree, including the layout, empty, and wrapper nodes that the display
+/// options hide or splice. A key therefore does not depend on the display
+/// options, and the node at the same place in the tree of another parse has
+/// the same key. A new sibling with the same label before a node changes the
+/// position of that node, and with it the keys of the node and of the nodes
+/// under it.
+///
+/// The key has 53 bits, which a JavaScript number holds exactly.
+fn path_key(parent: u64, label: &str, position: u32) -> u64 {
+    fnv1a(fnv1a(parent, label.as_bytes()), &position.to_le_bytes()) >> 11
+}
+
+/// The root that `display_root` returns, with its key.
+fn keyed_root<N: ParseTreeNode>(
+    root: N,
+    layout_name: Option<&str>,
+    options: DisplayOptions,
+) -> KeyedNode<N> {
+    let node = resolve_cycle(root);
+    let mut root = KeyedNode {
+        node,
+        identity: None,
+        path_key: path_key(0, node.display_name(), 0),
+    };
+    // The loop of `display_root`, repeated here because the key of the root
+    // is computed through the wrappers above it.
+    while !options.show_wrappers && is_wrapper(root.node.origin()) {
+        let mut children = Vec::new();
+        identified_children(&root, layout_name, options, None, &mut children);
+        match <[KeyedNode<N>; 1]>::try_from(children) {
+            Ok([only]) => root = only,
+            Err(_) => break,
+        }
+    }
+    root.identity = root.node.node_id().map(Identity::Node);
+    root
+}
+
+/// Appends the display children of `parent` (`display_children`) to
+/// `children`, each with its identity and its key. `wrapper` is the id of the
+/// spliced wrapper whose place `children` takes, if there is one.
+fn identified_children<N: ParseTreeNode>(
+    parent: &KeyedNode<N>,
     layout_name: Option<&str>,
     options: DisplayOptions,
     wrapper: Option<usize>,
-    children: &mut Vec<(N, Option<Identity>)>,
+    children: &mut Vec<KeyedNode<N>>,
 ) {
-    for child in node.children() {
-        let child = resolve_cycle(child);
-        if is_hidden_layout(child, layout_name, options) {
+    let nodes = parent.node.children();
+    // The number of children so far with each label. An only child does not
+    // use the map, which saves its allocation.
+    let mut positions: FxHashMap<&'static str, u32> = FxHashMap::default();
+    let only = nodes.len() == 1;
+    for node in nodes {
+        let node = resolve_cycle(node);
+        let position = match only {
+            true => 0,
+            false => {
+                let next = positions.entry(node.display_name()).or_default();
+                *next += 1;
+                *next - 1
+            }
+        };
+        if is_hidden_layout(node, layout_name, options) {
             continue;
         }
-        let empty = is_empty_opt_or_list(child);
+        let empty = is_empty_opt_or_list(node);
         if empty && !options.show_empty {
             continue;
         }
-        if !empty && !options.show_wrappers && is_wrapper(child.origin()) {
-            match child.node_id() {
+        let mut child = KeyedNode {
+            node,
+            identity: node.node_id().map(Identity::Node),
+            path_key: path_key(parent.path_key, node.display_name(), position),
+        };
+        if !empty && !options.show_wrappers && is_wrapper(node.origin()) {
+            match node.node_id() {
                 // The positions of the nodes that take the place of a wrapper
                 // with an id count from that wrapper.
                 Some(id) => {
                     let mut promoted = Vec::new();
-                    identified_children(child, layout_name, options, Some(id), &mut promoted);
+                    identified_children(&child, layout_name, options, Some(id), &mut promoted);
                     children.append(&mut promoted);
                 }
-                None => identified_children(child, layout_name, options, wrapper, children),
+                None => identified_children(&child, layout_name, options, wrapper, children),
             }
             continue;
         }
         let position = children.len() as u32;
-        let identity = child
-            .node_id()
-            .map(Identity::Node)
+        child.identity = child
+            .identity
             .or(wrapper.map(|wrapper| Identity::Promoted { wrapper, position }));
-        children.push((child, identity));
+        children.push(child);
     }
 }
 
@@ -165,7 +239,10 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::{
-        super::tests::{amb, derived, leaf, nonterminal},
+        super::{
+            display_root,
+            tests::{amb, derived, leaf, nonterminal},
+        },
         *,
     };
 
@@ -186,18 +263,92 @@ mod tests {
     fn writes_the_nodes_and_the_edges() {
         let kids = [leaf("a", 1), leaf("b", 2)];
         let root = nonterminal("S", 0, &kids);
+        let s = path_key(0, "S", 0);
+        let (a, b) = (path_key(s, "a", 0), path_key(s, "b", 0));
         assert_eq!(
             graph(&root.to_json(Some("Layout"), DisplayOptions::default())),
             json!({
                 "layout_name": "Layout",
                 "nodes": [
-                    { "id": 0, "kind": "Nonterminal", "label": "S", "start": 0, "end": 0, "origin": null },
-                    { "id": 1, "kind": "Token", "label": "a", "start": 0, "end": 0, "origin": null },
-                    { "id": 2, "kind": "Token", "label": "b", "start": 0, "end": 0, "origin": null },
+                    { "id": 0, "kind": "Nonterminal", "label": "S", "start": 0, "end": 0, "origin": null, "path_key": s },
+                    { "id": 1, "kind": "Token", "label": "a", "start": 0, "end": 0, "origin": null, "path_key": a },
+                    { "id": 2, "kind": "Token", "label": "b", "start": 0, "end": 0, "origin": null, "path_key": b },
                 ],
                 "edges": [{ "src": 0, "dest": 1 }, { "src": 0, "dest": 2 }],
             })
         );
+    }
+
+    /// The keys of the nodes, by their labels.
+    fn keys(graph: &Value) -> Vec<(&str, u64)> {
+        let nodes = graph["nodes"].as_array().unwrap();
+        let key = |node: &'_ Value| node["path_key"].as_u64().unwrap();
+        nodes
+            .iter()
+            .map(|node| (node["label"].as_str().unwrap(), key(node)))
+            .collect()
+    }
+
+    #[test]
+    fn the_key_of_a_node_does_not_depend_on_the_display_options() {
+        // S under the start wrapper, with a token inside a group, and layout.
+        let items = [leaf("a", 1), leaf("a", 2)];
+        let space = [leaf(" ", 3)];
+        let kids = [
+            nonterminal("Layout", 4, &space),
+            derived("(a a)", 5, Origin::Group, &items),
+            leaf("c", 6),
+        ];
+        let s = [nonterminal("S", 0, &kids)];
+        let root = derived("Start", 7, Origin::Start, &s);
+        let full = graph(&root.to_json(Some("Layout"), DisplayOptions::default()));
+        let simplified = graph(&root.to_json(Some("Layout"), DisplayOptions::simplified()));
+        let (full, simplified) = (keys(&full), keys(&simplified));
+        assert_eq!(
+            simplified
+                .iter()
+                .map(|(label, _)| *label)
+                .collect::<Vec<_>>(),
+            ["S", "a", "a", "c"]
+        );
+        // Each node of the simplified tree has its key of the full tree, and
+        // the two `a` tokens have different keys.
+        assert!(simplified.iter().all(|node| full.contains(node)));
+        assert_ne!(simplified[1].1, simplified[2].1);
+        assert!(simplified.iter().all(|(_, key)| *key < 1 << 53));
+    }
+
+    #[test]
+    fn the_root_is_the_display_root_for_every_display_option() {
+        let space = [leaf(" ", 1)];
+        let s = [leaf("a", 2)];
+        let kids = [nonterminal("Layout", 3, &space), nonterminal("S", 4, &s)];
+        let root = derived("Start", 0, Origin::Start, &kids);
+        for bits in 0..8 {
+            let options = DisplayOptions {
+                show_layout: bits & 1 != 0,
+                show_empty: bits & 2 != 0,
+                show_wrappers: bits & 4 != 0,
+            };
+            let graph = graph(&root.to_json(Some("Layout"), options));
+            let expected = display_root(root, Some("Layout"), options);
+            assert_eq!(
+                graph["nodes"][0]["label"],
+                expected.display_name(),
+                "{bits}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_derivations_of_an_ambiguity_have_different_keys() {
+        let (a, b) = ([leaf("a", 1)], [leaf("b", 2)]);
+        let alternatives = [nonterminal("E", 3, &a), nonterminal("E", 4, &b)];
+        let root = amb(0, &alternatives);
+        let graph = graph(&root.to_json(None, DisplayOptions::default()));
+        let keys = keys(&graph);
+        assert_eq!((keys[1].0, keys[3].0), ("E", "E"));
+        assert_ne!(keys[1].1, keys[3].1);
     }
 
     #[test]

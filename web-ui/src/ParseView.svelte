@@ -29,6 +29,7 @@
     PARSE_TREE_GRAPH_MAX_NODES,
   } from "./graph-styles";
   import { createGraphControls } from "./graph-controls";
+  import { type OpenRows, openRows, rowsToOpen } from "./tree-expansion";
   import { LatestQueue } from "./latest-queue";
   import {
     GraphCollapseManager,
@@ -55,6 +56,8 @@
     kind: "Nonterminal" | "Token" | "Amb";
     start: number;
     end: number;
+    // The key of the node's place in the tree (tree-expansion.ts).
+    pathKey: number;
     children: TreeNode[];
     // A reference to a node already shown in full elsewhere (the parse tree is a
     // DAG: an ambiguous sub-forest can be shared between parents). Reference nodes
@@ -212,8 +215,11 @@
     // or null at the root.
     function buildSubtree(nodeId: number, parentId: number | null): TreeNode {
       const node = nodeMap.get(nodeId)!;
+      // A tree without keys uses the node ids as keys. An id identifies a row
+      // only while the same tree is filtered again (setDisplayOption).
+      const pathKey = node.path_key ?? node.id;
       if (seen.has(nodeId)) {
-        return { id: node.id, label: node.label, kind: node.kind, start: node.start, end: node.end, children: [], ref: true, key: `ref-${nodeId}-${refCounter++}` };
+        return { id: node.id, label: node.label, kind: node.kind, start: node.start, end: node.end, pathKey, children: [], ref: true, key: `ref-${nodeId}-${refCounter++}` };
       }
       seen.add(nodeId);
       if (parentId !== null) parentMap.set(node.id, parentId);
@@ -224,6 +230,7 @@
         kind: node.kind,
         start: node.start,
         end: node.end,
+        pathKey,
         children: childIds.map(childId => buildSubtree(childId, nodeId)),
         key: `n${node.id}`,
       };
@@ -688,6 +695,14 @@
   // first.
   function requestParse(auto: boolean) {
     if (!backend || buildStatus !== "success" || !startNonterminal) return;
+    // The tree of the first parse after the input was emptied opens as a
+    // first tree (openTreeRows).
+    if (inputEmptied) {
+      inputEmptied = false;
+      savedOpenRows = null;
+    } else if (!auto) {
+      saveOpenRows();
+    }
     if (!auto) {
       parseTree = null;
       parseTreeSelectedSpan = null;
@@ -794,8 +809,80 @@
   }
 
   function clearParseTree() {
+    saveOpenRows();
     parseTree = null;
     teardownParseTreeGraph();
+  }
+
+  // The open rows of the tree view and of the s-expression in the last tree
+  // (tree-expansion.ts), and whether every row was open. openTreeRows opens
+  // the same rows in the next tree. They are kept while no tree is shown, such
+  // as while the input does not parse.
+  let savedOpenRows: {
+    tree: OpenRows;
+    sexpr: OpenRows;
+    treeAllOpen: boolean;
+    sexprAllOpen: boolean;
+  } | null = null;
+
+  // Whether the input was emptied since the last request to parse it
+  // (requestParse). Parsing the last input again for a change of the display
+  // options (parseAgainWithDisplayOptions) is not such a request.
+  let inputEmptied = false;
+  $effect(() => {
+    if (inputText === "") inputEmptied = true;
+  });
+
+  // The open rows of the tree that is shown, or null for a tree without rows
+  // to open.
+  function shownOpenRows(): typeof savedOpenRows {
+    const expandable = expandableTreeNodes;
+    if (!treeRoot || expandable.size === 0) return null;
+    const sexprOpen = new Set([...expandable].filter((id) => !sexprCollapsed.has(id)));
+    return {
+      tree: openRows(treeRoot, expandedNodes),
+      sexpr: openRows(treeRoot, sexprOpen),
+      treeAllOpen: treeAllExpanded,
+      sexprAllOpen: sexprOpen.size === expandable.size,
+    };
+  }
+
+  // Whether the nodes of `tree` have keys (`path_key`).
+  const hasKeys = (tree: ParseTree | null) => tree?.nodes[0]?.path_key !== undefined;
+
+  // Remembers the open rows of the tree that is shown, before it is replaced
+  // or removed. A tree without keys is not remembered, because its ids do not
+  // identify rows in another tree. A tree without rows to open keeps the rows
+  // saved before it.
+  function saveOpenRows() {
+    if (!parseTree) return;
+    savedOpenRows = hasKeys(parseTree) ? (shownOpenRows() ?? savedOpenRows) : null;
+  }
+
+  // Opens the rows of both views of the tree that is shown, given the open
+  // rows of the tree before it.
+  function openTreeRows(saved: typeof savedOpenRows) {
+    if (!treeRoot) return;
+    const root = treeRoot;
+    const expandable = expandableTreeNodes;
+    const small = (displayTree?.nodes.length ?? 0) <= TREE_EXPAND_ALL_MAX_NODES;
+    // A first tree, one without saved rows, opens fully when it is small, and
+    // at its root when it is large, so that its rows do not run to thousands.
+    // A small tree whose rows were all open before opens fully too, so that
+    // the rows that an edit adds are open.
+    // Any other tree opens the rows that were open before it. When no row was
+    // open, no row opens. When none of the open rows is found, the tree opens
+    // at its root.
+    const reopen = (rows: OpenRows | undefined, allOpen: boolean) => {
+      if (small && allOpen) return new Set(expandable);
+      if (!rows) return new Set([root.id]);
+      if (rows.open.size === 0) return new Set<number>();
+      const ids = rowsToOpen(root, rows);
+      return ids.size > 0 ? ids : new Set([root.id]);
+    };
+    expandedNodes = reopen(saved?.tree, saved?.treeAllOpen ?? true);
+    const sexprOpen = reopen(saved?.sexpr, saved?.sexprAllOpen ?? true);
+    sexprCollapsed = new Set([...expandable].filter((id) => !sexprOpen.has(id)));
   }
 
   // Clears the result for an emptied input. The result of a parse still running
@@ -804,7 +891,11 @@
     parseSeq++;
     parseQueue.clear();
     lastRequest = null;
-    clearParseTree();
+    // The open rows are forgotten, so clearParseTree, which saves them first,
+    // is not called.
+    parseTree = null;
+    teardownParseTreeGraph();
+    savedOpenRows = null;
     parseError = null;
     failureText = null;
     inputSyntax = null;
@@ -845,6 +936,7 @@
     ambiguities: Span[] | null,
   ) {
     try {
+      saveOpenRows();
       parseTreeIsDisplayTree = isDisplayTree;
       parseTreeAmbiguities = ambiguities;
       parseTree = read();
@@ -861,17 +953,8 @@
         teardownParseTreeGraph();
       }
       graphDirty = true;
-      // A small tree opens fully in the tree and the s-expression; a larger one
-      // opens at the root only, so its rows do not run to thousands.
-      if ((displayTree?.nodes.length ?? 0) <= TREE_EXPAND_ALL_MAX_NODES) {
-        expandAllTreeNodes();
-        expandAllSexprNodes();
-      } else if (treeRoot) {
-        expandedNodes = new Set([treeRoot.id]);
-        const collapsed = new Set(expandableTreeNodes);
-        collapsed.delete(treeRoot.id);
-        sexprCollapsed = collapsed;
-      }
+      // A tree without keys opens as a first tree (saveOpenRows).
+      openTreeRows(hasKeys(parseTree) ? savedOpenRows : null);
       onParseTreeChange?.();
     } catch (e) {
       // The parser reported success, so a tree it wrote that will not parse is an
@@ -905,19 +988,18 @@
   // Flip one presentation toggle. The tree and s-expression recompute reactively
   // off displayTree; the imperative graph is reloaded here.
   function setDisplayOption(key: keyof DisplayOptions, show: boolean) {
-    displayOptions = { ...displayOptions, [key]: show };
     // The backend applies the options to the tree, so the input is parsed
     // again, and the result replaces the tree.
     if (parseTreeIsDisplayTree) {
+      displayOptions = { ...displayOptions, [key]: show };
       parseAgainWithDisplayOptions();
       return;
     }
-    // A toggle can change the root (splicing wrappers unwraps the Start wrapper;
-    // showing layout re-wraps it). A root not in expandedNodes renders collapsed,
-    // which reads as the whole tree collapsing, so keep the new root expanded.
-    // Every other node keeps its expansion: ids are stable across the transform,
-    // so expandedNodes still applies to the survivors.
-    if (treeRoot) expandedNodes = new Set(expandedNodes).add(treeRoot.id);
+    // The tree is filtered here, and both views open the rows that were open,
+    // as they do for a new tree.
+    const rows = shownOpenRows();
+    displayOptions = { ...displayOptions, [key]: show };
+    openTreeRows(rows);
     clearParseModeInputSelection();
     // A toggle that changes the node set reframes the graph the same way a fresh
     // parse does (rebuild + fit to the panel); a toggle that changes nothing is a

@@ -216,6 +216,10 @@ export interface ParseTreeNodeData {
   start: number;
   end: number;
   origin?: Origin | null;
+  /** A hash of the node's path in the whole tree, the same for the node at
+   * the same place in the tree of another parse. A parser of another version
+   * of Iguana does not write it. */
+  path_key?: number;
 }
 
 /** The parse-tree shape `to_json` emits, with the root first in `nodes`. */
