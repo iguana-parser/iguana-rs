@@ -807,8 +807,7 @@ pub trait TreeVisitor<N: ParseTreeNode> {
     }
 }
 
-/// Walks a parse tree depth-first, driving `visitor`. The s-expression and JSON
-/// renderings are built on this.
+/// Walks a parse tree depth-first, driving `visitor`.
 pub fn walk<N: ParseTreeNode, V: TreeVisitor<N>>(root: N, visitor: &mut V) {
     enum WalkEvent<N> {
         Enter(N),
