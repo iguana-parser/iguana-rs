@@ -987,7 +987,7 @@ mod tests {
 
     /// A node with no identity, which a renderer never labels and always
     /// re-expands, as it does a token.
-    fn anonymous<'a>(name: &'static str, children: &'a [Node<'a>]) -> Node<'a> {
+    pub(super) fn anonymous<'a>(name: &'static str, children: &'a [Node<'a>]) -> Node<'a> {
         Node {
             name,
             id: usize::MAX,
@@ -1033,121 +1033,6 @@ mod tests {
             origin: None,
             children: &[],
         }
-    }
-
-    #[test]
-    fn to_json_emits_nodes_and_edges() {
-        let items = [leaf("a", 1)];
-        let plus = [derived("A+", 4, Origin::Plus, &items)];
-        let list = derived("A*", 2, Origin::Star, &plus);
-        let kids = [list, leaf("b", 3)];
-        let root = nonterminal("S", 0, &kids);
-        let json = root.to_json(Some("Layout"), DisplayOptions::default());
-        assert!(json.contains("\"label\":\"S\""));
-        assert!(json.contains("\"label\":\"a\""));
-        assert!(json.contains("\"kind\":\"Token\""));
-        assert!(json.contains("\"layout_name\":\"Layout\""));
-        // A user nonterminal and a token report no origin; a derived repetition
-        // carries its own, so the frontend can simplify per node.
-        assert!(json.contains("\"origin\":null"));
-        assert!(json.contains("\"origin\":\"List\""));
-    }
-
-    #[test]
-    fn to_sexpr_formats_nested_tree() {
-        // S -> [A -> [x, y], z]: S is multi-line, A folds onto one line.
-        let a_kids = [leaf("x", 1), leaf("y", 2)];
-        let a = nonterminal("A", 3, &a_kids);
-        let top = [a, leaf("z", 4)];
-        let s = nonterminal("S", 0, &top);
-        assert_eq!(s.to_sexpr(None), "(S\n  (A x y)\n  z)\n");
-    }
-
-    #[test]
-    fn to_sexpr_hides_layout_subtree() {
-        // S is multi-line, with a hidden Layout child between two visible ones;
-        // hiding it must not leave a blank line where the node would have been.
-        let x = [leaf("x", 1)];
-        let a = nonterminal("A", 2, &x);
-        let ws = [leaf("ws", 5)];
-        let layout = nonterminal("Layout", 6, &ws);
-        let kids = [a, layout, leaf("b", 3)];
-        let s = nonterminal("S", 0, &kids);
-
-        let hidden = DisplayOptions {
-            show_layout: false,
-            ..Default::default()
-        };
-        assert_eq!(
-            s.to_sexpr_with(Some("Layout"), hidden),
-            "(S\n  (A x)\n  b)\n"
-        );
-        assert_eq!(
-            s.to_sexpr_with(Some("Layout"), DisplayOptions::default()),
-            "(S\n  (A x)\n  (Layout ws)\n  b)\n"
-        );
-    }
-
-    /// The digest exists to stand in for the rendering, so it has to agree
-    /// with it: same s-expression, same digest, and a different one whenever
-    /// the rendering differs.
-    #[test]
-    fn digest_agrees_with_the_rendering() {
-        let leaf_b = [nonterminal("B", 2, &[])];
-        let leaf_c = [nonterminal("C", 3, &[])];
-        let nested = [nonterminal("B", 2, &leaf_c)];
-        let siblings = [nonterminal("B", 2, &[]), nonterminal("C", 3, &[])];
-
-        let one = nonterminal("A", 1, &leaf_b);
-        let same = nonterminal("A", 1, &leaf_b);
-        let deeper = nonterminal("A", 1, &nested);
-        let flat = nonterminal("A", 1, &siblings);
-
-        let options = DisplayOptions::default();
-        let digest = |node: Node| node.digest();
-        let render = |node: Node| node.to_sexpr_with(None, options);
-
-        assert_eq!(render(one), render(same));
-        assert_eq!(digest(one), digest(same));
-
-        // A child and a sibling are different trees, and the digest has to
-        // separate them even though the same names appear in both.
-        assert_ne!(render(deeper), render(flat));
-        assert_ne!(digest(deeper), digest(flat));
-    }
-
-    /// Two trees that share different nodes must not fold into the same
-    /// bytes. Both of these expand the same two subtrees in the same order
-    /// and then write one back-reference, so the reference has to say which
-    /// node it points at.
-    #[test]
-    fn digest_separates_trees_that_share_different_nodes() {
-        let shared = nonterminal("A", 1, &[]);
-        let plain = nonterminal("B", 2, &[]);
-
-        // A is shared; B is a node that is never labelled.
-        let shares_first = [shared, anonymous("B", &[]), shared];
-        // B is shared; A is the one with no identity.
-        let shares_second = [anonymous("A", &[]), plain, plain];
-
-        assert_ne!(
-            nonterminal("R", 7, &shares_first).digest(),
-            nonterminal("R", 8, &shares_second).digest()
-        );
-    }
-
-    /// A node reached twice is expanded once and referenced after that, in
-    /// the digest as in the rendering, so a shared forest stays bounded.
-    #[test]
-    fn digest_handles_a_shared_node() {
-        let shared = [nonterminal("S", 9, &[])];
-        let twice = [shared[0], shared[0]];
-        let once = [shared[0]];
-
-        assert_ne!(
-            nonterminal("A", 1, &twice).digest(),
-            nonterminal("A", 1, &once).digest()
-        );
     }
 
     #[test]

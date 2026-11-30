@@ -260,6 +260,24 @@ mod tests {
     }
 
     #[test]
+    fn to_json_emits_nodes_and_edges() {
+        let items = [leaf("a", 1)];
+        let plus = [derived("A+", 4, Origin::Plus, &items)];
+        let list = derived("A*", 2, Origin::Star, &plus);
+        let kids = [list, leaf("b", 3)];
+        let root = nonterminal("S", 0, &kids);
+        let json = root.to_json(Some("Layout"), DisplayOptions::default());
+        assert!(json.contains("\"label\":\"S\""));
+        assert!(json.contains("\"label\":\"a\""));
+        assert!(json.contains("\"kind\":\"Token\""));
+        assert!(json.contains("\"layout_name\":\"Layout\""));
+        // A user nonterminal and a token report no origin; a derived repetition
+        // carries its own, so the frontend can simplify per node.
+        assert!(json.contains("\"origin\":null"));
+        assert!(json.contains("\"origin\":\"List\""));
+    }
+
+    #[test]
     fn writes_the_nodes_and_the_edges() {
         let kids = [leaf("a", 1), leaf("b", 2)];
         let root = nonterminal("S", 0, &kids);

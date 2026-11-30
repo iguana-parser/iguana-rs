@@ -142,3 +142,46 @@ impl<N: ParseTreeNode> TreeVisitor<N> for SexprPrinter<'_> {
         display_children(node, self.layout_name, self.options)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        super::tests::{leaf, nonterminal},
+        *,
+    };
+
+    #[test]
+    fn to_sexpr_formats_nested_tree() {
+        // S -> [A -> [x, y], z]: S is multi-line, A folds onto one line.
+        let a_kids = [leaf("x", 1), leaf("y", 2)];
+        let a = nonterminal("A", 3, &a_kids);
+        let top = [a, leaf("z", 4)];
+        let s = nonterminal("S", 0, &top);
+        assert_eq!(s.to_sexpr(None), "(S\n  (A x y)\n  z)\n");
+    }
+
+    #[test]
+    fn to_sexpr_hides_layout_subtree() {
+        // S is multi-line, with a hidden Layout child between two visible ones;
+        // hiding it must not leave a blank line where the node would have been.
+        let x = [leaf("x", 1)];
+        let a = nonterminal("A", 2, &x);
+        let ws = [leaf("ws", 5)];
+        let layout = nonterminal("Layout", 6, &ws);
+        let kids = [a, layout, leaf("b", 3)];
+        let s = nonterminal("S", 0, &kids);
+
+        let hidden = DisplayOptions {
+            show_layout: false,
+            ..Default::default()
+        };
+        assert_eq!(
+            s.to_sexpr_with(Some("Layout"), hidden),
+            "(S\n  (A x)\n  b)\n"
+        );
+        assert_eq!(
+            s.to_sexpr_with(Some("Layout"), DisplayOptions::default()),
+            "(S\n  (A x)\n  (Layout ws)\n  b)\n"
+        );
+    }
+}

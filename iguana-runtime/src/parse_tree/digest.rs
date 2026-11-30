@@ -98,3 +98,73 @@ impl<N: ParseTreeNode> TreeVisitor<N> for TreeDigest {
         display_children(node, None, DisplayOptions::default())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        super::tests::{Node, anonymous, nonterminal},
+        *,
+    };
+
+    /// The digest exists to stand in for the rendering, so it has to agree
+    /// with it: same s-expression, same digest, and a different one whenever
+    /// the rendering differs.
+    #[test]
+    fn digest_agrees_with_the_rendering() {
+        let leaf_b = [nonterminal("B", 2, &[])];
+        let leaf_c = [nonterminal("C", 3, &[])];
+        let nested = [nonterminal("B", 2, &leaf_c)];
+        let siblings = [nonterminal("B", 2, &[]), nonterminal("C", 3, &[])];
+
+        let one = nonterminal("A", 1, &leaf_b);
+        let same = nonterminal("A", 1, &leaf_b);
+        let deeper = nonterminal("A", 1, &nested);
+        let flat = nonterminal("A", 1, &siblings);
+
+        let options = DisplayOptions::default();
+        let digest = |node: Node| node.digest();
+        let render = |node: Node| node.to_sexpr_with(None, options);
+
+        assert_eq!(render(one), render(same));
+        assert_eq!(digest(one), digest(same));
+
+        // A child and a sibling are different trees, and the digest has to
+        // separate them even though the same names appear in both.
+        assert_ne!(render(deeper), render(flat));
+        assert_ne!(digest(deeper), digest(flat));
+    }
+
+    /// Two trees that share different nodes must not fold into the same
+    /// bytes. Both of these expand the same two subtrees in the same order
+    /// and then write one back-reference, so the reference has to say which
+    /// node it points at.
+    #[test]
+    fn digest_separates_trees_that_share_different_nodes() {
+        let shared = nonterminal("A", 1, &[]);
+        let plain = nonterminal("B", 2, &[]);
+
+        // A is shared; B is a node that is never labelled.
+        let shares_first = [shared, anonymous("B", &[]), shared];
+        // B is shared; A is the one with no identity.
+        let shares_second = [anonymous("A", &[]), plain, plain];
+
+        assert_ne!(
+            nonterminal("R", 7, &shares_first).digest(),
+            nonterminal("R", 8, &shares_second).digest()
+        );
+    }
+
+    /// A node reached twice is expanded once and referenced after that, in
+    /// the digest as in the rendering, so a shared forest stays bounded.
+    #[test]
+    fn digest_handles_a_shared_node() {
+        let shared = [nonterminal("S", 9, &[])];
+        let twice = [shared[0], shared[0]];
+        let once = [shared[0]];
+
+        assert_ne!(
+            nonterminal("A", 1, &twice).digest(),
+            nonterminal("A", 1, &once).digest()
+        );
+    }
+}
