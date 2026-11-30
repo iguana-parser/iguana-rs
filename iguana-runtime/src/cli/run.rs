@@ -16,7 +16,7 @@ use crate::{
     gss::GSSNode,
     ids::{GssNodeId, SlotId},
     input::Input,
-    parse_tree::{DisplayOptions, to_json, to_sexpr_with},
+    parse_tree::{DisplayOptions, ParseTreeNode},
     parser::{GLLResult, Parser},
     result::ParseSummary,
     visualization::{dot::write_graph, gss::build_gss_dot_graph, sppf::build_sppf_graph},
@@ -208,7 +208,9 @@ fn parse_file<'i, 'arena, P: Parser<'i, 'arena>>(args: Args) -> io::Result<()> {
             if let (Some(path), Some(parse_tree)) =
                 (args.write_parse_tree.as_ref(), parse_tree_opt.as_ref())
             {
-                let json = to_json(*parse_tree, P::Grammar::LAYOUT_NAME);
+                // The file has every node of the tree, whatever the view
+                // flags are.
+                let json = parse_tree.to_json(P::Grammar::LAYOUT_NAME, DisplayOptions::default());
                 let file = File::create(path)?;
                 let mut writer = BufWriter::new(file);
                 writeln!(writer, "{}", json)?;
@@ -241,7 +243,7 @@ fn parse_file<'i, 'arena, P: Parser<'i, 'arena>>(args: Args) -> io::Result<()> {
                     };
                     println!(
                         "{}",
-                        to_sexpr_with(*parse_tree, P::Grammar::LAYOUT_NAME, display_options)
+                        parse_tree.to_sexpr_with(P::Grammar::LAYOUT_NAME, display_options)
                     );
                 }
             }

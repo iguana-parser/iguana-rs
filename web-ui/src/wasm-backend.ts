@@ -1,50 +1,70 @@
-import type { Highlight, ParserBackend, ParseSummary, ParseTreeResult } from "./backend";
+import type { Highlight, ParserBackend, ParseSummary, ParseTreeResult, Span } from "./backend";
+import type { DisplayOptions, ParseTreeData } from "./parse-tree-graph";
 
 // The wasm wrapper's exported parse function. It returns the runtime's
 // WasmParseOutput as a JSON string for any parse that ran. With `highlight`,
-// the output also has the highlighting of the input. The function throws when
-// the parser could not run at all (e.g. an unknown start nonterminal).
-export type WasmParse = (input: string, startNonterminal: string, highlight: boolean) => string;
+// the output also has the highlighting of the input. The last three arguments
+// are the display options, which the wrapper applies to the tree. The function
+// throws when the parser could not run at all (e.g. an unknown start
+// nonterminal).
+export type WasmParse = (
+  input: string,
+  startNonterminal: string,
+  highlight: boolean,
+  showLayout: boolean,
+  showEmpty: boolean,
+  showWrappers: boolean,
+) => string;
 
-// The runtime's WasmParseOutput: the summary's fields, the tree JSON, and the
-// highlights.
+// The runtime's WasmParseOutput: the summary's fields, the tree to show, the
+// highlights, and the spans of the ambiguities of the whole tree.
 export interface WasmParseOutput extends ParseSummary {
-  parse_tree: string | null;
+  parse_tree: ParseTreeData | null;
   highlights: Highlight[] | null;
+  ambiguities: Span[];
 }
 
-// Parses `input` with the wasm wrapper's parse function and decodes its reply.
-// The wrapper does the parse and serializes the tree, so a parse is a single
-// call.
+// The result of a parse as the worker sends it to the page: the output as the
+// JSON string of the wrapper, or an error when the parser could not run. The
+// page reads the JSON, because an object would be copied to the page node by
+// node.
+export type WasmParseResult = { json: string } | { error: string };
+
+// Parses `input` with the wasm wrapper's parse function. The wrapper does the
+// parse and writes the tree, so a parse is a single call.
 export function parseWithWasm(
   wasmParse: WasmParse,
   input: string,
   startNonterminal: string,
-): ParseTreeResult | { error: string } {
-  let output: WasmParseOutput;
+  options: DisplayOptions,
+): WasmParseResult {
   try {
-    output = JSON.parse(wasmParse(input, startNonterminal, true));
+    const json = wasmParse(
+      input,
+      startNonterminal,
+      true,
+      options.showLayout,
+      options.showEmpty,
+      options.showWrappers,
+    );
+    return { json };
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) };
   }
-  const { parse_tree, highlights, ...summary } = output;
-  // The wasm wrapper throws on an unexpected error (caught above), so an
-  // output it returns is always a normal parse result.
-  return { summary, unexpected_error: null, treeJson: parse_tree, highlights };
 }
 
 // A message from the page to the parse worker: the address of the wasm
 // wrapper's JavaScript module to load, or an input to parse.
 export type ParseWorkerRequest =
   | { type: "load"; parserUrl: string }
-  | { type: "parse"; id: number; input: string; startNonterminal: string };
+  | { type: "parse"; id: number; input: string; startNonterminal: string; options: DisplayOptions };
 
 // A message from the parse worker to the page: the outcome of loading the
 // parser, or the result of the parse request `id`.
 export type ParseWorkerReply =
   | { type: "ready" }
   | { type: "loadError"; message: string }
-  | { type: "result"; id: number; result: ParseTreeResult | { error: string } };
+  | { type: "result"; id: number; result: WasmParseResult };
 
 // The part of a Worker that WasmBackend uses.
 export interface ParseWorker {
@@ -78,7 +98,7 @@ export function serveParser(
       return;
     }
     const result = wasmParse
-      ? parseWithWasm(wasmParse, data.input, data.startNonterminal)
+      ? parseWithWasm(wasmParse, data.input, data.startNonterminal, data.options)
       : { error: "The parser is not loaded." };
     scope.postMessage({ type: "result", id: data.id, result });
   };
@@ -112,7 +132,15 @@ export class WasmBackend implements ParserBackend {
         if (data.type === "ready") resolve(backend);
         else if (data.type === "loadError") reject(new Error(data.message));
         else {
-          backend.pending.get(data.id)?.(data.result);
+          // A result that cannot be read still answers its request, so the
+          // requests after it are not held back.
+          let result: ParseTreeResult | { error: string };
+          try {
+            result = treeResult(data.result);
+          } catch (e) {
+            result = { error: e instanceof Error ? e.message : String(e) };
+          }
+          backend.pending.get(data.id)?.(result);
           backend.pending.delete(data.id);
         }
       };
@@ -120,12 +148,47 @@ export class WasmBackend implements ParserBackend {
     });
   }
 
-  parse(input: string, startNonterminal: string): Promise<ParseTreeResult | { error: string }> {
+  parse(
+    input: string,
+    startNonterminal: string,
+    options: DisplayOptions,
+  ): Promise<ParseTreeResult | { error: string }> {
     if (this.failure !== null) return Promise.resolve({ error: this.failure });
     return new Promise((resolve) => {
       const id = this.nextId++;
       this.pending.set(id, resolve);
-      this.worker.postMessage({ type: "parse", id, input, startNonterminal });
+      this.worker.postMessage({ type: "parse", id, input, startNonterminal, options });
     });
   }
+}
+
+const STALE_VIEWER =
+  "The files of the viewer are of two versions. Reload the page to load them again.";
+
+const OTHER_VERSION =
+  "The parser was generated by another version of Iguana than the viewer. " +
+  "Generate it again with `iguana generate --wasm`.";
+
+// The result of the worker as the ParseView takes it.
+function treeResult(result: WasmParseResult): ParseTreeResult | { error: string } {
+  if ("error" in result) return result;
+  // The worker script of another version of the viewer replies with another
+  // shape. The page and the worker are files of one viewer, so this happens
+  // only when the browser has an old copy of one of them.
+  if (typeof result.json !== "string") return { error: STALE_VIEWER };
+  const output: WasmParseOutput = JSON.parse(result.json);
+  // The wrapper of another version of Iguana writes another output: without
+  // the ambiguities, and with the tree as a string.
+  if (!Array.isArray(output.ambiguities)) return { error: OTHER_VERSION };
+  const { parse_tree, highlights, ambiguities, ...summary } = output;
+  // The wasm wrapper throws on an unexpected error, so an output it returns is
+  // always a normal parse result.
+  return {
+    summary,
+    unexpected_error: null,
+    treeJson: null,
+    displayTree: parse_tree,
+    ambiguities,
+    highlights,
+  };
 }

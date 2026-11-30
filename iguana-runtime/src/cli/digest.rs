@@ -8,7 +8,7 @@ use crate::{
     arena::Arena,
     ids::NonterminalId,
     input::{Input, read_to_string},
-    parse_tree::{is_ambiguous, tree_digest},
+    parse_tree::{ParseTreeNode, is_ambiguous},
     parser::{GLLResult, Parser},
 };
 
@@ -90,7 +90,7 @@ fn digest_file<'i, 'arena, P: Parser<'i, 'arena>>(
             let ambiguous = is_ambiguous(&parser, success.sppf_node_id);
             let tree = parser.build_tree(success.sppf_node_id, tree_arena);
             let status = if ambiguous { "amb" } else { "ok" };
-            (status, Some(tree_digest(tree)))
+            (status, Some(tree.digest()))
         }
     };
     drop(parser);

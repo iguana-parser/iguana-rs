@@ -67,24 +67,34 @@ pub fn generate(grammar: &Grammar, highlighting: bool, match_memo: bool) -> Toke
             arena::Arena,
             grammar::Grammar,
             input::Input,
-            parse_tree::to_json,
+            parse_tree::{DisplayOptions, ParseTreeNode},
             parser::Parser,
             result::ParseSummary,
-            wasm::WasmParseOutput,
+            wasm::{WasmParseOutput, tree_json},
         };
         use #grammar_name::{#grammar_type, #parser};
         #highlighting_imports
 
         #[doc = r" Parses `input` from the nonterminal named `start`, returning the runtime's"]
         #[doc = r" `WasmParseOutput` as JSON. A parse that succeeded returns the timings and"]
-        #[doc = r" the parse-tree JSON, and a parse that failed returns the error span and"]
-        #[doc = r" message. With `highlight`, the output also has the highlighting of the"]
-        #[doc = r" tree, or of the scanner's tokens when the parse failed. An unrecognized"]
-        #[doc = r" start nonterminal cannot run at all, so it returns an error."]
+        #[doc = r" the parse tree, and a parse that failed returns the error span and"]
+        #[doc = r" message. The tree is filtered with `show_layout`, `show_empty`, and"]
+        #[doc = r" `show_wrappers`, the fields of the runtime's `DisplayOptions`. With"]
+        #[doc = r" `highlight`, the output also has the highlighting of the tree, or of the"]
+        #[doc = r" scanner's tokens when the parse failed. An unrecognized start nonterminal"]
+        #[doc = r" cannot run at all, so it returns an error."]
         #[wasm_bindgen]
-        pub fn parse(input: &str, start: &str, highlight: bool) -> Result<String, JsError> {
+        pub fn parse(
+            input: &str,
+            start: &str,
+            highlight: bool,
+            show_layout: bool,
+            show_empty: bool,
+            show_wrappers: bool,
+        ) -> Result<String, JsError> {
             let start_nonterminal_id = #grammar_type::start_nonterminal_id(start)
                 .ok_or_else(|| JsError::new(&format!("unknown start nonterminal: {start}")))?;
+            let options = DisplayOptions { show_layout, show_empty, show_wrappers };
 
             let input = Input::from(input);
             let tree_arena = Arena::new();
@@ -95,13 +105,23 @@ pub fn generate(grammar: &Grammar, highlighting: bool, match_memo: bool) -> Toke
             let output = match result {
                 Ok(success) => WasmParseOutput {
                     summary,
-                    parse_tree: Some(to_json(success.tree, #grammar_type::LAYOUT_NAME)),
+                    parse_tree: Some(tree_json(
+                        success.tree.to_json(#grammar_type::LAYOUT_NAME, options),
+                    )),
                     highlights: #tree_highlights,
+                    // Without an ambiguity node, the tree does not have an
+                    // ambiguity to walk for.
+                    ambiguities: if success.ambiguity_node_added {
+                        success.tree.ambiguities()
+                    } else {
+                        Vec::new()
+                    },
                 },
                 Err(_) => WasmParseOutput {
                     summary,
                     parse_tree: None,
                     highlights: #token_highlights,
+                    ambiguities: Vec::new(),
                 },
             };
             Ok(serde_json::to_string(&output).unwrap())

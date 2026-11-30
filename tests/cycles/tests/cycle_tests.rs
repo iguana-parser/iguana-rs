@@ -4,9 +4,7 @@ use cycles::{CyclesGrammar, CyclesParser, Grammar, parse_tree::*};
 use iguana_runtime::{
     arena::Arena,
     input::{Input, Span},
-    parse_tree::{
-        CycleTarget, DisplayOptions, NodeKind, ParseTreeNode, to_json, to_sexpr, to_sexpr_with,
-    },
+    parse_tree::{CycleTarget, DisplayOptions, NodeKind, ParseTreeNode},
 };
 
 fn nodes(root: ParseTree<'_>) -> Vec<ParseTree<'_>> {
@@ -52,7 +50,7 @@ fn check_graph(root: ParseTree<'_>, cyclic: bool) {
     // in s-expressions and an edge in JSON, never as a rendered node.
     assert!(format!("{root:?}").len() < 100_000);
     for options in [DisplayOptions::default(), DisplayOptions::simplified()] {
-        let rendered = to_sexpr_with(root, CyclesGrammar::LAYOUT_NAME, options);
+        let rendered = root.to_sexpr_with(CyclesGrammar::LAYOUT_NAME, options);
         assert!(!rendered.contains("Cycle"), "{rendered}");
         if cyclic {
             assert!(rendered.contains("#1="), "{rendered}");
@@ -61,7 +59,8 @@ fn check_graph(root: ParseTree<'_>, cyclic: bool) {
         assert!(rendered.len() < 100_000);
     }
     let graph: serde_json::Value =
-        serde_json::from_str(&to_json(root, CyclesGrammar::LAYOUT_NAME)).unwrap();
+        serde_json::from_str(&root.to_json(CyclesGrammar::LAYOUT_NAME, DisplayOptions::default()))
+            .unwrap();
     let json_nodes = graph["nodes"].as_array().unwrap();
     let edges = graph["edges"].as_array().unwrap();
     assert!(json_nodes.iter().all(|n| n["kind"] != "Cycle"));
@@ -567,7 +566,7 @@ fn memoized_cycle_keeps_its_target_outside_the_original_ancestor_path() {
     assert!(ptr::eq(cycle.get(), a));
     // Querying or rendering the reused subtree must also handle that target.
     assert!(b.as_parse_tree().contains_ambiguity());
-    let rendered = to_sexpr(b.as_parse_tree(), CyclesGrammar::LAYOUT_NAME);
+    let rendered = b.as_parse_tree().to_sexpr(CyclesGrammar::LAYOUT_NAME);
     assert!(!rendered.contains("Cycle"));
     assert!(rendered.contains("#1="));
     assert!(rendered.contains("#1#"));

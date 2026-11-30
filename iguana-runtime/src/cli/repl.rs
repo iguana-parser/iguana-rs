@@ -4,7 +4,7 @@ use crate::{
     arena::Arena,
     grammar::Grammar,
     input::Input,
-    parse_tree::{DisplayOptions, is_ambiguous, to_sexpr_with},
+    parse_tree::{DisplayOptions, ParseTreeNode, is_ambiguous},
     parser::{GLLResult, Parser},
 };
 
@@ -29,7 +29,7 @@ pub(super) fn run<'i, 'arena, P: Parser<'i, 'arena>>(args: &Args) -> io::Result<
                 let ambiguous = is_ambiguous(&parser, node_id);
                 let tree = parser.build_tree(node_id, &tree_arena);
                 ReplOutcome::Parsed {
-                    tree: to_sexpr_with(tree, P::Grammar::LAYOUT_NAME, display_options),
+                    tree: tree.to_sexpr_with(P::Grammar::LAYOUT_NAME, display_options),
                     ambiguous,
                 }
             }

@@ -1,5 +1,5 @@
 use std::{
-    fmt::{self, Debug, Write},
+    fmt::{self, Debug},
     sync::OnceLock,
 };
 
@@ -14,6 +14,11 @@ use crate::{
     sppf::{NonterminalNode, SPPFNode, TerminalNode},
     utils::inline_vec::InlineVec,
 };
+
+mod ambiguity;
+mod digest;
+mod json;
+mod sexpr;
 
 /// Which constructs a rendered parse tree keeps. Each field is an independent
 /// presentation toggle: `true` shows the construct as it sits in the real parse
@@ -653,6 +658,46 @@ pub trait ParseTreeNode: Copy {
         None
     }
 
+    /// Renders a parse tree as a JSON graph of nodes and edges, for visualization.
+    /// A node shared in an ambiguity DAG is emitted once; later parents get an edge
+    /// to the existing node instead of a re-expanded subtree. Cycle references are
+    /// edges to their targets, without separate nodes.
+    /// The root is always the first entry in `nodes`. The tree is filtered
+    /// with `options` first, as `to_sexpr_with` does.
+    fn to_json(&self, layout_name: Option<&str>, options: DisplayOptions) -> String {
+        json::to_json(*self, layout_name, options)
+    }
+
+    /// Renders a parse tree as an s-expression with default options.
+    fn to_sexpr(&self, layout_name: Option<&str>) -> String {
+        self.to_sexpr_with(layout_name, DisplayOptions::default())
+    }
+
+    /// Renders a parse tree as an s-expression. A first pass counts how many parents
+    /// reach each node; a node reached by more than one is written once with a `#N=`
+    /// label and referenced as `#N#` elsewhere, so a shared forest stays bounded.
+    /// A Cycle node is written as the `#N#` reference to its target.
+    fn to_sexpr_with(&self, layout_name: Option<&str>, options: DisplayOptions) -> String {
+        sexpr::to_sexpr_with(*self, layout_name, options)
+    }
+
+    /// The ambiguities of the tree under this node: the span of each Amb node
+    /// that is not under another Amb node. They are of the whole tree, and do
+    /// not depend on display options.
+    fn ambiguities(&self) -> Vec<Span> {
+        ambiguity::ambiguities(*self)
+    }
+
+    /// Returns a digest of the parse tree. The digest is used for comparison of
+    /// two parse trees, without generating the s-expression.
+    ///
+    /// The walk over the tree for digest calculation is exactly the same as for
+    /// rendering s-expressions. We pass `DisplayOptions::default()` so that all
+    /// the toggles are on, to traverse the tree with all the nodes.
+    fn digest(&self) -> u64 {
+        digest::digest(*self)
+    }
+
     /// Whether any reachable node is ambiguous, including cycle targets.
     fn contains_ambiguity(&self) -> bool {
         let mut visited = FxHashSet::default();
@@ -787,134 +832,9 @@ pub fn walk<N: ParseTreeNode, V: TreeVisitor<N>>(root: N, visitor: &mut V) {
     }
 }
 
-/// Renders a parse tree as a JSON graph of nodes and edges, for visualization.
-/// A node shared in an ambiguity DAG is emitted once; later parents get an edge
-/// to the existing node instead of a re-expanded subtree. Cycle references are
-/// edges to their targets, without separate nodes.
-/// The root is always the first entry in `nodes`.
-pub fn to_json<N: ParseTreeNode>(root: N, layout_name: Option<&str>) -> String {
-    let mut builder = JsonBuilder::default();
-    walk(resolve_cycle(root), &mut builder);
-    serde_json::json!({
-        "layout_name": layout_name,
-        "nodes": builder.nodes,
-        "edges": builder.edges,
-    })
-    .to_string()
-}
-
-#[derive(Default)]
-struct JsonBuilder {
-    nodes: Vec<serde_json::Value>,
-    edges: Vec<serde_json::Value>,
-    ids: FxHashMap<usize, u32>,
-    next_id: u32,
-    ancestors: Vec<u32>,
-}
-
-fn origin_name(origin: Option<Origin>) -> Option<&'static str> {
-    origin.map(|o| match o {
-        Origin::Start => "Start",
-        Origin::Opt => "Opt",
-        Origin::Star | Origin::Plus => "List",
-        Origin::Group => "Group",
-        Origin::Alt => "Alt",
-    })
-}
-
-impl JsonBuilder {
-    fn edge_from_parent(&mut self, child: u32) {
-        if let Some(&parent) = self.ancestors.last() {
-            self.edges
-                .push(serde_json::json!({ "src": parent, "dest": child }));
-        }
-    }
-}
-
-impl<N: ParseTreeNode> TreeVisitor<N> for JsonBuilder {
-    fn enter(&mut self, node: N) -> Visit {
-        // A node already seen (shared in an ambiguity DAG) reuses its id and is
-        // linked but not re-expanded.
-        if let Some(&id) = node.node_id().and_then(|key| self.ids.get(&key)) {
-            self.edge_from_parent(id);
-            return Visit::Skip;
-        }
-        let id = self.next_id;
-        self.next_id += 1;
-        if let Some(key) = node.node_id() {
-            self.ids.insert(key, id);
-        }
-        let span = node.span();
-        let kind = match node.kind() {
-            NodeKind::Token => "Token",
-            NodeKind::Nonterminal => "Nonterminal",
-            NodeKind::Amb => "Amb",
-            NodeKind::Cycle => unreachable!("cycle references are resolved before rendering"),
-        };
-        self.nodes.push(serde_json::json!({
-            "id": id,
-            "kind": kind,
-            "label": node.display_name(),
-            "start": span.left_extent,
-            "end": span.right_extent,
-            "origin": origin_name(node.origin()),
-        }));
-        self.edge_from_parent(id);
-        self.ancestors.push(id);
-        Visit::Children
-    }
-
-    fn exit(&mut self, _node: N) {
-        self.ancestors.pop();
-    }
-
-    fn children(&self, node: N) -> Vec<N> {
-        node.children().into_iter().map(resolve_cycle).collect()
-    }
-}
-
 /// The node a renderer shows: a Cycle's target, or the node itself.
 fn resolve_cycle<N: ParseTreeNode>(node: N) -> N {
     node.cycle_target().unwrap_or(node)
-}
-
-/// Renders a parse tree as an s-expression with default options.
-pub fn to_sexpr<N: ParseTreeNode>(root: N, layout_name: Option<&str>) -> String {
-    to_sexpr_with(root, layout_name, DisplayOptions::default())
-}
-
-/// Renders a parse tree as an s-expression. A first pass counts how many parents
-/// reach each node; a node reached by more than one is written once with a `#N=`
-/// label and referenced as `#N#` elsewhere, so a shared forest stays bounded.
-/// A Cycle node is written as the `#N#` reference to its target.
-pub fn to_sexpr_with<N: ParseTreeNode>(
-    root: N,
-    layout_name: Option<&str>,
-    options: DisplayOptions,
-) -> String {
-    let root = display_root(root, layout_name, options);
-
-    let mut counter = IndegreeCounter {
-        layout_name,
-        options,
-        indegree: FxHashMap::default(),
-        visited: FxHashSet::default(),
-    };
-    walk(root, &mut counter);
-
-    let mut printer = SexprPrinter {
-        layout_name,
-        options,
-        indegree: counter.indegree,
-        labels: FxHashMap::default(),
-        next_label: 1,
-        out: String::new(),
-        indent: 0,
-        wrote_root: false,
-    };
-    walk(root, &mut printer);
-    printer.out.push('\n');
-    printer.out
 }
 
 /// A layout node (whitespace, comments) that `show_layout = false` hides, with
@@ -997,205 +917,6 @@ fn display_root<N: ParseTreeNode>(
     node
 }
 
-/// The 64-bit FNV offset basis, the value FNV-1a starts from.
-const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
-
-/// The 64-bit FNV prime, 2^40 + 2^8 + 0xb3.
-const FNV_PRIME: u64 = 0x100_0000_01b3;
-
-/// Returns a digest of the parse tree. The digest is used for comparison of
-/// two parse trees, without generating the s-expression.
-///
-/// The walk over the tree for digest calculation is exactly the same as for
-/// rendering s-expressions. We pass `DisplayOptions::default()` so that all
-/// the toggles are on, to traverse the tree with all the nodes.
-pub fn tree_digest<N: ParseTreeNode>(root: N) -> u64 {
-    let root = display_root(root, None, DisplayOptions::default());
-    let mut digest = TreeDigest {
-        hash: FNV_OFFSET_BASIS,
-        node_ids: FxHashMap::default(),
-        next_id: 0,
-    };
-    walk(root, &mut digest);
-    digest.hash
-}
-
-/// Folds a tree into a digest.
-struct TreeDigest {
-    /// The hash value: FNV-1a over the name and the span of every node in
-    /// the tree. Because the constants in FNV-1a are fixed and the numbers
-    /// are written as little-endian bytes, the same tree produces the same
-    /// hash in every build. This makes it possible to compare parse trees
-    /// across any machine.
-    hash: u64,
-    /// A map that associates a node's id (`node_id()`, a pointer value in a
-    /// generated parser) to an incremented id to uniquely identify the node.
-    /// This map is also used to avoid visiting a node for a second time.
-    node_ids: FxHashMap<usize, u32>,
-    /// The calculated id for the next node. This is used instead of the `node_id`
-    /// so that the digests are repeatable between runs.
-    next_id: u32,
-}
-
-impl TreeDigest {
-    fn write(&mut self, bytes: &[u8]) {
-        for byte in bytes {
-            self.hash ^= *byte as u64;
-            self.hash = self.hash.wrapping_mul(FNV_PRIME);
-        }
-    }
-}
-
-impl<N: ParseTreeNode> TreeVisitor<N> for TreeDigest {
-    fn enter(&mut self, node: N) -> Visit {
-        if let Some(key) = node.node_id() {
-            if let Some(id) = self.node_ids.get(&key).copied() {
-                // A second parent of a shared node, or a cycle back to it.
-                self.write(b"#");
-                self.write(&id.to_le_bytes());
-                return Visit::Skip;
-            }
-            self.node_ids.insert(key, self.next_id);
-        }
-        // Counted for every node, not only for the ones with an identity.
-        // This allows creating distinguishable digests when there are
-        // ambiguities or cycles, and nodes are shared in the tree.
-        // Numbering only the nodes with an identity gives the same id to the
-        // first sharable node of two trees that share different nodes, which
-        // then cannot be told apart. See the test case
-        // `digest_separates_trees_that_share_different_nodes`.
-        self.next_id += 1;
-        // The write format is as follows:
-        // ( name_length name_bytes left_extent right_extent children )
-        // The length allows the name to hold any characters, including '('
-        // and ')'. The parens maintain the shape of the tree. Without them,
-        // we cannot distinguish between a child and a sibling node, and as a
-        // result, two different trees can give the same digest.
-        self.write(b"(");
-        let name = node.display_name().as_bytes();
-        self.write(&(name.len() as u32).to_le_bytes());
-        self.write(name);
-        let span = node.span();
-        self.write(&span.left_extent.to_le_bytes());
-        self.write(&span.right_extent.to_le_bytes());
-        Visit::Children
-    }
-
-    // Without a marker for the end of a node, a child and a sibling would fold
-    // in the same bytes: (A (B (C))) would match (A (B) (C)).
-    fn exit(&mut self, _node: N) {
-        self.write(b")");
-    }
-
-    fn children(&self, node: N) -> Vec<N> {
-        display_children(node, None, DisplayOptions::default())
-    }
-}
-
-struct IndegreeCounter<'n> {
-    layout_name: Option<&'n str>,
-    options: DisplayOptions,
-    indegree: FxHashMap<usize, u32>,
-    visited: FxHashSet<usize>,
-}
-
-impl<N: ParseTreeNode> TreeVisitor<N> for IndegreeCounter<'_> {
-    fn enter(&mut self, node: N) -> Visit {
-        if let Some(id) = node.node_id() {
-            *self.indegree.entry(id).or_insert(0) += 1;
-            // Count every parent's reference, but expand the subtree only once.
-            if !self.visited.insert(id) {
-                return Visit::Skip;
-            }
-        }
-        Visit::Children
-    }
-
-    fn children(&self, node: N) -> Vec<N> {
-        display_children(node, self.layout_name, self.options)
-    }
-}
-
-struct SexprPrinter<'n> {
-    layout_name: Option<&'n str>,
-    options: DisplayOptions,
-    indegree: FxHashMap<usize, u32>,
-    labels: FxHashMap<usize, u32>,
-    next_label: u32,
-    out: String,
-    indent: usize,
-    wrote_root: bool,
-}
-
-impl SexprPrinter<'_> {
-    /// Writes a `#N#` back-reference (returning `true`) for a shared node already
-    /// seen, or a `#N=` label prefix (returning `false`) the first time a shared
-    /// node is written. An unshared node writes nothing and returns `false`.
-    fn write_label<N: ParseTreeNode>(&mut self, node: N) -> bool {
-        if let Some(id) = node.node_id() {
-            if self.indegree.get(&id).copied().unwrap_or(0) > 1 {
-                if let Some(&label) = self.labels.get(&id) {
-                    let _ = write!(self.out, "#{label}#");
-                    return true;
-                }
-                let label = self.next_label;
-                self.next_label += 1;
-                self.labels.insert(id, label);
-                let _ = write!(self.out, "#{label}=");
-            }
-        }
-        false
-    }
-}
-
-impl<N: ParseTreeNode> TreeVisitor<N> for SexprPrinter<'_> {
-    fn enter(&mut self, node: N) -> Visit {
-        // Every node but the root sits on its own indented line. Leaf and
-        // one-line nodes are written by their parent, so a node reaches here
-        // only as the root or a block child.
-        if self.wrote_root {
-            let _ = write!(self.out, "\n{:indent$}", "", indent = self.indent);
-        } else {
-            self.wrote_root = true;
-        }
-        if self.write_label(node) {
-            return Visit::Skip;
-        }
-        let children = display_children(node, self.layout_name, self.options);
-        if children.is_empty() {
-            let _ = write!(self.out, "{}", node.display_name());
-            Visit::Skip
-        } else if children
-            .iter()
-            .all(|c| display_children(*c, self.layout_name, self.options).is_empty())
-        {
-            // Every child is a leaf, so the node fits on one line.
-            let _ = write!(self.out, "({}", node.display_name());
-            for child in children {
-                let _ = write!(self.out, " ");
-                if !self.write_label(child) {
-                    let _ = write!(self.out, "{}", child.display_name());
-                }
-            }
-            let _ = write!(self.out, ")");
-            Visit::Skip
-        } else {
-            let _ = write!(self.out, "({}", node.display_name());
-            self.indent += 2;
-            Visit::Children
-        }
-    }
-
-    fn exit(&mut self, _node: N) {
-        self.indent -= 2;
-        let _ = write!(self.out, ")");
-    }
-
-    fn children(&self, node: N) -> Vec<N> {
-        display_children(node, self.layout_name, self.options)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use std::hash::{Hash, Hasher};
@@ -1206,7 +927,7 @@ mod tests {
     /// A minimal parse tree for exercising the generic traversals. A node
     /// borrows its children so a tree can be built without the real builder.
     #[derive(Clone, Copy)]
-    struct Node<'a> {
+    pub(super) struct Node<'a> {
         name: &'static str,
         id: usize,
         kind: NodeKind,
@@ -1250,7 +971,11 @@ mod tests {
     }
 
     /// A user-declared nonterminal (no origin) with the given children.
-    fn nonterminal<'a>(name: &'static str, id: usize, children: &'a [Node<'a>]) -> Node<'a> {
+    pub(super) fn nonterminal<'a>(
+        name: &'static str,
+        id: usize,
+        children: &'a [Node<'a>],
+    ) -> Node<'a> {
         Node {
             name,
             id,
@@ -1273,7 +998,7 @@ mod tests {
     }
 
     /// A derived nonterminal carrying a presentation `origin`.
-    fn derived<'a>(
+    pub(super) fn derived<'a>(
         name: &'static str,
         id: usize,
         origin: Origin,
@@ -1290,7 +1015,7 @@ mod tests {
 
     /// An ambiguity cluster: kind `Amb`, no presentation origin, with the
     /// alternative derivations as children.
-    fn amb<'a>(id: usize, children: &'a [Node<'a>]) -> Node<'a> {
+    pub(super) fn amb<'a>(id: usize, children: &'a [Node<'a>]) -> Node<'a> {
         Node {
             name: "Amb",
             id,
@@ -1300,7 +1025,7 @@ mod tests {
         }
     }
 
-    fn leaf(name: &'static str, id: usize) -> Node<'static> {
+    pub(super) fn leaf(name: &'static str, id: usize) -> Node<'static> {
         Node {
             name,
             id,
@@ -1317,7 +1042,7 @@ mod tests {
         let list = derived("A*", 2, Origin::Star, &plus);
         let kids = [list, leaf("b", 3)];
         let root = nonterminal("S", 0, &kids);
-        let json = to_json(root, Some("Layout"));
+        let json = root.to_json(Some("Layout"), DisplayOptions::default());
         assert!(json.contains("\"label\":\"S\""));
         assert!(json.contains("\"label\":\"a\""));
         assert!(json.contains("\"kind\":\"Token\""));
@@ -1335,7 +1060,7 @@ mod tests {
         let a = nonterminal("A", 3, &a_kids);
         let top = [a, leaf("z", 4)];
         let s = nonterminal("S", 0, &top);
-        assert_eq!(to_sexpr(s, None), "(S\n  (A x y)\n  z)\n");
+        assert_eq!(s.to_sexpr(None), "(S\n  (A x y)\n  z)\n");
     }
 
     #[test]
@@ -1354,11 +1079,11 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            to_sexpr_with(s, Some("Layout"), hidden),
+            s.to_sexpr_with(Some("Layout"), hidden),
             "(S\n  (A x)\n  b)\n"
         );
         assert_eq!(
-            to_sexpr_with(s, Some("Layout"), DisplayOptions::default()),
+            s.to_sexpr_with(Some("Layout"), DisplayOptions::default()),
             "(S\n  (A x)\n  (Layout ws)\n  b)\n"
         );
     }
@@ -1379,8 +1104,8 @@ mod tests {
         let flat = nonterminal("A", 1, &siblings);
 
         let options = DisplayOptions::default();
-        let digest = |node| tree_digest(node);
-        let render = |node| to_sexpr_with(node, None, options);
+        let digest = |node: Node| node.digest();
+        let render = |node: Node| node.to_sexpr_with(None, options);
 
         assert_eq!(render(one), render(same));
         assert_eq!(digest(one), digest(same));
@@ -1406,8 +1131,8 @@ mod tests {
         let shares_second = [anonymous("A", &[]), plain, plain];
 
         assert_ne!(
-            tree_digest(nonterminal("R", 7, &shares_first)),
-            tree_digest(nonterminal("R", 8, &shares_second))
+            nonterminal("R", 7, &shares_first).digest(),
+            nonterminal("R", 8, &shares_second).digest()
         );
     }
 
@@ -1420,8 +1145,8 @@ mod tests {
         let once = [shared[0]];
 
         assert_ne!(
-            tree_digest(nonterminal("A", 1, &twice)),
-            tree_digest(nonterminal("A", 1, &once))
+            nonterminal("A", 1, &twice).digest(),
+            nonterminal("A", 1, &once).digest()
         );
     }
 
@@ -1459,14 +1184,14 @@ mod tests {
         let s = nonterminal("S", 0, &kids);
 
         // Faithful: the empty optional and list show as leaves.
-        assert_eq!(to_sexpr(s, None), "(S\n  (A? a)\n  B?\n  C*\n  d)\n");
+        assert_eq!(s.to_sexpr(None), "(S\n  (A? a)\n  B?\n  C*\n  d)\n");
 
         // show_empty off drops them; the present optional stays.
         let opts = DisplayOptions {
             show_empty: false,
             ..Default::default()
         };
-        assert_eq!(to_sexpr_with(s, None, opts), "(S\n  (A? a)\n  d)\n");
+        assert_eq!(s.to_sexpr_with(None, opts), "(S\n  (A? a)\n  d)\n");
     }
 
     #[test]
@@ -1485,7 +1210,7 @@ mod tests {
             show_wrappers: false,
             ..Default::default()
         };
-        assert_eq!(to_sexpr_with(s, None, opts), "(S a B? C* d)\n");
+        assert_eq!(s.to_sexpr_with(None, opts), "(S a B? C* d)\n");
 
         // With both off, the present optional still splices and the empty ones go.
         let opts = DisplayOptions {
@@ -1493,7 +1218,7 @@ mod tests {
             show_wrappers: false,
             ..Default::default()
         };
-        assert_eq!(to_sexpr_with(s, None, opts), "(S a d)\n");
+        assert_eq!(s.to_sexpr_with(None, opts), "(S a d)\n");
     }
 
     #[test]
@@ -1506,13 +1231,13 @@ mod tests {
         let kids = [opt, group];
         let s = nonterminal("S", 0, &kids);
 
-        assert_eq!(to_sexpr(s, None), "(S\n  (A? a)\n  ((B C) b c))\n");
+        assert_eq!(s.to_sexpr(None), "(S\n  (A? a)\n  ((B C) b c))\n");
 
         let opts = DisplayOptions {
             show_wrappers: false,
             ..Default::default()
         };
-        assert_eq!(to_sexpr_with(s, None, opts), "(S a b c)\n");
+        assert_eq!(s.to_sexpr_with(None, opts), "(S a b c)\n");
     }
 
     #[test]
@@ -1541,13 +1266,13 @@ mod tests {
 
         // Faithful: the start wrapper and its layout doubling are all there.
         assert_eq!(
-            to_sexpr(start, Some("Layout")),
+            start.to_sexpr(Some("Layout")),
             "(Start\n  (Layout ws)\n  (Grammar\n    (A? a)\n    (B* b1 b2)\n    C?)\n  (Layout ws))\n"
         );
 
         // Simplified: start wrapper unwrapped, layout/empties/wrappers gone.
         assert_eq!(
-            to_sexpr_with(start, Some("Layout"), DisplayOptions::simplified()),
+            start.to_sexpr_with(Some("Layout"), DisplayOptions::simplified()),
             "(Grammar\n  a\n  (B* b1 b2))\n"
         );
     }
@@ -1595,7 +1320,7 @@ mod tests {
         let s = nonterminal("S", 0, &kids);
 
         assert_eq!(
-            to_sexpr_with(s, None, DisplayOptions::simplified()),
+            s.to_sexpr_with(None, DisplayOptions::simplified()),
             "(S\n  (Amb\n    (A+ a a)\n    (A+ a a)))\n"
         );
     }

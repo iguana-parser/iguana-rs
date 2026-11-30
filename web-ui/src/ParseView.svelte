@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-  import type { Highlight, ParseError, ParserBackend } from "./backend";
+  import type { Highlight, ParseError, ParserBackend, Span } from "./backend";
   import type * as monaco from "monaco-editor";
   import { tick, untrack, type Snippet } from "svelte";
   import { ChevronDown, ChevronRight, CornerRightUp, FoldVertical, UnfoldVertical, SlidersHorizontal, Copy, ClipboardCheck, Play } from "lucide-svelte";
@@ -235,7 +235,7 @@
   // Outermost Amb spans. An Amb is outermost when no enclosing parse-tree
   // node is also an Amb. Used to drive Monaco warning markers without
   // doubling up for nested ambiguities under the same span.
-  function collectOutermostAmbs(parseTree: ParseTree): { start: number; end: number; message: string }[] {
+  function collectOutermostAmbs(parseTree: ParseTree): Span[] {
     if (parseTree.nodes.length === 0) return [];
     const childrenMap = new Map<number, number[]>();
     for (const edge of parseTree.edges) {
@@ -245,22 +245,14 @@
     const nodeMap = new Map(parseTree.nodes.map(n => [n.id, n]));
     const root = parseTree.nodes[0];
     if (!root) return [];
-    const out: { start: number; end: number; message: string }[] = [];
+    const out: Span[] = [];
     const visited = new Set<number>();
     function visit(id: number) {
       if (visited.has(id)) return;
       visited.add(id);
       const node = nodeMap.get(id)!;
       if (node.kind === "Amb") {
-        const childIds = childrenMap.get(id) ?? [];
-        const childLabel = childIds.length > 0
-          ? nodeMap.get(childIds[0])?.label ?? "node"
-          : "node";
-        out.push({
-          start: node.start,
-          end: node.end,
-          message: `Ambiguous ${childLabel}: ${childIds.length} derivations`,
-        });
+        out.push({ left_extent: node.start, right_extent: node.end });
         return;
       }
       for (const childId of childrenMap.get(id) ?? []) visit(childId);
@@ -291,12 +283,30 @@
     showWrappers: false,
   });
 
-  // Parse Tree data: the raw DAG from to_json, and the display DAG the three
-  // tabs render (layout/empties/wrappers resolved). displayOptions drives the
-  // transform, so toggling is instant, no re-parse.
+  // Parse Tree data: the DAG of the backend, and the display DAG the three
+  // tabs render (layout/empties/wrappers resolved). A backend gives either the
+  // raw DAG from to_json or the display DAG itself (parseTreeIsDisplayTree).
+  // For the raw DAG, displayOptions drives the transform here, and a toggle
+  // does not parse again. For the display DAG, a toggle parses again.
   let parseTree = $state.raw<ParseTree | null>(null);
-  let displayTree = $derived(parseTree ? buildDisplayGraph(parseTree, displayOptions) : null);
-  let ambiguityWarnings = $derived(parseTree ? collectOutermostAmbs(parseTree) : []);
+  let parseTreeIsDisplayTree = $state(false);
+  let displayTree = $derived(
+    !parseTree || parseTreeIsDisplayTree ? parseTree : buildDisplayGraph(parseTree, displayOptions),
+  );
+  // The ambiguities of the whole tree from the backend that gave the display
+  // DAG. For the raw DAG they are collected here.
+  let parseTreeAmbiguities = $state.raw<Span[] | null>(null);
+  // The ambiguous spans as the input editor marks them. The tree shows what
+  // the derivations of an ambiguity are.
+  let ambiguityWarnings = $derived(
+    !parseTree
+      ? []
+      : (parseTreeAmbiguities ?? collectOutermostAmbs(parseTree)).map((span) => ({
+          start: span.left_extent,
+          end: span.right_extent,
+          message: "Ambiguous",
+        })),
+  );
   // While every edit parses, the graph of a tree past graphMaxNodes is not
   // drawn. The nodes are counted before any of the graph is built.
   let graphTooLarge = $derived(
@@ -620,6 +630,7 @@
     backend: ParserBackend;
     text: string;
     startNonterminal: string;
+    options: DisplayOptions;
   }
 
   // The number of the newest parse request. The result of an older request is
@@ -683,7 +694,22 @@
       parseError = null;
       failureText = null;
     }
-    parseQueue.submit({ seq: ++parseSeq, backend, text: inputText, startNonterminal });
+    const options = { ...displayOptions };
+    lastRequest = { seq: ++parseSeq, backend, text: inputText, startNonterminal, options };
+    parseQueue.submit(lastRequest);
+  }
+
+  // The newest request, which a change of the display options parses again.
+  let lastRequest: ParseRequest | null = null;
+
+  // Parses the input of the newest request again with the current display
+  // options, for a backend that applies them. The input is the one that was
+  // parsed, and not the text of the editor, which the user may have changed
+  // without asking for a parse.
+  function parseAgainWithDisplayOptions() {
+    if (!lastRequest) return;
+    lastRequest = { ...lastRequest, seq: ++parseSeq, options: { ...displayOptions } };
+    parseQueue.submit(lastRequest);
   }
 
   async function runParse(request: ParseRequest) {
@@ -692,14 +718,17 @@
     onParseStart?.();
     onLogCommand?.(`${parserName} <input> --start ${request.startNonterminal}`);
 
-    const result = await request.backend.parse(text, request.startNonterminal);
+    const result = await request.backend.parse(text, request.startNonterminal, request.options);
     // A newer request was made while this parse ran, and its result owns the views.
     if (seq !== parseSeq) return;
 
     // A result with a tree replaces the previous result when the tree is
     // loaded, which is after a paint. Clearing the previous error before that
     // would leave the pane empty in between.
-    const loadsTree = !("error" in result) && result.treeJson != null && result.summary != null;
+    const loadsTree =
+      !("error" in result) &&
+      result.summary != null &&
+      (result.treeJson != null || result.displayTree != null);
     if (!loadsTree) resetParseResult(text, null);
 
     if ("error" in result) {
@@ -712,6 +741,7 @@
     }
 
     const { summary, unexpected_error, treeJson, highlights } = result;
+    const { displayTree: resultDisplayTree, ambiguities } = result;
     if (highlights) inputSyntax = { text, highlights };
     if (summary == null) {
       // The parser crashed or produced no result; not a parse failure. Surface it
@@ -736,14 +766,15 @@
 
     // An unexpected error means the parser crashed, so any partial tree it wrote
     // is unreliable; do not render it.
-    if (treeJson != null && summary != null) {
+    if (loadsTree) {
       // The colors of the input are painted before the tree is loaded, since
       // loading a large tree blocks the page.
-      const error = summary.error;
+      const error = summary?.error ?? null;
       afterPaint(() => {
         if (seq !== parseSeq) return;
         resetParseResult(text, error);
-        loadParseTree(treeJson);
+        if (resultDisplayTree) loadParseTree(() => resultDisplayTree, true, ambiguities ?? []);
+        else if (treeJson != null) loadParseTree(() => JSON.parse(treeJson) as ParseTree, false, null);
       });
     } else {
       // No tree to show (parse failure or crash): clear any tree left from a prior
@@ -772,6 +803,7 @@
   function clearAutoParse() {
     parseSeq++;
     parseQueue.clear();
+    lastRequest = null;
     clearParseTree();
     parseError = null;
     failureText = null;
@@ -804,9 +836,18 @@
     onUnexpectedError?.(detail);
   }
 
-  function loadParseTree(json: string) {
+  // Shows the tree that `read` returns. `isDisplayTree` is whether the backend
+  // has applied the display options to it, and `ambiguities` are the
+  // ambiguities that the backend found in the whole tree.
+  function loadParseTree(
+    read: () => ParseTree,
+    isDisplayTree: boolean,
+    ambiguities: Span[] | null,
+  ) {
     try {
-      parseTree = JSON.parse(json) as ParseTree;
+      parseTreeIsDisplayTree = isDisplayTree;
+      parseTreeAmbiguities = ambiguities;
+      parseTree = read();
       // treeRoot / displayTree recompute reactively off parseTree. New tree:
       // drop any stale selection and mark the graph for reload. The graph
       // $effect rebuilds it when the graph tab is (or becomes) active.
@@ -865,6 +906,12 @@
   // off displayTree; the imperative graph is reloaded here.
   function setDisplayOption(key: keyof DisplayOptions, show: boolean) {
     displayOptions = { ...displayOptions, [key]: show };
+    // The backend applies the options to the tree, so the input is parsed
+    // again, and the result replaces the tree.
+    if (parseTreeIsDisplayTree) {
+      parseAgainWithDisplayOptions();
+      return;
+    }
     // A toggle can change the root (splicing wrappers unwraps the Start wrapper;
     // showing layout re-wraps it). A root not in expandedNodes renders collapsed,
     // which reads as the whole tree collapsing, so keep the new root expanded.

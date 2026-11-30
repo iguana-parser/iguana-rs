@@ -8,7 +8,7 @@ use crate::{
     arena::Arena,
     grammar::Grammar,
     input::Input,
-    parse_tree::{DisplayOptions, to_sexpr_with},
+    parse_tree::{DisplayOptions, ParseTreeNode},
     parser::{GLLResult, Parser},
 };
 
@@ -74,7 +74,7 @@ pub(super) fn run<'i, 'arena, P: Parser<'i, 'arena>>(args: &Args) -> io::Result<
             let content = match parser.run(start_nonterminal_id) {
                 GLLResult::Success(success) => {
                     let tree = parser.build_tree(success.sppf_node_id, &tree_arena);
-                    to_sexpr_with(tree, P::Grammar::LAYOUT_NAME, display_options)
+                    tree.to_sexpr_with(P::Grammar::LAYOUT_NAME, display_options)
                 }
                 GLLResult::Failure(error) => {
                     format!("{}\n", parser.to_parse_error(&error).render(&input))
