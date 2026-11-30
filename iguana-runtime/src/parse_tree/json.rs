@@ -59,10 +59,11 @@ pub(super) fn to_json<N: ParseTreeNode>(
     // as its target. The root does not have an edge to it.
     let mut stack = vec![(root, None::<usize>)];
     while let Some((child, edge)) = stack.pop() {
-        let KeyedNode { node, identity, .. } = child;
         // A node already written (shared in an ambiguity DAG, or the target of
         // a cycle) keeps its id and is linked but not written again.
-        let seen = identity.and_then(|identity| ids.get(&identity).copied());
+        let seen = child
+            .identity
+            .and_then(|identity| ids.get(&identity).copied());
         let id = seen.unwrap_or(graph.nodes.len() as u32);
         if let Some(edge) = edge {
             graph.edges[edge].dest = id;
@@ -70,22 +71,22 @@ pub(super) fn to_json<N: ParseTreeNode>(
         if seen.is_some() {
             continue;
         }
-        if let Some(identity) = identity {
+        if let Some(identity) = child.identity {
             ids.insert(identity, id);
         }
-        let span = node.span();
+        let span = child.node.span();
         graph.nodes.push(JsonNode {
             id,
-            kind: match node.kind() {
+            kind: match child.node.kind() {
                 NodeKind::Token => "Token",
                 NodeKind::Nonterminal => "Nonterminal",
                 NodeKind::Amb => "Amb",
                 NodeKind::Cycle => unreachable!("cycle references are resolved before rendering"),
             },
-            label: node.display_name(),
+            label: child.node.display_name(),
             start: span.left_extent,
             end: span.right_extent,
-            origin: origin_name(node.origin()),
+            origin: origin_name(child.node.origin()),
             path_key: child.path_key,
         });
         let mut children = Vec::new();
@@ -93,9 +94,8 @@ pub(super) fn to_json<N: ParseTreeNode>(
         // An edge to each child, with a target that the child fills in when it
         // gets its id.
         let first_edge = graph.edges.len();
-        for _ in &children {
-            graph.edges.push(JsonEdge { src: id, dest: 0 });
-        }
+        let edges = children.iter().map(|_| JsonEdge { src: id, dest: 0 });
+        graph.edges.extend(edges);
         // The children are pushed in reverse to pop in their order in the
         // tree, which gives the nodes their ids in preorder.
         for (i, child) in children.into_iter().enumerate().rev() {
@@ -189,18 +189,15 @@ fn identified_children<N: ParseTreeNode>(
     let nodes = parent.node.children();
     // The number of children so far with each label. An only child does not
     // use the map, which saves its allocation.
-    let mut positions: FxHashMap<&'static str, u32> = FxHashMap::default();
-    let only = nodes.len() == 1;
-    for node in nodes {
-        let node = resolve_cycle(node);
-        let position = match only {
-            true => 0,
-            false => {
-                let next = positions.entry(node.display_name()).or_default();
-                *next += 1;
-                *next - 1
-            }
-        };
+    let mut counts: FxHashMap<&'static str, u32> = FxHashMap::default();
+    for node in &nodes {
+        let node = resolve_cycle(*node);
+        let mut label_position = 0;
+        if nodes.len() > 1 {
+            let count = counts.entry(node.display_name()).or_default();
+            label_position = *count;
+            *count += 1;
+        }
         if is_hidden_layout(node, layout_name, options) {
             continue;
         }
@@ -211,7 +208,7 @@ fn identified_children<N: ParseTreeNode>(
         let mut child = KeyedNode {
             node,
             identity: node.node_id().map(Identity::Node),
-            path_key: path_key(parent.path_key, node.display_name(), position),
+            path_key: path_key(parent.path_key, node.display_name(), label_position),
         };
         if !empty && !options.show_wrappers && is_wrapper(node.origin()) {
             match node.node_id() {

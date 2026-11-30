@@ -788,8 +788,11 @@
       afterPaint(() => {
         if (seq !== parseSeq) return;
         resetParseResult(text, error);
-        if (resultDisplayTree) loadParseTree(() => resultDisplayTree, true, ambiguities ?? []);
-        else if (treeJson != null) loadParseTree(() => JSON.parse(treeJson) as ParseTree, false, null);
+        if (resultDisplayTree) {
+          loadParseTree({ displayTree: resultDisplayTree, ambiguities: ambiguities ?? [] });
+        } else if (treeJson != null) {
+          loadParseTree({ treeJson });
+        }
       });
     } else {
       // No tree to show (parse failure or crash): clear any tree left from a prior
@@ -814,16 +817,23 @@
     teardownParseTreeGraph();
   }
 
-  // The open rows of the tree view and of the s-expression in the last tree
-  // (tree-expansion.ts), and whether every row was open. openTreeRows opens
-  // the same rows in the next tree. They are kept while no tree is shown, such
-  // as while the input does not parse.
-  let savedOpenRows: {
-    tree: OpenRows;
-    sexpr: OpenRows;
-    treeAllOpen: boolean;
-    sexprAllOpen: boolean;
-  } | null = null;
+  // The open rows of one view of a tree (tree-expansion.ts), and whether every
+  // row was open.
+  interface ViewRows {
+    rows: OpenRows;
+    allOpen: boolean;
+  }
+
+  // The open rows of the tree view and of the s-expression.
+  interface SavedRows {
+    tree: ViewRows;
+    sexpr: ViewRows;
+  }
+
+  // The open rows of the last tree. openTreeRows opens the same rows in the
+  // next tree. They are kept while no tree is shown, such as while the input
+  // does not parse.
+  let savedOpenRows: SavedRows | null = null;
 
   // Whether the input was emptied since the last request to parse it
   // (requestParse). Parsing the last input again for a change of the display
@@ -835,15 +845,16 @@
 
   // The open rows of the tree that is shown, or null for a tree without rows
   // to open.
-  function shownOpenRows(): typeof savedOpenRows {
+  function shownOpenRows(): SavedRows | null {
     const expandable = expandableTreeNodes;
     if (!treeRoot || expandable.size === 0) return null;
     const sexprOpen = new Set([...expandable].filter((id) => !sexprCollapsed.has(id)));
     return {
-      tree: openRows(treeRoot, expandedNodes),
-      sexpr: openRows(treeRoot, sexprOpen),
-      treeAllOpen: treeAllExpanded,
-      sexprAllOpen: sexprOpen.size === expandable.size,
+      tree: { rows: openRows(treeRoot, expandedNodes), allOpen: treeAllExpanded },
+      sexpr: {
+        rows: openRows(treeRoot, sexprOpen),
+        allOpen: sexprOpen.size === expandable.size,
+      },
     };
   }
 
@@ -861,27 +872,28 @@
 
   // Opens the rows of both views of the tree that is shown, given the open
   // rows of the tree before it.
-  function openTreeRows(saved: typeof savedOpenRows) {
+  function openTreeRows(saved: SavedRows | null) {
     if (!treeRoot) return;
     const root = treeRoot;
     const expandable = expandableTreeNodes;
     const small = (displayTree?.nodes.length ?? 0) <= TREE_EXPAND_ALL_MAX_NODES;
-    // A first tree, one without saved rows, opens fully when it is small, and
-    // at its root when it is large, so that its rows do not run to thousands.
-    // A small tree whose rows were all open before opens fully too, so that
-    // the rows that an edit adds are open.
-    // Any other tree opens the rows that were open before it. When no row was
-    // open, no row opens. When none of the open rows is found, the tree opens
-    // at its root.
-    const reopen = (rows: OpenRows | undefined, allOpen: boolean) => {
-      if (small && allOpen) return new Set(expandable);
-      if (!rows) return new Set([root.id]);
-      if (rows.open.size === 0) return new Set<number>();
-      const ids = rowsToOpen(root, rows);
+    const reopen = (view: ViewRows | undefined) => {
+      // A first tree, one without saved rows, opens fully when it is small,
+      // and at its root when it is large, so that its rows do not run to
+      // thousands.
+      if (!view) return small ? new Set(expandable) : new Set([root.id]);
+      // A small tree whose rows were all open before opens fully too, so that
+      // the rows that an edit adds are open.
+      if (small && view.allOpen) return new Set(expandable);
+      // Any other tree opens the rows that were open before it. When no row
+      // was open, no row opens. When none of the open rows is found, the tree
+      // opens at its root.
+      if (view.rows.open.size === 0) return new Set<number>();
+      const ids = rowsToOpen(root, view.rows);
       return ids.size > 0 ? ids : new Set([root.id]);
     };
-    expandedNodes = reopen(saved?.tree, saved?.treeAllOpen ?? true);
-    const sexprOpen = reopen(saved?.sexpr, saved?.sexprAllOpen ?? true);
+    expandedNodes = reopen(saved?.tree);
+    const sexprOpen = reopen(saved?.sexpr);
     sexprCollapsed = new Set([...expandable].filter((id) => !sexprOpen.has(id)));
   }
 
@@ -927,19 +939,20 @@
     onUnexpectedError?.(detail);
   }
 
-  // Shows the tree that `read` returns. `isDisplayTree` is whether the backend
-  // has applied the display options to it, and `ambiguities` are the
-  // ambiguities that the backend found in the whole tree.
-  function loadParseTree(
-    read: () => ParseTree,
-    isDisplayTree: boolean,
-    ambiguities: Span[] | null,
-  ) {
+  // The tree of a result, in one of the two forms that a backend gives:
+  // - the JSON of the tree with every node, which is filtered here,
+  // - the tree with the display options applied, and the ambiguities that the
+  //   backend found in the whole tree.
+  type TreeSource = { treeJson: string } | { displayTree: ParseTree; ambiguities: Span[] };
+
+  // Shows the tree of `source`.
+  function loadParseTree(source: TreeSource) {
     try {
       saveOpenRows();
-      parseTreeIsDisplayTree = isDisplayTree;
-      parseTreeAmbiguities = ambiguities;
-      parseTree = read();
+      const filtered = "displayTree" in source;
+      parseTreeIsDisplayTree = filtered;
+      parseTreeAmbiguities = filtered ? source.ambiguities : null;
+      parseTree = filtered ? source.displayTree : (JSON.parse(source.treeJson) as ParseTree);
       // treeRoot / displayTree recompute reactively off parseTree. New tree:
       // drop any stale selection and mark the graph for reload. The graph
       // $effect rebuilds it when the graph tab is (or becomes) active.

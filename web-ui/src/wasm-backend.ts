@@ -30,6 +30,9 @@ export interface WasmParseOutput extends ParseSummary {
 // node.
 export type WasmParseResult = { json: string } | { error: string };
 
+// The message of a caught value, which is not always an Error.
+const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
 // Parses `input` with the wasm wrapper's parse function. The wrapper does the
 // parse and writes the tree, so a parse is a single call.
 export function parseWithWasm(
@@ -49,7 +52,7 @@ export function parseWithWasm(
     );
     return { json };
   } catch (e) {
-    return { error: e instanceof Error ? e.message : String(e) };
+    return { error: errorMessage(e) };
   }
 }
 
@@ -92,8 +95,7 @@ export function serveParser(
           wasmParse = parse;
           scope.postMessage({ type: "ready" });
         },
-        (e) =>
-          scope.postMessage({ type: "loadError", message: e instanceof Error ? e.message : String(e) }),
+        (e) => scope.postMessage({ type: "loadError", message: errorMessage(e) }),
       );
       return;
     }
@@ -138,7 +140,7 @@ export class WasmBackend implements ParserBackend {
           try {
             result = treeResult(data.result);
           } catch (e) {
-            result = { error: e instanceof Error ? e.message : String(e) };
+            result = { error: errorMessage(e) };
           }
           backend.pending.get(data.id)?.(result);
           backend.pending.delete(data.id);
