@@ -720,6 +720,19 @@ fn simplify_regex(regex: Regex) -> Regex {
     }
 }
 
+/// Returns the reference that `regex` consists of, if the regex is a single
+/// reference to a rule, as in `A = B` or `A = (B)`.
+pub(crate) fn single_reference(regex: &Regex) -> Option<&Identifier> {
+    match regex {
+        Regex::Identifier(identifier) => Some(identifier),
+        Regex::Seq(parts) | Regex::Alt(parts) => match parts.as_slice() {
+            [part] => single_reference(part),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 /// Flattens each sequence inside a sequence into its parent. For example,
 /// `Seq(Seq(R1, R2), R3)` becomes `Seq(R1, R2, R3)`.
 fn flatten_sequences(regex: Regex) -> Regex {

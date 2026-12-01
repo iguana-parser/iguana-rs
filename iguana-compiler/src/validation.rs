@@ -10,7 +10,7 @@ use crate::escapes::invalid_escapes;
 use crate::generator::grammar_utils::parse_tree_builder_ident;
 use crate::generator::utils::is_rust_keyword;
 use crate::grammar::{
-    def::{GrammarDef, LexicalRule, SyntaxRule, visit_regex_identifiers},
+    def::{GrammarDef, LexicalRule, SyntaxRule, single_reference, visit_regex_identifiers},
     regex::Regex,
     symbols::{DefinitionId, Identifier, Literal, RestrictionOperand, Symbol, Terminal},
 };
@@ -412,9 +412,11 @@ impl RestrictionKind {
 ///   `!<<`) must refer to a lexical rule, because the scanner matches only
 ///   lexical rules.
 /// - The operand of an except (`\`) or a required match (`&`) must refer to a
-///   lexical rule without restrictions of its own, because both use only the
-///   regex of their operand. For example, `Id \ Keyword` is an error when
-///   `Keyword = "if" !>> Tail`.
+///   lexical rule without restrictions, because both use only the regex of
+///   their operand. For example, `Id \ Keyword` is an error when
+///   `Keyword = "if" !>> Tail`. It is also an error when `Keyword` is an
+///   alias of a rule with restrictions, as in `Keyword = If` and
+///   `If = "if" !>> Tail`.
 fn check_restriction_targets<'a>(
     grammar_def: &'a GrammarDef,
     spans: &GrammarSpans<'a>,
@@ -676,19 +678,39 @@ fn check_restriction_target<'a>(
         });
         return;
     };
-    let restricted = !rule.except.is_empty()
-        || !rule.follow_restriction.is_empty()
-        || rule.precede_restriction.is_some();
-    if matches!(kind, RestrictionKind::Except | RestrictionKind::Require) && restricted {
+    if matches!(kind, RestrictionKind::Except | RestrictionKind::Require)
+        && has_restrictions(rule, lexical_rules)
+    {
         errors.push(GrammarError {
             message: format!(
-                "{} `{}` must refer to a lexical rule with no restrictions of its own",
+                "{} `{}` must refer to a lexical rule with no restrictions",
                 kind.name(),
                 identifier.name
             ),
             span,
         });
     }
+}
+
+/// Returns true if `rule` has restrictions, or if the regex of `rule` is a
+/// single reference to a rule that has restrictions, as in `A = B`.
+fn has_restrictions(rule: &LexicalRule, lexical_rules: &FxHashMap<&str, &LexicalRule>) -> bool {
+    let mut rule = rule;
+    // The set stops the loop for a cyclic definition such as `A = B`, `B = A`,
+    // which is an error of `check_lexical_rule_cycles`.
+    let mut visited = FxHashSet::default();
+    while visited.insert(rule.head.name.as_str()) {
+        if !lexical_restrictions(rule).is_empty() {
+            return true;
+        }
+        let referenced = single_reference(&rule.regex)
+            .and_then(|reference| lexical_rules.get(reference.name.as_str()));
+        match referenced {
+            Some(referenced) => rule = referenced,
+            None => return false,
+        }
+    }
+    false
 }
 
 /// A symbol must have at most one label. For example, `outer:inner:A` is an

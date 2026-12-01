@@ -1291,7 +1291,7 @@ Tail = [a-z]
         .expect_err("an except operand cannot have restrictions");
         assert_eq!(
             messages(&errors),
-            ["except `Keyword` must refer to a lexical rule with no restrictions of its own"]
+            ["except `Keyword` must refer to a lexical rule with no restrictions"]
         );
     }
 
@@ -1425,10 +1425,79 @@ Tail = [a-z]
         .expect_err("a required match operand cannot have restrictions");
         assert_eq!(
             messages(&errors),
-            [
-                "required match `Keyword` must refer to a lexical rule with no restrictions of its own"
-            ]
+            ["required match `Keyword` must refer to a lexical rule with no restrictions"]
         );
+    }
+
+    #[test]
+    fn test_except_operand_cannot_have_restrictions_through_a_reference() {
+        let errors = parse_grammar(
+            r#"grammar g
+
+S = Id \ K
+
+@Regex
+Id = [a-z]+
+
+@Regex
+K = Inner
+
+@Regex
+Inner = "if" !>> [a-z]
+"#,
+        )
+        .expect_err("an except operand cannot have the restrictions of another rule");
+        assert_eq!(
+            messages(&errors),
+            ["except `K` must refer to a lexical rule with no restrictions"]
+        );
+    }
+
+    #[test]
+    fn test_required_match_operand_cannot_have_restrictions_through_two_references() {
+        let errors = parse_grammar(
+            r#"grammar g
+
+S = Id & K
+
+@Regex
+Id = [a-z]+
+
+@Regex
+K = (Middle)
+
+@Regex
+Middle = Inner
+
+@Regex
+Inner = "if" !>> [a-z]
+"#,
+        )
+        .expect_err("a required match operand cannot have the restrictions of another rule");
+        assert_eq!(
+            messages(&errors),
+            ["required match `K` must refer to a lexical rule with no restrictions"]
+        );
+    }
+
+    #[test]
+    fn test_except_operand_can_refer_to_a_rule_without_restrictions() {
+        parse_grammar(
+            r#"grammar g
+
+S = Id \ K
+
+@Regex
+Id = [a-z]+
+
+@Regex
+K = Inner
+
+@Regex
+Inner = "if"
+"#,
+        )
+        .expect("an except operand can be a reference to a rule without restrictions");
     }
 
     #[test]
