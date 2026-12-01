@@ -1083,14 +1083,7 @@
     parseTreeSelectedNodeId = `n${node.id}`;
     selectedTreeRowKey = node.key;
     // Scroll selected node into view
-    tick().then(() => {
-      if (treeContainerEl) {
-        const selectedEl = treeContainerEl.querySelector('.tree-item.selected');
-        if (selectedEl) {
-          scrollIntoContainer(treeContainerEl, selectedEl);
-        }
-      }
-    });
+    tick().then(() => scrollToSelectedTreeRow());
   }
 
   // A single click selects a node, a double click toggles its collapse. The
@@ -1163,20 +1156,50 @@
     el.addEventListener('animationend', () => el.classList.remove('flash'), { once: true });
   }
 
+  // The height of about three rows of the tree view.
+  const CENTER_MARGIN = 60;
+
   // Scrolls `container` by the least amount that brings `el` into its visible
   // area, like scrollIntoView with "nearest". scrollIntoView also scrolls every
   // scrollable ancestor, so in an iframe it scrolls the host page too.
-  function scrollIntoContainer(container: HTMLElement, el: Element) {
+  // With `center`, an `el` that is above or below the visible area, or within
+  // CENTER_MARGIN of its top or bottom edge, is scrolled to its middle, or as
+  // near to it as the content allows, so the rows around `el` show too. An `el`
+  // taller than the area is scrolled by the least amount.
+  // `elLeft` is the left edge to bring into view, when it is not the one of `el`.
+  function scrollIntoContainer(container: HTMLElement, el: Element, center = false, elLeft?: number) {
     const view = container.getBoundingClientRect();
     const row = el.getBoundingClientRect();
+    const rowLeft = elLeft ?? row.left;
     const top = view.top + container.clientTop;
     const bottom = top + container.clientHeight;
-    if (row.top < top) container.scrollTop -= top - row.top;
+    const nearEdge = row.top < top + CENTER_MARGIN || row.bottom > bottom - CENTER_MARGIN;
+    if (center && row.height <= bottom - top && nearEdge) {
+      container.scrollTop += (row.top + row.bottom - top - bottom) / 2;
+    } else if (row.top < top) container.scrollTop -= top - row.top;
     else if (row.bottom > bottom) container.scrollTop += Math.min(row.bottom - bottom, row.top - top);
     const left = view.left + container.clientLeft;
     const right = left + container.clientWidth;
-    if (row.left < left) container.scrollLeft -= left - row.left;
-    else if (row.right > right) container.scrollLeft += Math.min(row.right - right, row.left - left);
+    if (rowLeft < left) container.scrollLeft -= left - rowLeft;
+    else if (row.right > right) container.scrollLeft += Math.min(row.right - right, rowLeft - left);
+  }
+
+  // The indentation of the three levels above a row, which stay in view with it
+  // when the view has the room.
+  const TREE_ROW_CONTEXT = 48;
+
+  // Scrolls the tree view to its selected row. A row is at least as wide as the
+  // view and its content is indented by its depth, so the content from the
+  // expand icon to the end of the label is what has to be in view.
+  function scrollToSelectedTreeRow(center = false): Element | null {
+    const row = treeContainerEl?.querySelector('.tree-item.selected');
+    const label = row?.querySelector('.tree-label');
+    if (!treeContainerEl || !row?.firstElementChild || !label) return null;
+    const contentLeft = row.firstElementChild.getBoundingClientRect().left;
+    const contentWidth = label.getBoundingClientRect().right - contentLeft;
+    const room = Math.max(0, treeContainerEl.clientWidth - contentWidth);
+    scrollIntoContainer(treeContainerEl, label, center, contentLeft - Math.min(TREE_ROW_CONTEXT, room));
+    return row;
   }
 
   // Reveal the given parse tree node in both views: expand collapsed ancestors,
@@ -1212,17 +1235,12 @@
     // target was already selected, since the selection highlight does not change
     // in that case.
     tick().then(() => {
-      if (treeContainerEl) {
-        const selectedEl = treeContainerEl.querySelector('.tree-item.selected');
-        if (selectedEl) {
-          scrollIntoContainer(treeContainerEl, selectedEl);
-          if (flashOnReveal) flashTreeRow(selectedEl);
-        }
-      }
+      const selectedEl = scrollToSelectedTreeRow(true);
+      if (selectedEl && flashOnReveal) flashTreeRow(selectedEl);
       if (sexprContainerEl) {
         const el = sexprContainerEl.querySelector('.sexpr-node.selected');
         if (el) {
-          scrollIntoContainer(sexprContainerEl, el);
+          scrollIntoContainer(sexprContainerEl, el, true);
           if (flashOnReveal) flashTreeRow(el);
         }
       }
@@ -2227,9 +2245,14 @@
     outline-offset: -1px;
   }
 
+  /* A row is as wide as its content when that is wider than the view, so its
+     background covers a label that the view scrolls sideways to. */
   .tree-item {
     display: flex;
     align-items: center;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 100%;
     padding: 2px 8px;
     cursor: pointer;
     white-space: nowrap;
