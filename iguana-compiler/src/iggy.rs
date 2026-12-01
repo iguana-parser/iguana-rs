@@ -1296,6 +1296,116 @@ Tail = [a-z]
     }
 
     #[test]
+    fn test_lexical_rules_cannot_restrict_each_other() {
+        let errors = parse_grammar(
+            r#"grammar g
+
+S = A B
+
+@Regex
+A = "a" !>> B
+
+@Regex
+B = "b" !>> A
+"#,
+        )
+        .expect_err("two rules cannot restrict each other");
+        assert_eq!(
+            messages(&errors),
+            ["lexical rule `B` depends on itself: B -> A -> B"]
+        );
+    }
+
+    #[test]
+    fn test_lexical_rules_cannot_refer_to_each_other() {
+        let errors = parse_grammar(
+            r#"grammar g
+
+S = A
+
+@Regex
+A = B C
+
+@Regex
+B = A D
+
+@Regex
+C = "c"
+
+@Regex
+D = "d"
+"#,
+        )
+        .expect_err("two lexical rules cannot refer to each other");
+        assert_eq!(
+            messages(&errors),
+            ["lexical rule `B` depends on itself: B -> A -> B"]
+        );
+    }
+
+    #[test]
+    fn test_lexical_rule_cannot_restrict_itself() {
+        let errors = parse_grammar(
+            r#"grammar g
+
+S = A
+
+@Regex
+A = "a" !>> A
+"#,
+        )
+        .expect_err("a rule cannot restrict itself");
+        assert_eq!(
+            messages(&errors),
+            ["lexical rule `A` depends on itself: A -> A"]
+        );
+    }
+
+    #[test]
+    fn test_lexical_rule_cannot_depend_on_itself_through_a_reference() {
+        let errors = parse_grammar(
+            r#"grammar g
+
+S = A
+
+@Regex
+A = "a" !>> B
+
+@Regex
+B = C
+
+@Regex
+C = "c" !>> A
+"#,
+        )
+        .expect_err("a lexical rule cannot depend on itself through a reference");
+        assert_eq!(
+            messages(&errors),
+            ["lexical rule `C` depends on itself: C -> A -> B -> C"]
+        );
+    }
+
+    #[test]
+    fn test_restriction_operand_can_have_restrictions() {
+        parse_grammar(
+            r#"grammar g
+
+S = A !>>> Keyword
+
+@Regex
+A = "a" !>> Keyword
+
+@Regex
+Keyword = "if" !>> Tail
+
+@Regex
+Tail = [a-z]
+"#,
+        )
+        .expect("a follow restriction operand can have restrictions");
+    }
+
+    #[test]
     fn test_required_match_operand_cannot_have_restrictions() {
         let errors = parse_grammar(
             r#"grammar g

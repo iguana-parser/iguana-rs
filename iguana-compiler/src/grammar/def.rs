@@ -261,7 +261,7 @@ impl TryFrom<GrammarDef> for Grammar {
     }
 }
 
-fn visit_regex_identifiers<'a>(regex: &'a Regex, f: &mut impl FnMut(&'a Identifier)) {
+pub(crate) fn visit_regex_identifiers<'a>(regex: &'a Regex, f: &mut impl FnMut(&'a Identifier)) {
     match regex {
         Regex::Identifier(id) => f(id),
         Regex::Seq(rs) | Regex::Alt(rs) => {
@@ -966,8 +966,10 @@ fn inline_regex_refs(lexical_rules: Vec<LexicalRule>) -> Result<Vec<LexicalRule>
 /// using `inlined_regexes` (`Option<Regex>` values) to track resolution state:
 /// `None` means resolution is in progress on the current stack, `Some(regex)`
 /// is the cached result. A name found mapped to `None` is a cyclic reference
-/// (`A = B`, `B = A`), a grammar error.
-// TODO: return a proper Result instead of panicking on errors (cyclic/undefined references).
+/// (`A = B`, `B = A`). Grammar validation reports a cyclic lexical rule as an
+/// error (`check_lexical_rule_cycles`), so a validated grammar does not have
+/// a cyclic reference.
+// TODO: return a proper Result instead of panicking on an undefined reference.
 fn inline_regex(
     regex: Regex,
     regex_map: &FxHashMap<String, Regex>,
@@ -976,9 +978,8 @@ fn inline_regex(
     match regex {
         Regex::Identifier(id) => match inlined_regexes.get(&id.name) {
             Some(Some(resolved)) => resolved.clone(),
-            Some(None) => panic!(
-                "Cyclic reference in @regex rules: '{}' references itself. \
-                 Regex rules must be non-recursive.",
+            Some(None) => unreachable!(
+                "lexical rule `{}` depends on itself, which is a validation error",
                 id.name
             ),
             None => {

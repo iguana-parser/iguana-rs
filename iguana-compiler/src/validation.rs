@@ -10,7 +10,7 @@ use crate::escapes::invalid_escapes;
 use crate::generator::grammar_utils::parse_tree_builder_ident;
 use crate::generator::utils::is_rust_keyword;
 use crate::grammar::{
-    def::{GrammarDef, LexicalRule, SyntaxRule},
+    def::{GrammarDef, LexicalRule, SyntaxRule, visit_regex_identifiers},
     regex::Regex,
     symbols::{DefinitionId, Identifier, Literal, RestrictionOperand, Symbol, Terminal},
 };
@@ -62,6 +62,7 @@ pub fn validate<'a>(grammar_def: &'a GrammarDef, spans: &GrammarSpans<'a>) -> Ve
     check_unresolved_identifiers(grammar_def, spans, &mut errors);
     check_exclusions(grammar_def, spans, &mut errors);
     check_restriction_targets(grammar_def, spans, &mut errors);
+    check_lexical_rule_cycles(grammar_def, spans, &mut errors);
     check_one_label_per_symbol(grammar_def, spans, &mut errors);
     check_duplicate_field_labels(grammar_def, spans, &mut errors);
     check_reserved_names(grammar_def, spans, &mut errors);
@@ -464,6 +465,107 @@ fn check_restriction_targets<'a>(
             }
         }
     }
+}
+
+/// The definition of a lexical rule must not be cyclic. The regex of a
+/// lexical rule and the operands of its restrictions (`\`, `!>>`, and `!<<`)
+/// can refer to lexical rules by name. A lexical rule must not refer to
+/// itself, directly or through the rules that it refers to.
+///
+/// A cycle through regexes cannot be generated, because the generator
+/// replaces each reference in a regex with the regex of the referenced rule.
+/// A cycle through restrictions makes the scanner match a rule again while it
+/// is matching that rule. Some of these cycles end, because each step
+/// consumes input, but the check does not tell them apart and reports every
+/// cycle.
+///
+/// For example, `A = B "a"` is an error when `B = A "b"`, which is a cycle
+/// through the regexes of the two rules. `A = "a" !>> B` is an error when
+/// `B = "b" !>> A`, which is a cycle through their restrictions.
+///
+/// A cycle is reported at the reference that leads back to a rule on it,
+/// with the rules of the cycle. In both examples, the error is at the
+/// reference to `A`, with the message "lexical rule `B` depends on itself:
+/// B -> A -> B".
+fn check_lexical_rule_cycles<'a>(
+    grammar_def: &'a GrammarDef,
+    spans: &GrammarSpans<'a>,
+    errors: &mut Vec<GrammarError>,
+) {
+    let references = lexical_references(grammar_def);
+    let mut visited = FxHashSet::default();
+    for rule in &grammar_def.lexical_rules {
+        let mut path = Vec::new();
+        report_cycles(
+            &rule.head.name,
+            &references,
+            &mut path,
+            &mut visited,
+            spans,
+            errors,
+        );
+    }
+}
+
+/// Reports the cycles of lexical rules that can be reached from the rule
+/// `name`. The search follows the references of `name`, then the references
+/// of each referenced rule, and so on. `path` holds the rules from the start
+/// of the search to the current rule. A reference to a rule that is already
+/// on `path` is a cycle, and it is reported as an error.
+///
+/// `visited` holds the rules that the search has entered. The search does not
+/// enter a visited rule again.
+fn report_cycles<'a>(
+    name: &'a str,
+    references: &FxHashMap<&'a str, Vec<&'a Identifier>>,
+    path: &mut Vec<&'a str>,
+    visited: &mut FxHashSet<&'a str>,
+    spans: &GrammarSpans<'a>,
+    errors: &mut Vec<GrammarError>,
+) {
+    if !visited.insert(name) {
+        return;
+    }
+    path.push(name);
+    for reference in &references[name] {
+        if let Some(position) = path.iter().position(|rule| *rule == reference.name) {
+            errors.push(GrammarError {
+                message: format!(
+                    "lexical rule `{name}` depends on itself: {name} -> {}",
+                    path[position..].join(" -> ")
+                ),
+                span: spans.identifier(reference).span,
+            });
+        } else {
+            report_cycles(&reference.name, references, path, visited, spans, errors);
+        }
+    }
+    path.pop();
+}
+
+/// Returns a list of reachable regex identifiers for each terminal.
+fn lexical_references(grammar_def: &GrammarDef) -> FxHashMap<&str, Vec<&Identifier>> {
+    let names: FxHashSet<&str> = grammar_def
+        .lexical_rules
+        .iter()
+        .map(|rule| rule.head.name.as_str())
+        .collect();
+    let mut references = FxHashMap::default();
+    for rule in &grammar_def.lexical_rules {
+        let mut of_rule = Vec::new();
+        let operands = lexical_restrictions(rule)
+            .into_iter()
+            .map(|(_, operand)| operand);
+        for regex in iter::once(&rule.regex).chain(operands) {
+            visit_regex_identifiers(regex, &mut |identifier| {
+                if names.contains(identifier.name.as_str()) {
+                    of_rule.push(identifier);
+                }
+            });
+        }
+        references.insert(rule.head.name.as_str(), of_rule);
+    }
+    references
 }
 
 /// The operand of a precede restriction (`!<<`) must match only single
