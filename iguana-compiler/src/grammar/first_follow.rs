@@ -280,14 +280,6 @@ impl<'a> FirstFollowSets<'a> {
     /// `FIRST(continuation) = {","}` (the separator is not nullable, so the
     /// walk stops there).
     ///
-    /// A continuation may also contain a *longest-match* symbol: a nullable
-    /// nonterminal whose rule body is followed by a restriction that excludes
-    /// its own FIRST set, giving it the same longest-match behavior a regex
-    /// repetition would have natively. At any position past such a symbol, no
-    /// token in its FIRST can remain as a possible lookahead. Layout is one
-    /// instance, e.g.,
-    /// `Layout = (WhiteSpace | Comment)* !>> WhiteSpace !>> Comment`.
-    ///
     /// At each iteration, the loop decides whether to match the continuation
     /// again or return to the parent rule. One lookahead terminal can pick
     /// between them only when no input is valid for both:
@@ -337,15 +329,10 @@ impl<'a> FirstFollowSets<'a> {
         }
         // FIRST set of the continuation. Walk symbols left to right:
         // - contribute each symbol's FIRST set to the running set;
-        // - stop after the first non-nullable symbol;
-        // - skip a longest-match symbol's FIRST set, since no token in
-        //   it can appear immediately after the symbol, so it is not
-        //   part of the actual lookahead at the position past it.
+        // - stop after the first non-nullable symbol.
         let mut first_continuation = FxHashSet::default();
         for s in continuation {
-            if !self.is_longest_match(s) {
-                self.collect_first_of_symbol(s, &mut first_continuation);
-            }
+            self.collect_first_of_symbol(s, &mut first_continuation);
             if !self.is_nullable(s) {
                 break;
             }
@@ -356,8 +343,7 @@ impl<'a> FirstFollowSets<'a> {
         // position 0 of the recursive alternative, so skipping nt's own rule
         // entirely removes exactly the self-recursive contribution. Each
         // reference to nt elsewhere contributes:
-        // - the FIRST set of the symbols after it (skipping longest-match
-        //   symbols, which contribute nothing), under the `!>>` of the
+        // - the FIRST set of the symbols after it, under the `!>>` of the
         //   reference itself (e.g., `(Alpha|Digit)+ !>> Alpha !>> Digit`);
         // - the follow set of the rule containing the reference when the
         //   suffix is entirely nullable, with the reference's `!>>` added to
@@ -379,9 +365,7 @@ impl<'a> FirstFollowSets<'a> {
                     let mut local = FxHashSet::default();
                     let mut all_nullable = true;
                     for s in &alternative.symbols[i + 1..] {
-                        if !self.is_longest_match(s) {
-                            self.collect_first_of_symbol(s, &mut local);
-                        }
+                        self.collect_first_of_symbol(s, &mut local);
                         if !self.is_nullable(s) {
                             all_nullable = false;
                             break;
@@ -422,45 +406,6 @@ impl<'a> FirstFollowSets<'a> {
                 .iter()
                 .any(|(f, restrictions)| !restrictions.contains(c) && self.prefix_overlap(c, f))
         })
-    }
-
-    /// A symbol is a *longest match* when it is a nullable nonterminal whose
-    /// rule guarantees, structurally, that no token in its FIRST set can
-    /// immediately follow it. The shape is a repetition body followed by a
-    /// restriction excluding that body's FIRST, e.g.,
-    /// `Layout = (WhiteSpace | Comment)* !>> WhiteSpace !>> Comment` where
-    /// FIRST(Layout) = {WhiteSpace, Comment} and the restriction excludes
-    /// exactly those. Detection is structural rather than via computed
-    /// FOLLOW: the restriction registers against the inner symbol wrapped by
-    /// the `!>>` (the EBNF body), not against the enclosing nonterminal, so
-    /// the standard FOLLOW algorithm does not filter FOLLOW(nt) directly.
-    fn is_longest_match(&self, symbol: &Symbol) -> bool {
-        if !self.is_nullable(symbol) {
-            return false;
-        }
-        let Some(nt) = self.symbol_nonterminal(symbol) else {
-            return false;
-        };
-        let Some(nt_first) = self.first_sets.get(nt) else {
-            return false;
-        };
-        let alternatives = self.grammar.alternatives(nt);
-        if alternatives.is_empty() {
-            return false;
-        }
-        alternatives.iter().all(|alt| {
-            alt.symbols
-                .last()
-                .is_some_and(|last| self.excludes_following(last, nt_first))
-        })
-    }
-
-    /// True if the `!>>` restrictions on `symbol` include every terminal in
-    /// `target`, i.e., none of those terminals can immediately follow
-    /// `symbol` at this position.
-    fn excludes_following(&self, symbol: &Symbol, target: &FxHashSet<Terminal>) -> bool {
-        let excluded = self.follow_restrictions(symbol);
-        target.iter().all(|t| excluded.contains(t))
     }
 
     /// The `!>>` terminals attached to a symbol reference. A `!>>>`
@@ -828,7 +773,9 @@ mod tests {
     use super::*;
     use crate::grammar::def::GrammarDef;
     use crate::grammar::symbols::Literal;
-    use crate::{alternative, follow, grammar_def, id, lit, priority_level, syntax_rule};
+    use crate::{
+        alternative, follow, grammar_def, group, id, lit, plus, priority_level, syntax_rule,
+    };
 
     #[test]
     fn test_direct_cycle() {
@@ -1434,6 +1381,37 @@ mod tests {
         let ff = FirstFollowSets::new(&grammar);
         assert!(!ff.is_ll1(grammar.nonterminal("O").unwrap()));
         assert!(!ff.is_ll1(grammar.nonterminal("S").unwrap()));
+    }
+
+    // S = (N "a")+ "b" "c" "a"
+    // N = "b" "c" !>> "b" | Empty !>> "b"
+    // Empty = ()
+    // One more iteration can start with "b" through N, and "b" also follows
+    // the list. `N` is nullable and no alternative of it can be followed by
+    // "b", but that does not remove "b" from the tokens that start an
+    // iteration. On input `abca` a greedy loop would take `bca` as a second
+    // element, though the parse needed it after the list.
+    #[test]
+    fn test_plus_with_a_nullable_element_start_that_follows_the_list_is_not_ll1() {
+        let grammar: Grammar = grammar_def!("greedy_nullable",
+            syntax: [
+                syntax_rule!("S" => alternative!(
+                    plus!(group!(id!("N"), lit!("a"))),
+                    lit!("b"),
+                    lit!("c"),
+                    lit!("a")
+                )),
+                syntax_rule!("N" => priority_level!(
+                    alternative!(lit!("b"), follow!(lit!("c"), "\"b\"")),
+                    alternative!(follow!(id!("Empty"), "\"b\""))
+                )),
+                syntax_rule!("Empty" => alternative!())
+            ]
+        )
+        .try_into()
+        .unwrap();
+        let ff = FirstFollowSets::new(&grammar);
+        assert!(!ff.is_ll1(grammar.nonterminal("Plus_0").unwrap()));
     }
 
     // The mirror direction: FIRST(O) = {"a"} and the follow terminal is

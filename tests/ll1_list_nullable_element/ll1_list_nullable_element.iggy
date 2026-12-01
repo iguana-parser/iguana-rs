@@ -1,0 +1,12 @@
+grammar Ll1ListNullableElement
+
+S = (N "a")+ "b" "c" "a"
+
+N
+  = "b" T !>> "b"
+  | Empty !>> "b"
+
+Empty = ()
+
+@Regex
+T = "c"

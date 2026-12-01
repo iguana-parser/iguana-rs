@@ -11,7 +11,7 @@ use iguana_runtime::{
     utils::bit_set::BitSet,
 };
 const MATCH_MEMO_WORDS: usize = 1;
-static MATCH_ANY_FIRST_CHARS: [CharSet; 11] = [
+static MATCH_ANY_FIRST_CHARS: [CharSet; 14] = [
     CharSet::new(0x100000000, &[]),
     CharSet::new(0x20000000000000100100000000, &[]),
     CharSet::new(0xc00800000000000000000100000000, &[]),
@@ -23,8 +23,11 @@ static MATCH_ANY_FIRST_CHARS: [CharSet; 11] = [
     CharSet::new(0x800000000000000000100000000, &[]),
     CharSet::new(0xc86ffe000000000800100000000000, &[]),
     CharSet::new(0x0, &[]),
+    CharSet::new(0x800000000000000, &[]),
+    CharSet::new(0x100000000000, &[]),
+    CharSet::new(0x800000000000000000000000000, &[]),
 ];
-static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 11] = [
+static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 14] = [
     BitSet::from_members(&[0, 15]),
     BitSet::from_members(&[0, 2, 5, 15]),
     BitSet::from_members(&[0, 11, 12, 13, 15]),
@@ -36,6 +39,9 @@ static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 11] = [
     BitSet::from_members(&[0, 11, 15]),
     BitSet::from_members(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15]),
     BitSet::from_members(&[15]),
+    BitSet::from_members(&[10]),
+    BitSet::from_members(&[2]),
+    BitSet::from_members(&[11]),
 ];
 // Indexed by ASCII character. `FIRST_CHAR_MASKS[c]` is a bitset indexed by terminal id, and
 // the bit of a terminal is set if the terminal can begin with the character `c`. It holds
@@ -319,7 +325,7 @@ impl<'i, 'arena> SequenceOperandsScanner<'i, 'arena> {
     #[inline(never)]
     pub fn match_any(&mut self, set: &TerminalSet, input_index: u32) -> bool {
         debug_assert!(
-            set.id < 11,
+            set.id < 14,
             "terminal set {} does not have a match_any id",
             set.id,
         );

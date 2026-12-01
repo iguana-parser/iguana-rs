@@ -1,0 +1,8 @@
+(Start
+  (Layout Space*)
+  (S
+    ("a"+ "a")
+    (Layout
+      (Space* Space))
+    "ab")
+  (Layout Space*))

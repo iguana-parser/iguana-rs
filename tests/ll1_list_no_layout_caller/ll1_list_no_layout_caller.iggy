@@ -1,0 +1,12 @@
+grammar Ll1ListNoLayoutCaller
+
+@NoLayout
+S = Run " " "a"
+
+Run = "a"+
+
+@Layout
+Layout = Space* !>> Space
+
+@Regex
+Space = " "

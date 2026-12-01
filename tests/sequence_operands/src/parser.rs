@@ -67,6 +67,549 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                     gss_node_id
                 );
                 match slot_id {
+                    // Items : . Item Layout Star_0
+                    SlotId(0) => {
+                        if let Some((j, right_child)) = self.ll1_parse_item(input_index, None) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        } else {
+                            self.add_failure(
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                                GLLFailureKind::UnexpectedToken(&FIRST_SET_ITEM),
+                            );
+                        }
+                    }
+                    // Items : Item . Layout Star_0, and 34 more slots
+                    SlotId(1) | SlotId(5) | SlotId(23) | SlotId(27) | SlotId(31) | SlotId(33)
+                    | SlotId(49) | SlotId(51) | SlotId(55) | SlotId(62) | SlotId(64)
+                    | SlotId(68) | SlotId(75) | SlotId(77) | SlotId(81) | SlotId(97)
+                    | SlotId(111) | SlotId(113) | SlotId(117) | SlotId(121) | SlotId(123)
+                    | SlotId(127) | SlotId(135) | SlotId(139) | SlotId(143) | SlotId(147)
+                    | SlotId(151) | SlotId(155) | SlotId(159) | SlotId(163) | SlotId(167)
+                    | SlotId(171) | SlotId(175) | SlotId(179) | SlotId(183) => {
+                        if let Some((j, right_child)) = self.ll1_parse_layout(input_index, None) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        }
+                    }
+                    // Items : Item Layout . Star_0
+                    SlotId(2) => {
+                        self.create(
+                            NonterminalId(15),
+                            &PREDICTION_STAR_0,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Items : Item Layout Star_0.
+                    SlotId(3) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_ITEMS);
+                    }
+                    // Names : . "names" Layout Star_1
+                    SlotId(4) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(3),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        }
+                    }
+                    // Names : "names" Layout . Star_1
+                    SlotId(6) => {
+                        self.create(
+                            NonterminalId(17),
+                            &PREDICTION_STAR_1,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Names : "names" Layout Star_1.
+                    SlotId(7) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_NAMES);
+                    }
+                    // Separated : . Plus_0, and 2 more slots
+                    SlotId(8) | SlotId(48) | SlotId(58) => {
+                        self.create(
+                            NonterminalId(14),
+                            &PREDICTION_PLUS_0,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Separated : Plus_0.
+                    SlotId(9) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_SEPARATED);
+                    }
+                    // Pairs : . Plus_2, and Plus_2 : . Plus_2 Layout Key Layout Value
+                    SlotId(10) | SlotId(74) => {
+                        self.create(
+                            NonterminalId(18),
+                            &PREDICTION_PLUS_2,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Pairs : Plus_2.
+                    SlotId(11) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PAIRS);
+                    }
+                    // Written : . "written" Layout Star_2
+                    SlotId(22) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(7),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        }
+                    }
+                    // Written : "written" Layout . Star_2
+                    SlotId(24) => {
+                        self.create(
+                            NonterminalId(23),
+                            &PREDICTION_STAR_2,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Written : "written" Layout Star_2.
+                    SlotId(25) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_WRITTEN);
+                    }
+                    // Mixed : . "mixed" Layout Plus_4
+                    SlotId(26) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(8),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        }
+                    }
+                    // Mixed : "mixed" Layout . Plus_4, and Plus_4 : . Plus_4 Layout Key Layout Opt_2
+                    SlotId(28) | SlotId(110) => {
+                        self.create(
+                            NonterminalId(25),
+                            &PREDICTION_PLUS_4,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Mixed : "mixed" Layout Plus_4.
+                    SlotId(29) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_MIXED);
+                    }
+                    // Expected : . "expect" Layout Plus_5 Layout ";"
+                    SlotId(30) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(9),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        }
+                    }
+                    // Expected : "expect" Layout . Plus_5 Layout ";", and Plus_5 : . Plus_5 Layout Key Layout
+                    // Choice
+                    SlotId(32) | SlotId(120) => {
+                        self.create(
+                            NonterminalId(26),
+                            &PREDICTION_PLUS_5,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Expected : "expect" Layout Plus_5 Layout . ";"
+                    SlotId(34) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(10),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        }
+                    }
+                    // Expected : "expect" Layout Plus_5 Layout ";".
+                    SlotId(35) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_EXPECTED);
+                    }
+                    // Plus_0 : Plus_0 Layout . "," Layout Item, and Plus_1 : Plus_1 Layout . "," Layout Name
+                    SlotId(50) | SlotId(63) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(2),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        }
+                    }
+                    // Plus_0 : Plus_0 Layout "," Layout . Item, and 2 more slots
+                    SlotId(52) | SlotId(56) | SlotId(170) => {
+                        if let Some((j, right_child)) = self.ll1_parse_item(input_index, None) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        } else {
+                            self.add_failure(
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                                GLLFailureKind::UnexpectedToken(&FIRST_SET_ITEM),
+                            );
+                        }
+                    }
+                    // Plus_0 : Plus_0 Layout "," Layout Item., and Plus_0 : "," Layout Item.
+                    SlotId(53) | SlotId(57) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_0);
+                    }
+                    // Plus_0 : . "," Layout Item, and Plus_1 : . "," Layout Name
+                    SlotId(54) | SlotId(67) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(2),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        }
+                    }
+                    // Star_0 : Plus_0.
+                    SlotId(59) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_0);
+                    }
+                    // Star_0 : .
+                    SlotId(60) => {
+                        let result = self.get_or_create_epsilon_node(input_index);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_0);
+                    }
+                    // Plus_1 : . Plus_1 Layout "," Layout Name, and Star_1 : . Plus_1
+                    SlotId(61) | SlotId(71) => {
+                        self.create(
+                            NonterminalId(16),
+                            &PREDICTION_PLUS_1,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Plus_1 : Plus_1 Layout "," Layout . Name, and Plus_1 : "," Layout . Name
+                    SlotId(65) | SlotId(69) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(1),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        }
+                    }
+                    // Plus_1 : Plus_1 Layout "," Layout Name., and Plus_1 : "," Layout Name.
+                    SlotId(66) | SlotId(70) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_1);
+                    }
+                    // Star_1 : Plus_1.
+                    SlotId(72) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_1);
+                    }
+                    // Star_1 : .
+                    SlotId(73) => {
+                        let result = self.get_or_create_epsilon_node(input_index);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_1);
+                    }
+                    // Plus_2 : Plus_2 Layout . Key Layout Value, and 3 more slots
+                    SlotId(76) | SlotId(112) | SlotId(122) | SlotId(174) => {
+                        if let Some((j, right_child)) = self.ll1_parse_key(input_index, None) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        } else {
+                            self.add_failure(
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                                GLLFailureKind::UnexpectedToken(&FIRST_SET_KEY),
+                            );
+                        }
+                    }
+                    // Plus_2 : Plus_2 Layout Key Layout . Value, and 2 more slots
+                    SlotId(78) | SlotId(82) | SlotId(178) => {
+                        if let Some((j, right_child)) = self.ll1_parse_value(input_index, None) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        } else {
+                            self.add_failure(
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                                GLLFailureKind::UnexpectedToken(&FIRST_SET_VALUE),
+                            );
+                        }
+                    }
+                    // Plus_2 : Plus_2 Layout Key Layout Value., and Plus_2 : Key Layout Value.
+                    SlotId(79) | SlotId(83) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_2);
+                    }
+                    // Plus_2 : . Key Layout Value, and 2 more slots
+                    SlotId(80) | SlotId(116) | SlotId(126) => {
+                        if let Some((j, right_child)) = self.ll1_parse_key(input_index, None) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        } else {
+                            self.add_failure(
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                                GLLFailureKind::UnexpectedToken(&FIRST_SET_KEY),
+                            );
+                        }
+                    }
+                    // Plus_3 : . Plus_3 Layout Group_0, and Star_2 : . Plus_3
+                    SlotId(96) | SlotId(102) => {
+                        self.create(
+                            NonterminalId(22),
+                            &PREDICTION_PLUS_3,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Plus_3 : Plus_3 Layout . Group_0
+                    SlotId(98) => {
+                        if let Some((j, right_child)) = self.ll1_parse_group_0(input_index, None) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        } else {
+                            self.add_failure(
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                                GLLFailureKind::UnexpectedToken(&FIRST_SET_GROUP_0),
+                            );
+                        }
+                    }
+                    // Plus_3 : Plus_3 Layout Group_0., and Plus_3 : Group_0.
+                    SlotId(99) | SlotId(101) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_3);
+                    }
+                    // Plus_3 : . Group_0
+                    SlotId(100) => {
+                        if let Some((j, right_child)) = self.ll1_parse_group_0(input_index, None) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        } else {
+                            self.add_failure(
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                                GLLFailureKind::UnexpectedToken(&FIRST_SET_GROUP_0),
+                            );
+                        }
+                    }
+                    // Star_2 : Plus_3.
+                    SlotId(103) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_2);
+                    }
+                    // Star_2 : .
+                    SlotId(104) => {
+                        let result = self.get_or_create_epsilon_node(input_index);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_2);
+                    }
+                    // Plus_4 : Plus_4 Layout Key Layout . Opt_2, and Plus_4 : Key Layout . Opt_2
+                    SlotId(114) | SlotId(118) => {
+                        if let Some((j, right_child)) = self.ll1_parse_opt_2(input_index, None) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        }
+                    }
+                    // Plus_4 : Plus_4 Layout Key Layout Opt_2., and Plus_4 : Key Layout Opt_2.
+                    SlotId(115) | SlotId(119) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_4);
+                    }
+                    // Plus_5 : Plus_5 Layout Key Layout . Choice, and 2 more slots
+                    SlotId(124) | SlotId(128) | SlotId(182) => {
+                        if let Some((j, right_child)) = self.ll1_parse_choice(input_index, None) {
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
+                                input_index = j;
+                                result = Some(new_node);
+                                next = Some(slot_id.next());
+                            }
+                        } else {
+                            self.add_failure(
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                                GLLFailureKind::UnexpectedToken(&FIRST_SET_CHOICE),
+                            );
+                        }
+                    }
+                    // Plus_5 : Plus_5 Layout Key Layout Choice., and Plus_5 : Key Layout Choice.
+                    SlotId(125) | SlotId(129) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_5);
+                    }
                     // StartItems : . Layout start:Items Layout, and 13 more slots
                     SlotId(133) | SlotId(137) | SlotId(141) | SlotId(145) | SlotId(149)
                     | SlotId(153) | SlotId(157) | SlotId(161) | SlotId(165) | SlotId(169)
@@ -79,42 +622,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                     }
                     // StartItems : Layout . start:Items Layout
                     SlotId(134) => {
-                        if let Some((j, right_child)) = self.ll1_parse_items(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_ITEMS),
-                            );
-                        }
-                    }
-                    // StartItems : Layout start:Items . Layout, and 12 more slots
-                    SlotId(135) | SlotId(139) | SlotId(143) | SlotId(147) | SlotId(151)
-                    | SlotId(155) | SlotId(159) | SlotId(163) | SlotId(167) | SlotId(171)
-                    | SlotId(175) | SlotId(179) | SlotId(183) => {
-                        if let Some((j, right_child)) = self.ll1_parse_layout(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        }
+                        self.create(
+                            NonterminalId(0),
+                            &PREDICTION_ITEMS,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
                     }
                     // StartItems : Layout start:Items Layout.
                     SlotId(136) => {
@@ -125,25 +640,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                     }
                     // StartNames : Layout . start:Names Layout
                     SlotId(138) => {
-                        if let Some((j, right_child)) = self.ll1_parse_names(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_NAMES),
-                            );
-                        }
+                        self.create(
+                            NonterminalId(1),
+                            &PREDICTION_NAMES,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
                     }
                     // StartNames : Layout start:Names Layout.
                     SlotId(140) => {
@@ -154,26 +658,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                     }
                     // StartSeparated : Layout . start:Separated Layout
                     SlotId(142) => {
-                        if let Some((j, right_child)) = self.ll1_parse_separated(input_index, None)
-                        {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_SEPARATED),
-                            );
-                        }
+                        self.create(
+                            NonterminalId(2),
+                            &PREDICTION_SEPARATED,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
                     }
                     // StartSeparated : Layout start:Separated Layout.
                     SlotId(144) => {
@@ -190,25 +682,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                     }
                     // StartPairs : Layout . start:Pairs Layout
                     SlotId(146) => {
-                        if let Some((j, right_child)) = self.ll1_parse_pairs(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_PAIRS),
-                            );
-                        }
+                        self.create(
+                            NonterminalId(3),
+                            &PREDICTION_PAIRS,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
                     }
                     // StartPairs : Layout start:Pairs Layout.
                     SlotId(148) => {
@@ -277,25 +758,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                     }
                     // StartWritten : Layout . start:Written Layout
                     SlotId(158) => {
-                        if let Some((j, right_child)) = self.ll1_parse_written(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_WRITTEN),
-                            );
-                        }
+                        self.create(
+                            NonterminalId(6),
+                            &PREDICTION_WRITTEN,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
                     }
                     // StartWritten : Layout start:Written Layout.
                     SlotId(160) => {
@@ -312,25 +782,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                     }
                     // StartMixed : Layout . start:Mixed Layout
                     SlotId(162) => {
-                        if let Some((j, right_child)) = self.ll1_parse_mixed(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_MIXED),
-                            );
-                        }
+                        self.create(
+                            NonterminalId(7),
+                            &PREDICTION_MIXED,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
                     }
                     // StartMixed : Layout start:Mixed Layout.
                     SlotId(164) => {
@@ -341,25 +800,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                     }
                     // StartExpected : Layout . start:Expected Layout
                     SlotId(166) => {
-                        if let Some((j, right_child)) = self.ll1_parse_expected(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_EXPECTED),
-                            );
-                        }
+                        self.create(
+                            NonterminalId(8),
+                            &PREDICTION_EXPECTED,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
                     }
                     // StartExpected : Layout start:Expected Layout.
                     SlotId(168) => {
@@ -374,56 +822,12 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                             &FOLLOW_SET_START_EXPECTED,
                         );
                     }
-                    // StartItem : Layout . start:Item Layout
-                    SlotId(170) => {
-                        if let Some((j, right_child)) = self.ll1_parse_item(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_ITEM),
-                            );
-                        }
-                    }
                     // StartItem : Layout start:Item Layout.
                     SlotId(172) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_ITEM);
-                    }
-                    // StartKey : Layout . start:Key Layout
-                    SlotId(174) => {
-                        if let Some((j, right_child)) = self.ll1_parse_key(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_KEY),
-                            );
-                        }
                     }
                     // StartKey : Layout start:Key Layout.
                     SlotId(176) => {
@@ -432,56 +836,12 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_KEY);
                     }
-                    // StartValue : Layout . start:Value Layout
-                    SlotId(178) => {
-                        if let Some((j, right_child)) = self.ll1_parse_value(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_VALUE),
-                            );
-                        }
-                    }
                     // StartValue : Layout start:Value Layout.
                     SlotId(180) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_VALUE);
-                    }
-                    // StartChoice : Layout . start:Choice Layout
-                    SlotId(182) => {
-                        if let Some((j, right_child)) = self.ll1_parse_choice(input_index, None) {
-                            if let Some(new_node) = self.create_intermediate_node(
-                                result,
-                                right_child,
-                                slot_id.next(),
-                                env,
-                            ) {
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(slot_id.next());
-                            }
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_CHOICE),
-                            );
-                        }
                     }
                     // StartChoice : Layout start:Choice Layout.
                     SlotId(184) => {
@@ -860,6 +1220,64 @@ impl<'i, 'arena> Parser<'i, 'arena> for SequenceOperandsParser<'i, 'arena> {
             _ => None,
         }
     }
+    fn return_conditions(
+        &mut self,
+        return_slot: SlotId,
+        left_extent: u32,
+        right_extent: u32,
+        gss_node_id: GssNodeId,
+        _env: Option<EnvId>,
+        _return_value: Option<i32>,
+    ) -> bool {
+        let lookahead: Option<(bool, &'static TerminalSet)> = match return_slot {
+            // Expected : "expect" Layout Plus_5 . Layout ";"
+            SlotId(33) => Some((true, &RETURN_SLOT_LOOKAHEAD_EXPECTED_ALT0_POS3)),
+            // Plus_0 : Plus_0 . Layout "," Layout Item
+            SlotId(49) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_0_ALT0_POS1)),
+            // Plus_1 : Plus_1 . Layout "," Layout Name
+            SlotId(62) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_1_ALT0_POS1)),
+            // Plus_2 : Plus_2 . Layout Key Layout Value
+            SlotId(75) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_2_ALT0_POS1)),
+            // Plus_3 : Plus_3 . Layout Group_0
+            SlotId(97) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1)),
+            // Plus_4 : Plus_4 . Layout Key Layout Opt_2
+            SlotId(111) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_4_ALT0_POS1)),
+            // Plus_5 : Plus_5 . Layout Key Layout Choice
+            SlotId(121) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_5_ALT0_POS1)),
+            _ => None,
+        };
+        if let Some(failure) = self.post_conditions(return_slot, left_extent, right_extent) {
+            self.add_failure(right_extent, return_slot, Some(gss_node_id), failure);
+            return false;
+        }
+        let Some((skips_layout, set)) = lookahead else {
+            return true;
+        };
+        let start = if skips_layout {
+            let layout = {
+                self.suppress_failures = true;
+                let layout = self.ll1_parse_layout(right_extent, None);
+                self.suppress_failures = false;
+                layout.map(|(end, _)| end)
+            };
+            let Some(end) = layout else {
+                return true;
+            };
+            end
+        } else {
+            right_extent
+        };
+        if self.scanner.match_any(set, start) {
+            return true;
+        }
+        self.add_failure(
+            start,
+            return_slot,
+            Some(gss_node_id),
+            GLLFailureKind::UnexpectedToken(set),
+        );
+        false
+    }
     fn failures(&self) -> impl Iterator<Item = &GLLFailure> {
         self.failures.iter()
     }
@@ -1130,268 +1548,6 @@ impl<'i, 'arena> SequenceOperandsParser<'i, 'arena> {
         }))
     }
     #[inline(never)]
-    fn ll1_parse_items(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(0), i));
-        let result = self.ll1_body_items(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_ITEMS),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_items(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let (matched, _) = self.scanner.longest_match(FIRST_SET_ITEMS.terminals, i)?;
-        match matched {
-            TerminalId(1) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_item(start, Some(SlotId(1)))?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let mut current = right_child;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_layout(start, Some(SlotId(2)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(2),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_star_0(start, Some(SlotId(3)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(3),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(0),
-                        return_slot: SlotId(3),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(never)]
-    fn ll1_parse_names(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(1), i));
-        let result = self.ll1_body_names(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_NAMES),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_names(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let (matched, _) = self.scanner.longest_match(FIRST_SET_NAMES.terminals, i)?;
-        match matched {
-            TerminalId(3) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.match_terminal(TerminalId(3), start, SlotId(5), None)?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let mut current = right_child;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_layout(start, Some(SlotId(6)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(6),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_star_1(start, Some(SlotId(7)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(7),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(1),
-                        return_slot: SlotId(7),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(never)]
-    fn ll1_parse_separated(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(2), i));
-        let result = self.ll1_body_separated(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_SEPARATED),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_separated(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let (matched, _) = self
-            .scanner
-            .longest_match(FIRST_SET_SEPARATED.terminals, i)?;
-        match matched {
-            TerminalId(2) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_plus_0(start, Some(SlotId(9)))?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let current = right_child;
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(2),
-                        return_slot: SlotId(9),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(never)]
-    fn ll1_parse_pairs(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(3), i));
-        let result = self.ll1_body_pairs(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PAIRS),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_pairs(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let (matched, _) = self.scanner.longest_match(FIRST_SET_PAIRS.terminals, i)?;
-        match matched {
-            TerminalId(11) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_plus_2(start, Some(SlotId(11)))?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let current = right_child;
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(3),
-                        return_slot: SlotId(11),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(never)]
     fn ll1_parse_else(
         &mut self,
         i: u32,
@@ -1563,272 +1719,6 @@ impl<'i, 'arena> SequenceOperandsParser<'i, 'arena> {
                     self.add_nonterminal_node(NonterminalNode {
                         nonterminal_id: NonterminalId(5),
                         return_slot: SlotId(21),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(never)]
-    fn ll1_parse_written(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(6), i));
-        let result = self.ll1_body_written(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_WRITTEN),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_written(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let (matched, _) = self.scanner.longest_match(FIRST_SET_WRITTEN.terminals, i)?;
-        match matched {
-            TerminalId(7) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) =
-                        self.match_terminal(TerminalId(7), start, SlotId(23), None)?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let mut current = right_child;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_layout(start, Some(SlotId(24)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(24),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_star_2(start, Some(SlotId(25)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(25),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(6),
-                        return_slot: SlotId(25),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(never)]
-    fn ll1_parse_mixed(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(7), i));
-        let result = self.ll1_body_mixed(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_MIXED),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_mixed(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let (matched, _) = self.scanner.longest_match(FIRST_SET_MIXED.terminals, i)?;
-        match matched {
-            TerminalId(8) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) =
-                        self.match_terminal(TerminalId(8), start, SlotId(27), None)?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let mut current = right_child;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_layout(start, Some(SlotId(28)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(28),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_plus_4(start, Some(SlotId(29)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(29),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(7),
-                        return_slot: SlotId(29),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(never)]
-    fn ll1_parse_expected(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(8), i));
-        let result = self.ll1_body_expected(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_EXPECTED),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_expected(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let (matched, _) = self
-            .scanner
-            .longest_match(FIRST_SET_EXPECTED.terminals, i)?;
-        match matched {
-            TerminalId(9) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) =
-                        self.match_terminal(TerminalId(9), start, SlotId(31), None)?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let mut current = right_child;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_layout(start, Some(SlotId(32)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(32),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_plus_5(start, Some(SlotId(33)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(33),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_layout(start, Some(SlotId(34)))?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(34),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                let right_child = {
-                    let start = j;
-                    let (end, node) =
-                        self.match_terminal(TerminalId(10), start, SlotId(35), None)?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(35),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(8),
-                        return_slot: SlotId(35),
                         span: Span {
                             left_extent,
                             right_extent: j,
@@ -2125,385 +2015,6 @@ impl<'i, 'arena> SequenceOperandsParser<'i, 'arena> {
         ))
     }
     #[inline(always)]
-    fn ll1_parse_plus_0(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(14), i));
-        let result = self.ll1_body_plus_0(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PLUS_0),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_plus_0(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let left_extent = i;
-        let (base_pos_0, base_node_0) = self.match_terminal(TerminalId(2), i, SlotId(54), None)?;
-        let mut current = base_node_0;
-        let (base_pos_1, base_node_1) = self.ll1_parse_layout(base_pos_0, Some(SlotId(56)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(56),
-            left_extent,
-            base_pos_1,
-            current,
-            base_node_1,
-        );
-        let (base_pos_2, base_node_2) = self.ll1_parse_item(base_pos_1, Some(SlotId(57)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(57),
-            left_extent,
-            base_pos_2,
-            current,
-            base_node_2,
-        );
-        let mut j = base_pos_2;
-        current = self.add_nonterminal_node(NonterminalNode {
-            nonterminal_id: NonterminalId(14),
-            return_slot: SlotId(57),
-            span: Span {
-                left_extent,
-                right_extent: j,
-            },
-            child: current,
-            ambiguous: false,
-        });
-        #[allow(clippy::while_let_loop)]
-        loop {
-            let Some((pos_0, node_0)) = self.ll1_parse_layout(j, None) else {
-                break;
-            };
-            let Some((pos_1, node_1)) = self.match_terminal(TerminalId(2), pos_0, SlotId(50), None)
-            else {
-                break;
-            };
-            let Some((pos_2, node_2)) = self.ll1_parse_layout(pos_1, Some(SlotId(52))) else {
-                break;
-            };
-            let Some((pos_3, node_3)) = self.ll1_parse_item(pos_2, Some(SlotId(53))) else {
-                break;
-            };
-            j = pos_3;
-            current =
-                self.create_intermediate_node_ll1(SlotId(50), left_extent, pos_0, current, node_0);
-            current =
-                self.create_intermediate_node_ll1(SlotId(51), left_extent, pos_1, current, node_1);
-            current =
-                self.create_intermediate_node_ll1(SlotId(52), left_extent, pos_2, current, node_2);
-            current =
-                self.create_intermediate_node_ll1(SlotId(53), left_extent, pos_3, current, node_3);
-            current = self.add_nonterminal_node(NonterminalNode {
-                nonterminal_id: NonterminalId(14),
-                return_slot: SlotId(53),
-                span: Span {
-                    left_extent,
-                    right_extent: j,
-                },
-                child: current,
-                ambiguous: false,
-            });
-        }
-        Some((j, current))
-    }
-    #[inline(always)]
-    fn ll1_parse_star_0(
-        &mut self,
-        i: u32,
-        _failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(15), i));
-        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_STAR_0.terminals, i) else {
-            return {
-                let epsilon_node_id = self.get_or_create_epsilon_node(i);
-                Some((
-                    i,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(15),
-                        return_slot: SlotId(60),
-                        span: Span {
-                            left_extent: i,
-                            right_extent: i,
-                        },
-                        child: epsilon_node_id,
-                        ambiguous: false,
-                    }),
-                ))
-            };
-        };
-        match matched {
-            TerminalId(2) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_plus_0(start, Some(SlotId(59)))?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let current = right_child;
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(15),
-                        return_slot: SlotId(59),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(always)]
-    fn ll1_parse_plus_1(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(16), i));
-        let result = self.ll1_body_plus_1(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PLUS_1),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_plus_1(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let left_extent = i;
-        let (base_pos_0, base_node_0) = self.match_terminal(TerminalId(2), i, SlotId(67), None)?;
-        let mut current = base_node_0;
-        let (base_pos_1, base_node_1) = self.ll1_parse_layout(base_pos_0, Some(SlotId(69)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(69),
-            left_extent,
-            base_pos_1,
-            current,
-            base_node_1,
-        );
-        let (base_pos_2, base_node_2) =
-            self.match_terminal(TerminalId(1), base_pos_1, SlotId(70), None)?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(70),
-            left_extent,
-            base_pos_2,
-            current,
-            base_node_2,
-        );
-        let mut j = base_pos_2;
-        current = self.add_nonterminal_node(NonterminalNode {
-            nonterminal_id: NonterminalId(16),
-            return_slot: SlotId(70),
-            span: Span {
-                left_extent,
-                right_extent: j,
-            },
-            child: current,
-            ambiguous: false,
-        });
-        #[allow(clippy::while_let_loop)]
-        loop {
-            let Some((pos_0, node_0)) = self.ll1_parse_layout(j, None) else {
-                break;
-            };
-            let Some((pos_1, node_1)) = self.match_terminal(TerminalId(2), pos_0, SlotId(63), None)
-            else {
-                break;
-            };
-            let Some((pos_2, node_2)) = self.ll1_parse_layout(pos_1, Some(SlotId(65))) else {
-                break;
-            };
-            let Some((pos_3, node_3)) = self.match_terminal(TerminalId(1), pos_2, SlotId(66), None)
-            else {
-                break;
-            };
-            j = pos_3;
-            current =
-                self.create_intermediate_node_ll1(SlotId(63), left_extent, pos_0, current, node_0);
-            current =
-                self.create_intermediate_node_ll1(SlotId(64), left_extent, pos_1, current, node_1);
-            current =
-                self.create_intermediate_node_ll1(SlotId(65), left_extent, pos_2, current, node_2);
-            current =
-                self.create_intermediate_node_ll1(SlotId(66), left_extent, pos_3, current, node_3);
-            current = self.add_nonterminal_node(NonterminalNode {
-                nonterminal_id: NonterminalId(16),
-                return_slot: SlotId(66),
-                span: Span {
-                    left_extent,
-                    right_extent: j,
-                },
-                child: current,
-                ambiguous: false,
-            });
-        }
-        Some((j, current))
-    }
-    #[inline(always)]
-    fn ll1_parse_star_1(
-        &mut self,
-        i: u32,
-        _failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(17), i));
-        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_STAR_1.terminals, i) else {
-            return {
-                let epsilon_node_id = self.get_or_create_epsilon_node(i);
-                Some((
-                    i,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(17),
-                        return_slot: SlotId(73),
-                        span: Span {
-                            left_extent: i,
-                            right_extent: i,
-                        },
-                        child: epsilon_node_id,
-                        ambiguous: false,
-                    }),
-                ))
-            };
-        };
-        match matched {
-            TerminalId(2) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_plus_1(start, Some(SlotId(72)))?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let current = right_child;
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(17),
-                        return_slot: SlotId(72),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(always)]
-    fn ll1_parse_plus_2(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(18), i));
-        let result = self.ll1_body_plus_2(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PLUS_2),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_plus_2(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let left_extent = i;
-        let (base_pos_0, base_node_0) = self.ll1_parse_key(i, None)?;
-        let mut current = base_node_0;
-        let (base_pos_1, base_node_1) = self.ll1_parse_layout(base_pos_0, Some(SlotId(82)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(82),
-            left_extent,
-            base_pos_1,
-            current,
-            base_node_1,
-        );
-        let (base_pos_2, base_node_2) = self.ll1_parse_value(base_pos_1, Some(SlotId(83)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(83),
-            left_extent,
-            base_pos_2,
-            current,
-            base_node_2,
-        );
-        let mut j = base_pos_2;
-        current = self.add_nonterminal_node(NonterminalNode {
-            nonterminal_id: NonterminalId(18),
-            return_slot: SlotId(83),
-            span: Span {
-                left_extent,
-                right_extent: j,
-            },
-            child: current,
-            ambiguous: false,
-        });
-        #[allow(clippy::while_let_loop)]
-        loop {
-            let Some((pos_0, node_0)) = self.ll1_parse_layout(j, None) else {
-                break;
-            };
-            let Some((pos_1, node_1)) = self.ll1_parse_key(pos_0, None) else {
-                break;
-            };
-            let Some((pos_2, node_2)) = self.ll1_parse_layout(pos_1, Some(SlotId(78))) else {
-                break;
-            };
-            let Some((pos_3, node_3)) = self.ll1_parse_value(pos_2, Some(SlotId(79))) else {
-                break;
-            };
-            j = pos_3;
-            current =
-                self.create_intermediate_node_ll1(SlotId(76), left_extent, pos_0, current, node_0);
-            current =
-                self.create_intermediate_node_ll1(SlotId(77), left_extent, pos_1, current, node_1);
-            current =
-                self.create_intermediate_node_ll1(SlotId(78), left_extent, pos_2, current, node_2);
-            current =
-                self.create_intermediate_node_ll1(SlotId(79), left_extent, pos_3, current, node_3);
-            current = self.add_nonterminal_node(NonterminalNode {
-                nonterminal_id: NonterminalId(18),
-                return_slot: SlotId(79),
-                span: Span {
-                    left_extent,
-                    right_extent: j,
-                },
-                child: current,
-                ambiguous: false,
-            });
-        }
-        Some((j, current))
-    }
-    #[inline(always)]
     fn ll1_parse_opt_0(
         &mut self,
         i: u32,
@@ -2638,7 +2149,7 @@ impl<'i, 'arena> SequenceOperandsParser<'i, 'arena> {
             _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
         }
     }
-    #[inline(always)]
+    #[inline(never)]
     fn ll1_parse_group_0(
         &mut self,
         i: u32,
@@ -2716,124 +2227,7 @@ impl<'i, 'arena> SequenceOperandsParser<'i, 'arena> {
             _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
         }
     }
-    #[inline(always)]
-    fn ll1_parse_plus_3(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(22), i));
-        let result = self.ll1_body_plus_3(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PLUS_3),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_plus_3(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let left_extent = i;
-        let (base_pos_0, base_node_0) = self.ll1_parse_group_0(i, None)?;
-        let mut current = base_node_0;
-        let mut j = base_pos_0;
-        current = self.add_nonterminal_node(NonterminalNode {
-            nonterminal_id: NonterminalId(22),
-            return_slot: SlotId(101),
-            span: Span {
-                left_extent,
-                right_extent: j,
-            },
-            child: current,
-            ambiguous: false,
-        });
-        #[allow(clippy::while_let_loop)]
-        loop {
-            let Some((pos_0, node_0)) = self.ll1_parse_layout(j, None) else {
-                break;
-            };
-            let Some((pos_1, node_1)) = self.ll1_parse_group_0(pos_0, None) else {
-                break;
-            };
-            j = pos_1;
-            current =
-                self.create_intermediate_node_ll1(SlotId(98), left_extent, pos_0, current, node_0);
-            current =
-                self.create_intermediate_node_ll1(SlotId(99), left_extent, pos_1, current, node_1);
-            current = self.add_nonterminal_node(NonterminalNode {
-                nonterminal_id: NonterminalId(22),
-                return_slot: SlotId(99),
-                span: Span {
-                    left_extent,
-                    right_extent: j,
-                },
-                child: current,
-                ambiguous: false,
-            });
-        }
-        Some((j, current))
-    }
-    #[inline(always)]
-    fn ll1_parse_star_2(
-        &mut self,
-        i: u32,
-        _failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(23), i));
-        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_STAR_2.terminals, i) else {
-            return {
-                let epsilon_node_id = self.get_or_create_epsilon_node(i);
-                Some((
-                    i,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(23),
-                        return_slot: SlotId(104),
-                        span: Span {
-                            left_extent: i,
-                            right_extent: i,
-                        },
-                        child: epsilon_node_id,
-                        ambiguous: false,
-                    }),
-                ))
-            };
-        };
-        match matched {
-            TerminalId(11) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) = self.ll1_parse_plus_3(start, Some(SlotId(103)))?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let current = right_child;
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(23),
-                        return_slot: SlotId(103),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
-        }
-    }
-    #[inline(always)]
+    #[inline(never)]
     fn ll1_parse_opt_2(
         &mut self,
         i: u32,
@@ -2912,184 +2306,6 @@ impl<'i, 'arena> SequenceOperandsParser<'i, 'arena> {
             }
             _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
         }
-    }
-    #[inline(always)]
-    fn ll1_parse_plus_4(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(25), i));
-        let result = self.ll1_body_plus_4(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PLUS_4),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_plus_4(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let left_extent = i;
-        let (base_pos_0, base_node_0) = self.ll1_parse_key(i, None)?;
-        let mut current = base_node_0;
-        let (base_pos_1, base_node_1) = self.ll1_parse_layout(base_pos_0, Some(SlotId(118)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(118),
-            left_extent,
-            base_pos_1,
-            current,
-            base_node_1,
-        );
-        let (base_pos_2, base_node_2) = self.ll1_parse_opt_2(base_pos_1, Some(SlotId(119)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(119),
-            left_extent,
-            base_pos_2,
-            current,
-            base_node_2,
-        );
-        let mut j = base_pos_2;
-        current = self.add_nonterminal_node(NonterminalNode {
-            nonterminal_id: NonterminalId(25),
-            return_slot: SlotId(119),
-            span: Span {
-                left_extent,
-                right_extent: j,
-            },
-            child: current,
-            ambiguous: false,
-        });
-        #[allow(clippy::while_let_loop)]
-        loop {
-            let Some((pos_0, node_0)) = self.ll1_parse_layout(j, None) else {
-                break;
-            };
-            let Some((pos_1, node_1)) = self.ll1_parse_key(pos_0, None) else {
-                break;
-            };
-            let Some((pos_2, node_2)) = self.ll1_parse_layout(pos_1, Some(SlotId(114))) else {
-                break;
-            };
-            let Some((pos_3, node_3)) = self.ll1_parse_opt_2(pos_2, Some(SlotId(115))) else {
-                break;
-            };
-            j = pos_3;
-            current =
-                self.create_intermediate_node_ll1(SlotId(112), left_extent, pos_0, current, node_0);
-            current =
-                self.create_intermediate_node_ll1(SlotId(113), left_extent, pos_1, current, node_1);
-            current =
-                self.create_intermediate_node_ll1(SlotId(114), left_extent, pos_2, current, node_2);
-            current =
-                self.create_intermediate_node_ll1(SlotId(115), left_extent, pos_3, current, node_3);
-            current = self.add_nonterminal_node(NonterminalNode {
-                nonterminal_id: NonterminalId(25),
-                return_slot: SlotId(115),
-                span: Span {
-                    left_extent,
-                    right_extent: j,
-                },
-                child: current,
-                ambiguous: false,
-            });
-        }
-        Some((j, current))
-    }
-    #[inline(always)]
-    fn ll1_parse_plus_5(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(26), i));
-        let result = self.ll1_body_plus_5(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PLUS_5),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn ll1_body_plus_5(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let left_extent = i;
-        let (base_pos_0, base_node_0) = self.ll1_parse_key(i, None)?;
-        let mut current = base_node_0;
-        let (base_pos_1, base_node_1) = self.ll1_parse_layout(base_pos_0, Some(SlotId(128)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(128),
-            left_extent,
-            base_pos_1,
-            current,
-            base_node_1,
-        );
-        let (base_pos_2, base_node_2) = self.ll1_parse_choice(base_pos_1, Some(SlotId(129)))?;
-        current = self.create_intermediate_node_ll1(
-            SlotId(129),
-            left_extent,
-            base_pos_2,
-            current,
-            base_node_2,
-        );
-        let mut j = base_pos_2;
-        current = self.add_nonterminal_node(NonterminalNode {
-            nonterminal_id: NonterminalId(26),
-            return_slot: SlotId(129),
-            span: Span {
-                left_extent,
-                right_extent: j,
-            },
-            child: current,
-            ambiguous: false,
-        });
-        #[allow(clippy::while_let_loop)]
-        loop {
-            let Some((pos_0, node_0)) = self.ll1_parse_layout(j, None) else {
-                break;
-            };
-            let Some((pos_1, node_1)) = self.ll1_parse_key(pos_0, None) else {
-                break;
-            };
-            let Some((pos_2, node_2)) = self.ll1_parse_layout(pos_1, Some(SlotId(124))) else {
-                break;
-            };
-            let Some((pos_3, node_3)) = self.ll1_parse_choice(pos_2, Some(SlotId(125))) else {
-                break;
-            };
-            j = pos_3;
-            current =
-                self.create_intermediate_node_ll1(SlotId(122), left_extent, pos_0, current, node_0);
-            current =
-                self.create_intermediate_node_ll1(SlotId(123), left_extent, pos_1, current, node_1);
-            current =
-                self.create_intermediate_node_ll1(SlotId(124), left_extent, pos_2, current, node_2);
-            current =
-                self.create_intermediate_node_ll1(SlotId(125), left_extent, pos_3, current, node_3);
-            current = self.add_nonterminal_node(NonterminalNode {
-                nonterminal_id: NonterminalId(26),
-                return_slot: SlotId(125),
-                span: Span {
-                    left_extent,
-                    right_extent: j,
-                },
-                child: current,
-                ambiguous: false,
-            });
-        }
-        Some((j, current))
     }
     #[inline(always)]
     fn ll1_parse_opt_3(

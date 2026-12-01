@@ -1,0 +1,9 @@
+grammar Ll1ListFollowRestriction
+
+S = "a"+ !>> "a" "ab"
+
+@Layout
+Layout = Space* !>> Space
+
+@Regex
+Space = " "
