@@ -552,73 +552,65 @@ impl Symbol {
         !self.restrictions().is_empty()
     }
 
+    /// Returns the display name of the symbol. Slot names in traces and error
+    /// messages show a symbol by this name.
     pub fn display_name(&self, grammar: &Grammar) -> String {
+        self.render(&|identifier| grammar.definition(identifier.resolve()).display_name())
+    }
+
+    /// Returns the text of the symbol, with each reference printed as `name`
+    /// returns it.
+    fn render(&self, name: &dyn Fn(&Identifier) -> String) -> String {
         match self {
-            Symbol::Labeled { label, symbol } => {
-                format!("{}:{}", label, symbol.display_name(grammar))
-            }
-            Symbol::Identifier(identifier) => {
-                let def_id = identifier.resolve();
-                let definition = grammar.definition(def_id);
-                definition.display_name()
-            }
+            Symbol::Labeled { label, symbol } => format!("{label}:{}", symbol.render(name)),
+            Symbol::Identifier(identifier) => name(identifier),
             Symbol::Literal(literal) => literal.to_string(),
-            Symbol::Group(symbols) => format!(
-                "({})",
-                symbols.iter().map(|s| s.display_name(grammar)).join(" "),
-            ),
-            Symbol::Opt(symbol) => format!("{}?", symbol.display_name(grammar)),
+            Symbol::Group(symbols) => {
+                format!("({})", symbols.iter().map(|s| s.render(name)).join(" "))
+            }
+            Symbol::Opt(symbol) => format!("{}?", symbol.render(name)),
             // A Group symbol inside an Alt is a sequence and renders without
             // its own parentheses: (A B | C) rather than ((A B) | C). The
             // two variations are equivalent from the parsing perspective,
             // and the rendering uses the shorter one.
-            Symbol::Alt(symbols) => symbols
-                .iter()
-                .map(|symbol| match symbol {
-                    Symbol::Group(seq) => seq.iter().map(|s| s.display_name(grammar)).join(" "),
-                    single => single.display_name(grammar),
-                })
-                .join(" | "),
+            Symbol::Alt(symbols) => {
+                let rendered = symbols
+                    .iter()
+                    .map(|symbol| match symbol {
+                        Symbol::Group(seq) => seq.iter().map(|s| s.render(name)).join(" "),
+                        single => single.render(name),
+                    })
+                    .join(" | ");
+                format!("({rendered})")
+            }
             Symbol::Star(symbol, sep) => match sep {
-                Some(sep) => format!(
-                    "{{{} {}}}*",
-                    symbol.display_name(grammar),
-                    sep.display_name(grammar)
-                ),
-                None => format!("({})*", symbol.display_name(grammar)),
+                Some(sep) => format!("{{{} {}}}*", symbol.render(name), sep.render(name)),
+                None => format!("{}*", symbol.render(name)),
             },
             Symbol::Plus(symbol, sep) => match sep {
-                Some(sep) => format!(
-                    "{{{} {}}}+",
-                    symbol.display_name(grammar),
-                    sep.display_name(grammar)
-                ),
-                None => format!("({})+", symbol.display_name(grammar)),
+                Some(sep) => format!("{{{} {}}}+", symbol.render(name), sep.render(name)),
+                None => format!("{}+", symbol.render(name)),
             },
-            Symbol::Call { name, arguments } => {
-                let def_id = name.resolve();
-                let definition = grammar.definition(def_id);
-                format!(
-                    "{}({})",
-                    definition.display_name(),
-                    arguments.iter().join(", ")
-                )
-            }
+            Symbol::Call {
+                name: callee,
+                arguments,
+            } => format!("{}({})", name(callee), arguments.iter().join(", ")),
             Symbol::Restricted {
                 symbol,
                 restrictions,
             } => {
                 let (before, after) = display_restrictions(restrictions);
-                format!("{before}{}{after}", symbol.display_name(grammar))
+                format!("{before}{}{after}", symbol.render(name))
             }
             Symbol::Exclude { symbol, labels } => {
-                let exclusions = labels.iter().map(|l| format!("!{l}")).join(" ");
-                format!("{} {}", symbol.display_name(grammar), exclusions)
+                let exclusions = labels.iter().map(|label| format!(" !{label}")).join("");
+                format!("{}{exclusions}", symbol.render(name))
             }
+            Symbol::Condition(expr) => format!("[{expr}]"),
+            Symbol::Return(expr) => format!("return {expr}"),
             Symbol::Binding { pattern, symbol } => {
-                format!("{}={}", pattern, symbol.display_name(grammar))
+                format!("{pattern}={}", symbol.render(name))
             }
-            Symbol::Condition(_) | Symbol::Return(_) => self.to_string(),
         }
     }
 }
@@ -652,53 +644,7 @@ fn display_restrictions(restrictions: &Restrictions) -> (String, String) {
 
 impl Display for Symbol {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Symbol::Labeled { label, symbol } => write!(f, "{label}:{symbol}"),
-            Symbol::Literal(literal) => write!(f, "{literal}"),
-            Symbol::Identifier(identifier) => write!(f, "{}", identifier.name),
-            Symbol::Group(symbols) => write!(f, "({})", symbols.iter().join(" ")),
-            Symbol::Opt(opt) => write!(f, "{opt}?"),
-            // A Group symbol inside an Alt renders without its own
-            // parentheses, as in display_name above.
-            Symbol::Alt(symbols) => {
-                let rendered = symbols
-                    .iter()
-                    .map(|symbol| match symbol {
-                        Symbol::Group(seq) => seq.iter().join(" "),
-                        single => single.to_string(),
-                    })
-                    .join(" | ");
-                write!(f, "({rendered})")
-            }
-            Symbol::Star(symbol, sep) => match sep {
-                Some(sep) => write!(f, "{{{symbol} {sep}}}*"),
-                None => write!(f, "{symbol}*"),
-            },
-            Symbol::Plus(symbol, sep) => match sep {
-                Some(sep) => write!(f, "{{{symbol} {sep}}}+"),
-                None => write!(f, "{symbol}+"),
-            },
-            Symbol::Call { name, arguments } => {
-                write!(f, "{}({})", name, arguments.iter().join(", "))
-            }
-            Symbol::Restricted {
-                symbol,
-                restrictions,
-            } => {
-                let (before, after) = display_restrictions(restrictions);
-                write!(f, "{before}{symbol}{after}")
-            }
-            Symbol::Exclude { symbol, labels } => {
-                write!(f, "{}", symbol)?;
-                for label in labels {
-                    write!(f, " !{}", label)?;
-                }
-                Ok(())
-            }
-            Symbol::Condition(expr) => write!(f, "[{}]", expr),
-            Symbol::Return(expr) => write!(f, "return {}", expr),
-            Symbol::Binding { pattern, symbol } => write!(f, "{}={}", pattern, symbol),
-        }
+        write!(f, "{}", self.render(&|identifier| identifier.name.clone()))
     }
 }
 
@@ -1081,6 +1027,46 @@ mod tests {
             .iter()
             .map(|operand| operand.identifier().name.as_str())
             .collect()
+    }
+
+    /// `Display` and `display_name` differ only in how a reference is
+    /// printed. `S = A+ !>> "x" B` refers to the derived nonterminal of
+    /// `A+`, which `Display` prints by its name and `display_name` by its
+    /// origin. `E` has two precedence levels, so its rules have calls and
+    /// bindings after the desugaring. They refer to no derived nonterminal,
+    /// and the two print every symbol of `E` the same.
+    #[test]
+    fn test_display_name_differs_from_display_only_in_references() {
+        let source = r#"
+            grammar G
+            @NoLayout S = A+ !>> "x" B
+            @NoLayout A = "a"
+            @NoLayout B = "b"
+            @NoLayout E = E "*" E > E "+" E | "n"
+        "#;
+        let grammar: Grammar = crate::iggy::parse_grammar(source)
+            .unwrap()
+            .try_into()
+            .unwrap();
+        let plus = grammar
+            .nonterminals()
+            .find(|nonterminal| matches!(nonterminal.origin, Some(Symbol::Plus(..))))
+            .unwrap();
+        let s = &grammar.alternatives(grammar.nonterminal("S").unwrap())[0];
+        assert_eq!(s.symbols[0].to_string(), format!("{} !>> \"x\"", plus.name));
+        assert_eq!(s.symbols[0].display_name(&grammar), "A+ !>> \"x\"");
+
+        let e = grammar.nonterminal("E").unwrap();
+        let symbols: Vec<_> = grammar
+            .alternatives(e)
+            .iter()
+            .flat_map(|alternative| &alternative.symbols)
+            .collect();
+        assert!(symbols.iter().any(|s| matches!(s, Symbol::Call { .. })));
+        assert!(symbols.iter().any(|s| matches!(s, Symbol::Binding { .. })));
+        for symbol in symbols {
+            assert_eq!(symbol.display_name(&grammar), symbol.to_string());
+        }
     }
 
     #[test]

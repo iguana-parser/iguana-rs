@@ -60,19 +60,6 @@ impl Alternative {
             label: None,
         }
     }
-
-    pub fn display_name(&self, grammar: &Grammar) -> String {
-        let symbols: Vec<String> = self
-            .symbols
-            .iter()
-            .map(|s| s.display_name(grammar))
-            .collect();
-        let mut result = symbols.join(" ");
-        if let Some(label) = &self.label {
-            result = format!("{} #{}", result, label);
-        }
-        result
-    }
 }
 
 impl Display for Alternative {
