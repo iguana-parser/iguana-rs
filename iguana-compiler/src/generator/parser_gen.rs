@@ -79,15 +79,6 @@ impl<'a> ParserGen<'a> {
         }
     }
 
-    fn is_layout(&self, nonterminal: &Nonterminal) -> bool {
-        self.grammar
-            .layout
-            .as_ref()
-            .and_then(|s| s.as_identifier())
-            .map(|i| i.name == nonterminal.name)
-            .unwrap_or(false)
-    }
-
     /// Whether `execute` gets slots for `nonterminal`. We generate slots for
     /// the non-LL(1) nonterminals and for the start wrappers, where the parse
     /// begins.
@@ -138,7 +129,7 @@ impl<'a> ParserGen<'a> {
         called_from_ll1
             .difference(&called_from_execute)
             .copied()
-            .filter(|nonterminal| !self.is_layout(nonterminal))
+            .filter(|nonterminal| !self.grammar.is_layout(nonterminal))
             .collect()
     }
 
@@ -1264,7 +1255,7 @@ impl<'a> ParserGen<'a> {
             .filter(|nt| self.ll1_nonterminals.contains(nt) && reachable.contains(nt))
             .map(|nt| {
                 let inline = inlined.contains(nt);
-                self.gen_parse_method_ll1(nt, self.is_layout(nt), inline)
+                self.gen_parse_method_ll1(nt, self.grammar.is_layout(nt), inline)
             })
             .collect();
         let get_gss_node_methods: Vec<_> = self
@@ -1487,7 +1478,7 @@ impl<'a> ParserGen<'a> {
         let layout_memo_init = if self
             .grammar
             .nonterminals()
-            .any(|nt| self.is_layout(nt) && self.ll1_nonterminals.contains(nt))
+            .any(|nt| self.grammar.is_layout(nt) && self.ll1_nonterminals.contains(nt))
         {
             quote! { layout_memo: {
                 let mut v = vec_arena.vec_with_capacity(input.len() as usize + 1);
@@ -1579,7 +1570,7 @@ impl<'a> ParserGen<'a> {
         let layout_memo_field = if self
             .grammar
             .nonterminals()
-            .any(|nt| self.is_layout(nt) && self.ll1_nonterminals.contains(nt))
+            .any(|nt| self.grammar.is_layout(nt) && self.ll1_nonterminals.contains(nt))
         {
             quote! { layout_memo: ArenaVec<'arena, Option<SPPFNodeId>>, }
         } else {

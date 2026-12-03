@@ -13,7 +13,7 @@
 
 use crate::grammar::{
     def::Grammar,
-    symbols::{BindingPattern, Expr, Symbol},
+    symbols::{BindingPattern, Definition, Expr, Symbol},
     transformations::visit_symbol,
 };
 use std::io;
@@ -111,9 +111,9 @@ pub(super) fn validate(grammar: &Grammar) -> io::Result<()> {
 /// Checks each callee alternative whose return arity is explicit. A forwarded
 /// reference has no arity information here and remains unchecked.
 fn validate_binding(arity: usize, symbol: &Symbol, grammar: &Grammar) -> Result<(), String> {
-    let Some(head) = symbol
+    let Some(Definition::Nonterminal(head)) = symbol
         .as_identifier()
-        .and_then(|id| grammar.nonterminal(&id.name))
+        .map(|id| grammar.definition(id.resolve()))
     else {
         return Ok(());
     };
