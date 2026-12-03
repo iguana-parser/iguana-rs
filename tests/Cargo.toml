@@ -5,6 +5,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "layout_aware_follow_keyword",
     "exact_keyword_rule_reference",
     "exact_keyword_own_restrictions",
     "exact_keyword_layout",

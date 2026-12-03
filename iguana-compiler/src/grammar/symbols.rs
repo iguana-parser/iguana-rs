@@ -26,7 +26,7 @@ impl Definition {
     }
     pub fn display_name(&self) -> String {
         match self {
-            Definition::Terminal(terminal) => terminal.name.clone(),
+            Definition::Terminal(terminal) => terminal.display_name().to_string(),
             Definition::Nonterminal(nonterminal) => nonterminal.display_name(),
         }
     }
@@ -599,7 +599,7 @@ impl Symbol {
                 symbol,
                 restrictions,
             } => {
-                let (before, after) = display_restrictions(restrictions);
+                let (before, after) = display_restrictions(restrictions, name);
                 format!("{before}{}{after}", symbol.render(name))
             }
             Symbol::Exclude { symbol, labels } => {
@@ -619,24 +619,42 @@ impl Symbol {
 /// pair. Precede restrictions (`!<<`) go before the symbol. Except (`\`),
 /// required match (`&`), and follow (`!>>` and `!>>>`) restrictions go after
 /// the symbol, in that order. Within each restriction kind, the source order
-/// is preserved.
-fn display_restrictions(restrictions: &Restrictions) -> (String, String) {
+/// is preserved. An operand that is a reference is printed as `name` returns
+/// it.
+fn display_restrictions(
+    restrictions: &Restrictions,
+    name: &dyn Fn(&Identifier) -> String,
+) -> (String, String) {
+    let operand = |operand: &RestrictionOperand| match operand {
+        RestrictionOperand::Identifier(identifier) => name(identifier),
+        RestrictionOperand::Literal(literal) => literal.to_string(),
+    };
     let before = restrictions
         .precede
         .iter()
-        .map(|p| format!("{p} !<< "))
+        .map(|p| format!("{} !<< ", operand(p)))
         .join("");
     let after = restrictions
         .excepts
         .iter()
-        .map(|e| format!(" \\ {e}"))
-        .chain(restrictions.required.iter().map(|r| format!(" & {r}")))
-        .chain(restrictions.follow.iter().map(|r| format!(" !>> {r}")))
+        .map(|e| format!(" \\ {}", operand(e)))
+        .chain(
+            restrictions
+                .required
+                .iter()
+                .map(|r| format!(" & {}", operand(r))),
+        )
+        .chain(
+            restrictions
+                .follow
+                .iter()
+                .map(|r| format!(" !>> {}", operand(r))),
+        )
         .chain(
             restrictions
                 .layout_aware_follow
                 .iter()
-                .map(|r| format!(" !>>> {r}")),
+                .map(|r| format!(" !>>> {}", operand(r))),
         )
         .join("");
     (before, after)
@@ -802,6 +820,27 @@ impl Terminal {
     pub fn is_literal(&self) -> bool {
         self.kind != TerminalKind::LexicalRule
     }
+
+    /// The name of the terminal in error messages, traces, and
+    /// `TokenKind::name`. It is the name of the terminal, except for the
+    /// rule of a literal operand of `!>>>`, which is shown as the literal.
+    /// The rule `"else"_kw_restriction` has the display name `"else"`.
+    ///
+    /// The display name is derived from the name for now. A rule of the
+    /// grammar can have a name with this ending, but not with a quote before
+    /// it, so only the rules that the keyword pass adds are shown
+    /// differently. We will revisit this and store the display name in the
+    /// terminal.
+    pub fn display_name(&self) -> &str {
+        match self.name.strip_suffix(Self::KEYWORD_OPERAND_SUFFIX) {
+            Some(literal) if literal.ends_with('"') => literal,
+            _ => &self.name,
+        }
+    }
+
+    /// The ending of the name of the lexical rule that the keyword pass
+    /// adds for a literal operand of `!>>>`, after the text of the literal.
+    pub const KEYWORD_OPERAND_SUFFIX: &'static str = "_kw_restriction";
 }
 
 impl Display for Terminal {
@@ -982,6 +1021,19 @@ fn without_restrictions(symbol: Symbol) -> Symbol {
 mod tests {
     use super::*;
     use crate::{bind, except, exclude, follow, group, id, labeled, opt, precede, restriction_ids};
+
+    /// The rule that the keyword pass adds for a literal operand of `!>>>`
+    /// is shown as the literal. `Foo_kw_restriction` is a rule of the
+    /// grammar, which does not have a quote before the ending.
+    #[test]
+    fn display_name_of_a_terminal() {
+        let display_name = |name: &str| Terminal::new(name).display_name().to_string();
+        assert_eq!(display_name("\"else\"_kw_restriction"), "\"else\"");
+        assert_eq!(display_name("i\"else\"_kw_restriction"), "i\"else\"");
+        assert_eq!(display_name("Foo_kw_restriction"), "Foo_kw_restriction");
+        assert_eq!(display_name("Identifier"), "Identifier");
+        assert_eq!(Literal::exact("else").terminal().display_name(), "\"else\"");
+    }
 
     #[test]
     fn a_literal_terminal_has_the_name_of_the_literal() {

@@ -1,0 +1,25 @@
+(Start
+  WS
+  (Program
+    (Stmt+
+      (Stmt
+        "if"
+        WS
+        "("
+        WS
+        (Expr Id)
+        WS
+        ")"
+        WS
+        (Stmt
+          (Expr Id)
+          WS
+          ";")
+        WS
+        "else"
+        WS
+        (Stmt
+          (Expr Id)
+          WS
+          ";"))))
+  WS)

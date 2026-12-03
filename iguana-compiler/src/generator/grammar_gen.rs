@@ -113,7 +113,7 @@ pub fn generate<'a>(
     let terminals: Vec<_> = terminal_ids
         .terminals()
         .map(|t| {
-            let terminal_name = &t.name;
+            let terminal_name = t.display_name();
             let literal = t.is_literal();
             let token = tokens.contains(&terminal_ids.get_id(t));
             quote! { Terminal::new(#terminal_name, #literal, #token) }

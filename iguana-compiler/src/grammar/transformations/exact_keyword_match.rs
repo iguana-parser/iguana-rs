@@ -159,6 +159,11 @@
 //! case-insensitive literal. The generator therefore treats
 //! `@Regex Exponent = [eE]` the same as `i"e"`.
 //!
+//! A literal can also be the operand of a layout-aware follow restriction
+//! (`!>>>`), as in `Stmt !>>> "else"`. Such an operand gets the pair as
+//! well (`layout_aware_follow_operand`). The operands of the other
+//! restrictions do not.
+//!
 //! Literals in `@NoLayout` rules are left alone. A `@NoLayout` rule is a
 //! character-level composition, and its literals are fragments of a
 //! larger token rather than keywords.
@@ -173,8 +178,9 @@ use crate::grammar::transformations::{transform_symbol, transform_syntax_rule};
 
 /// Inserts the derived restriction pair on every keyword reference in
 /// `syntax_rules`, appending each operand's rule to `lexical_rules` on
-/// first use. Without identifier-annotated rules the grammar is returned
-/// unchanged.
+/// first use. A literal operand of `!>>>` is replaced by a reference to a
+/// rule that has the pair (`layout_aware_follow_operand`). Without
+/// identifier-annotated rules the grammar is returned unchanged.
 pub fn transform(
     syntax_rules: Vec<SyntaxRule>,
     mut lexical_rules: Vec<LexicalRule>,
@@ -231,23 +237,35 @@ pub fn transform(
         // `Restricted` node arrives freshly wrapped. The merge folds the
         // derived pair into the handwritten node, because `Restricted`
         // nodes do not nest. The derived operands are synthesized names,
-        // so the two sides never share an entry.
+        // so the two sides never share an entry. Each literal operand of
+        // a `!>>>` is first replaced by a reference to the rule that has
+        // its pair (`layout_aware_follow_operands`).
         Symbol::Restricted {
             symbol,
             restrictions,
-        } => match *symbol {
-            Symbol::Restricted {
-                symbol: literal,
-                restrictions: derived,
-            } => Symbol::Restricted {
-                symbol: literal,
-                restrictions: merge(restrictions, derived),
-            },
-            inner => Symbol::Restricted {
-                symbol: Box::new(inner),
-                restrictions,
-            },
-        },
+        } => {
+            let restrictions = Restrictions {
+                layout_aware_follow: layout_aware_follow_operands(
+                    restrictions.layout_aware_follow,
+                    &keywords,
+                    &mut lexical_rules,
+                ),
+                ..restrictions
+            };
+            match *symbol {
+                Symbol::Restricted {
+                    symbol: literal,
+                    restrictions: derived,
+                } => Symbol::Restricted {
+                    symbol: literal,
+                    restrictions: merge(restrictions, derived),
+                },
+                inner => Symbol::Restricted {
+                    symbol: Box::new(inner),
+                    restrictions,
+                },
+            }
+        }
         other => other,
     };
 
@@ -285,6 +303,85 @@ fn restriction_operand(
         name,
         definition: None,
     })]
+}
+
+/// The operands of a `!>>>` restriction, each rewritten by
+/// `layout_aware_follow_operand`.
+fn layout_aware_follow_operands(
+    operands: Vec<RestrictionOperand>,
+    keywords: &FxHashMap<String, KeywordRestrictions>,
+    lexical_rules: &mut Vec<LexicalRule>,
+) -> Vec<RestrictionOperand> {
+    operands
+        .into_iter()
+        .map(|operand| layout_aware_follow_operand(operand, keywords, lexical_rules))
+        .collect()
+}
+
+/// Gives a literal operand of `!>>>` the derived restriction pair.
+///
+/// `Stmt !>>> "else"` says that the keyword `else` cannot come after the
+/// layout that follows `Stmt`. Without the restriction pair, the check is
+/// too strong. The operand `"else"` matches whenever the text starts with
+/// `else`, so the restriction also excludes an identifier such as
+/// `elsewhere`. With the pair, the operand matches `else` only when it is
+/// not part of a longer identifier.
+///
+/// The function replaces the operand with a reference to a lexical rule
+/// named `<literal>_kw_restriction`, which has the regex of the literal and
+/// the pair as its restrictions. The rule is added on first use.
+///
+/// We do this only for `!>>>`. It skips the layout, so its operand is
+/// compared with the next token, and a token that is a keyword needs the
+/// pair. `!>>` and `!<<` compare their operand with the characters directly
+/// next to the symbol. There a literal means its characters, as in
+/// `Number !>> "e"`, and the pair would change that.
+///
+/// When `exact_keyword_match` runs, the operand is not a literal anymore,
+/// as `add_lexical_rules_for_literals` has replaced it with a reference to
+/// the terminal of the literal. The operand of a restriction is only the
+/// name of a terminal, so the pair cannot be put on the operand as on a
+/// symbol. The pair has to be part of a lexical rule.
+///
+/// The function returns two kinds of operands unchanged: a literal that
+/// does not get a pair, such as `"+"`, and an operand that refers to a
+/// lexical rule of the grammar, such as `Else` in `Stmt !>>> Else`.
+fn layout_aware_follow_operand(
+    operand: RestrictionOperand,
+    keywords: &FxHashMap<String, KeywordRestrictions>,
+    lexical_rules: &mut Vec<LexicalRule>,
+) -> RestrictionOperand {
+    let literal = &operand.identifier().name;
+    let rule = lexical_rules
+        .iter()
+        .find(|rule| rule.head.name == *literal)
+        .unwrap_or_else(|| panic!("operand `{literal}` has no lexical rule"));
+    // The kind of the terminal records that the operand was written as a
+    // literal. The regex does not show it, because `@Regex Else = "else"`
+    // has the regex of the literal `"else"`.
+    if !rule.head.is_literal() {
+        return operand;
+    }
+    let Some(classes) = keywords.get(literal) else {
+        return operand;
+    };
+    let name = format!("{literal}{}", Terminal::KEYWORD_OPERAND_SUFFIX);
+    if !lexical_rules.iter().any(|rule| rule.head.name == name) {
+        let mut keyword = LexicalRule::new(Terminal::new(name.clone()), rule.regex.clone());
+        let mut class_rule = |class: Option<&CharClass>| {
+            restriction_operand(class, lexical_rules)
+                .iter()
+                .map(|operand| Regex::Identifier(operand.identifier().clone()))
+                .collect()
+        };
+        keyword.precede_restriction = class_rule(classes.precede.as_ref());
+        keyword.follow_restriction = class_rule(classes.follow.as_ref());
+        lexical_rules.push(keyword);
+    }
+    RestrictionOperand::Identifier(Identifier {
+        name,
+        definition: None,
+    })
 }
 
 /// The two restriction sets combined: each list is the concatenation in
@@ -709,6 +806,169 @@ mod tests {
         );
         assert!(matches!(first_symbol(&out), Symbol::Identifier(_)));
         assert_eq!(lexical.len(), 2);
+    }
+
+    /// `S = Id !>>> <operand>`, with the operand resolved against `table`.
+    fn layout_aware_follow(operand: &str, table: &SymbolTable) -> Symbol {
+        layout_aware_follow_on("Id", operand, table)
+    }
+
+    /// `S = <symbol> !>>> <operand>`, with both resolved against `table`.
+    fn layout_aware_follow_on(symbol: &str, operand: &str, table: &SymbolTable) -> Symbol {
+        let operand = RestrictionOperand::Identifier(Identifier {
+            name: operand.into(),
+            definition: table.get(operand),
+        });
+        Symbol::restricted(
+            refer(symbol, table),
+            Restrictions {
+                layout_aware_follow: vec![operand],
+                ..Default::default()
+            },
+        )
+    }
+
+    /// `S = Id !>>> "else" Id !>>> "else"`: the operand refers to a lexical
+    /// rule that has the regex of the literal and the derived pair as its
+    /// restrictions. The two operands share the rule.
+    #[test]
+    fn a_literal_operand_of_a_layout_aware_follow_gets_the_pair() {
+        let (out, lexical) = run_transform(
+            |table| {
+                vec![
+                    layout_aware_follow("\"else\"", table),
+                    layout_aware_follow("\"else\"", table),
+                ]
+            },
+            vec![identifier_rule(), literal_rule("else")],
+            &id_rules(),
+        );
+        let keyword = r#""else"_kw_restriction"#;
+        for symbol in &out[0].priority_levels[0].alternatives[0].symbols {
+            assert_eq!(names(&restrictions(symbol).layout_aware_follow), [keyword]);
+        }
+        let heads: Vec<&str> = lexical.iter().map(|rule| rule.head.name.as_str()).collect();
+        assert_eq!(heads, ["Id", "\"else\"", "[0-9 a-z]", keyword]);
+        let rule = &lexical[3];
+        assert!(!rule.head.is_literal());
+        assert_eq!(rule.regex, Literal::exact("else").regex());
+        let operand = |name: &str| {
+            Regex::Identifier(Identifier {
+                name: name.into(),
+                definition: None,
+            })
+        };
+        assert_eq!(rule.precede_restriction, [operand("[0-9 a-z]")]);
+        assert_eq!(rule.follow_restriction, [operand("[0-9 a-z]")]);
+    }
+
+    /// `S = "if" !>>> "else"`: the literal symbol gets its derived pair, and
+    /// the operand of the handwritten `!>>>` is replaced by its rule. The
+    /// two end up in one `Restricted` node.
+    #[test]
+    fn a_literal_symbol_with_a_layout_aware_follow_gets_both() {
+        let (out, _) = run_transform(
+            |table| vec![layout_aware_follow_on("\"if\"", "\"else\"", table)],
+            vec![identifier_rule(), literal_rule("if"), literal_rule("else")],
+            &id_rules(),
+        );
+        let restrictions = restrictions(first_symbol(&out));
+        assert_eq!(names(&restrictions.precede), ["[0-9 a-z]"]);
+        assert_eq!(names(&restrictions.follow), ["[0-9 a-z]"]);
+        assert_eq!(
+            names(&restrictions.layout_aware_follow),
+            [r#""else"_kw_restriction"#]
+        );
+    }
+
+    /// `S = Id !>>> "@interface"`: an identifier does not contain `@`, so
+    /// the literal gets only the follow restriction, and the rule of the
+    /// operand has only that one.
+    #[test]
+    fn an_operand_with_one_derived_restriction_gets_only_that_one() {
+        let (out, lexical) = run_transform(
+            |table| vec![layout_aware_follow("\"@interface\"", table)],
+            vec![identifier_rule(), literal_rule("@interface")],
+            &id_rules(),
+        );
+        let name = r#""@interface"_kw_restriction"#;
+        assert_eq!(
+            names(&restrictions(first_symbol(&out)).layout_aware_follow),
+            [name]
+        );
+        let rule = lexical.iter().find(|rule| rule.head.name == name).unwrap();
+        assert!(rule.precede_restriction.is_empty());
+        assert_eq!(rule.follow_restriction.len(), 1);
+    }
+
+    /// `S = Id !>>> Else Id !>>> "+"`: `Else = "else"` is a lexical rule of
+    /// the grammar, and `"+"` does not get a derived pair. Both operands
+    /// stay as they are.
+    #[test]
+    fn other_operands_of_a_layout_aware_follow_stay_untouched() {
+        let else_rule = LexicalRule::new(Terminal::new("Else"), Literal::exact("else").regex());
+        let (out, lexical) = run_transform(
+            |table| {
+                vec![
+                    layout_aware_follow("Else", table),
+                    layout_aware_follow("\"+\"", table),
+                ]
+            },
+            vec![identifier_rule(), else_rule, literal_rule("+")],
+            &id_rules(),
+        );
+        let symbols = &out[0].priority_levels[0].alternatives[0].symbols;
+        assert_eq!(
+            names(&restrictions(&symbols[0]).layout_aware_follow),
+            ["Else"]
+        );
+        assert_eq!(
+            names(&restrictions(&symbols[1]).layout_aware_follow),
+            ["\"+\""]
+        );
+        assert_eq!(lexical.len(), 3, "no rule should be added");
+    }
+
+    /// `S = Id !>>> i"else"`: the rule of a case-insensitive operand is
+    /// named after the literal as it is written, and has its regex.
+    #[test]
+    fn a_case_insensitive_operand_of_a_layout_aware_follow_gets_the_pair() {
+        let literal = Literal::ignore_case("else");
+        let (out, lexical) = run_transform(
+            |table| vec![layout_aware_follow("i\"else\"", table)],
+            vec![
+                identifier_rule(),
+                LexicalRule::new(literal.terminal(), literal.regex()),
+            ],
+            &id_rules(),
+        );
+        let name = r#"i"else"_kw_restriction"#;
+        assert_eq!(
+            names(&restrictions(first_symbol(&out)).layout_aware_follow),
+            [name]
+        );
+        let rule = lexical.iter().find(|rule| rule.head.name == name).unwrap();
+        assert_eq!(rule.regex, literal.regex());
+        assert_eq!(rule.precede_restriction.len(), 1);
+        assert_eq!(rule.follow_restriction.len(), 1);
+    }
+
+    /// A `@NoLayout` rule is skipped, so the operand of its `!>>>` stays the
+    /// literal.
+    #[test]
+    fn operands_in_no_layout_rules_stay_untouched() {
+        let lexical = vec![identifier_rule(), literal_rule("else")];
+        let mut rules = vec![syntax_rule!("S" => priority_level!(alternative!()))];
+        let (_, table) = create_symbol_table(&rules, &lexical);
+        rules[0].priority_levels[0].alternatives[0].symbols =
+            vec![layout_aware_follow("\"else\"", &table)];
+        rules[0].layout = LayoutStrategy::None;
+        let (out, lexical) = transform(rules, lexical, &id_rules());
+        assert_eq!(
+            names(&restrictions(first_symbol(&out)).layout_aware_follow),
+            ["\"else\""]
+        );
+        assert_eq!(lexical.len(), 2, "no rule should be added");
     }
 
     #[test]

@@ -1,0 +1,3 @@
+Parse error at line 1, column 13: Forbidden follow: "else"
+while (c) x; else y;
+            ^

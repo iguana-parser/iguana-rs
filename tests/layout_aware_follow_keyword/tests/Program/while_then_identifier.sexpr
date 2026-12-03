@@ -1,0 +1,23 @@
+(Start
+  WS
+  (Program
+    (Stmt+
+      (Stmt
+        "while"
+        WS
+        "("
+        WS
+        (Expr Id)
+        WS
+        ")"
+        WS
+        (Stmt
+          (Expr Id)
+          WS
+          ";"))
+      WS
+      (Stmt
+        (Expr Id)
+        WS
+        ";")))
+  WS)

@@ -144,7 +144,7 @@ impl<'a> ParseTreeGen<'a> {
             .terminal_ids
             .ids()
             .zip(self.terminal_ids.terminals())
-            .map(|(id, t)| (id, t.to_string()))
+            .map(|(id, t)| (id, t.display_name().to_string()))
             .collect();
         let imports = self.gen_imports();
         let token_kind_enum = gen_token_kind_enum(&terminals);
