@@ -939,6 +939,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lexical_precede_list"
+version = "0.1.0"
+dependencies = [
+ "iguana-runtime",
+ "rustc-hash 2.1.3",
+ "serde_json",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.190"
 source = "registry+https://github.com/rust-lang/crates.io-index"

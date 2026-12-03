@@ -143,7 +143,7 @@ pub struct LexicalRule {
     pub regex: Regex,
     pub except: Vec<Regex>,
     pub follow_restriction: Vec<Regex>,
-    pub precede_restriction: Option<Regex>,
+    pub precede_restriction: Vec<Regex>,
 }
 
 impl LexicalRule {
@@ -153,7 +153,7 @@ impl LexicalRule {
             regex,
             except: vec![],
             follow_restriction: vec![],
-            precede_restriction: None,
+            precede_restriction: vec![],
         }
     }
 }
@@ -161,7 +161,7 @@ impl LexicalRule {
 impl Display for LexicalRule {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{} = ", self.head)?;
-        if let Some(restriction) = &self.precede_restriction {
+        for restriction in &self.precede_restriction {
             write!(f, "{} !<< ", restriction)?;
         }
         write!(f, "{}", self.regex)?;
@@ -751,12 +751,12 @@ fn append_flattened(regex: Regex, flattened: &mut Vec<Regex>) {
 }
 
 /// A lexical rule's restrictions: excepts (`\`), follow restrictions (`!>>`),
-/// and a precede restriction (`!<<`).
+/// and precede restrictions (`!<<`).
 #[derive(Default, Clone)]
 struct LexicalRestrictions {
     except: Vec<Regex>,
     follow_restriction: Vec<Regex>,
-    precede_restriction: Option<Regex>,
+    precede_restriction: Vec<Regex>,
 }
 
 impl LexicalRestrictions {
@@ -771,13 +771,12 @@ impl LexicalRestrictions {
     fn is_empty(&self) -> bool {
         self.except.is_empty()
             && self.follow_restriction.is_empty()
-            && self.precede_restriction.is_none()
+            && self.precede_restriction.is_empty()
     }
 
-    /// Adds the restrictions of `other`. An except or a follow restriction
-    /// that is already present is not added again. Two different precede
-    /// restrictions are an error, because a rule can have only one.
-    fn merge(&mut self, other: LexicalRestrictions, head: &Terminal, errors: &mut Vec<String>) {
+    /// Adds the restrictions of `other`. An except, follow, or precede
+    /// restriction that is already present is not added again.
+    fn merge(&mut self, other: LexicalRestrictions) {
         for restriction in other.except {
             if !self.except.contains(&restriction) {
                 self.except.push(restriction);
@@ -788,16 +787,9 @@ impl LexicalRestrictions {
                 self.follow_restriction.push(restriction);
             }
         }
-        if let Some(precede) = other.precede_restriction {
-            match &self.precede_restriction {
-                Some(existing) if *existing != precede => {
-                    errors.push(format!(
-                        "`{head}` stacks precede restrictions `!<< {existing}` and `!<< {precede}`; \
-                         a rule can have only one"
-                    ));
-                }
-                Some(_) => {}
-                None => self.precede_restriction = Some(precede),
+        for restriction in other.precede_restriction {
+            if !self.precede_restriction.contains(&restriction) {
+                self.precede_restriction.push(restriction);
             }
         }
     }
@@ -881,14 +873,13 @@ fn inline_regex_refs(lexical_rules: Vec<LexicalRule>) -> Result<Vec<LexicalRule>
     // Resolve each rule's restrictions in dependency order, so a single-symbol
     // rule's reference is already final when we reach it: the rule's
     // restrictions are its own plus its reference's.
-    let mut errors = Vec::new();
     let mut resolved: FxHashMap<String, LexicalRestrictions> = FxHashMap::default();
     for name in dependency_order(&lexical_rules) {
         let rule = rules[name.as_str()];
         let mut restrictions = LexicalRestrictions::of(rule);
         if let Regex::Identifier(id) = &rule.regex {
             if let Some(referenced) = resolved.get(&id.name) {
-                restrictions.merge(referenced.clone(), &rule.head, &mut errors);
+                restrictions.merge(referenced.clone());
             }
         }
         resolved.insert(name, restrictions);
@@ -896,30 +887,29 @@ fn inline_regex_refs(lexical_rules: Vec<LexicalRule>) -> Result<Vec<LexicalRule>
 
     // A reference inside a compound regex matches a sub-span, so the referenced
     // rule's restrictions can't carry over. Reject it instead of dropping them.
-    if errors.is_empty() {
-        for rule in &lexical_rules {
-            if matches!(rule.regex, Regex::Identifier(_)) {
-                continue;
+    let mut errors = Vec::new();
+    for rule in &lexical_rules {
+        if matches!(rule.regex, Regex::Identifier(_)) {
+            continue;
+        }
+        let mut referenced: Vec<String> = Vec::new();
+        visit_regex_identifiers(&rule.regex, &mut |id| {
+            if !referenced.contains(&id.name) {
+                referenced.push(id.name.clone());
             }
-            let mut referenced: Vec<String> = Vec::new();
-            visit_regex_identifiers(&rule.regex, &mut |id| {
-                if !referenced.contains(&id.name) {
-                    referenced.push(id.name.clone());
-                }
-            });
-            for name in referenced {
-                // A non-lexical reference has no entry; `inline_regex` reports it.
-                let Some(restrictions) = resolved.get(&name) else {
-                    continue;
-                };
-                if !restrictions.is_empty() {
-                    errors.push(format!(
-                        "`{}` references `{name}` inside a larger regex, but `{name}` carries \
-                         restrictions ({restrictions}) that apply to its whole match; reference it \
-                         as the only symbol of a rule, or inline its definition",
-                        rule.head
-                    ));
-                }
+        });
+        for name in referenced {
+            // A non-lexical reference has no entry; `inline_regex` reports it.
+            let Some(restrictions) = resolved.get(&name) else {
+                continue;
+            };
+            if !restrictions.is_empty() {
+                errors.push(format!(
+                    "`{}` references `{name}` inside a larger regex, but `{name}` carries \
+                     restrictions ({restrictions}) that apply to its whole match; reference it \
+                     as the only symbol of a rule, or inline its definition",
+                    rule.head
+                ));
             }
         }
     }
@@ -1149,7 +1139,7 @@ fn build_grammar(grammar_def: GrammarDef, dump: &[Phase]) -> Result<Grammar, Vec
             for restriction in &mut r.follow_restriction {
                 resolve(restriction, "Follow restriction");
             }
-            if let Some(restriction) = &mut r.precede_restriction {
+            for restriction in &mut r.precede_restriction {
                 resolve(restriction, "Precede restriction");
             }
             r
@@ -1363,7 +1353,7 @@ impl Grammar {
         assert!(
             rule.except.is_empty()
                 && rule.follow_restriction.is_empty()
-                && rule.precede_restriction.is_none(),
+                && rule.precede_restriction.is_empty(),
             "The operand {} of an except or a required match must not have restrictions of its own",
             terminal.name
         );
@@ -1919,7 +1909,7 @@ mod tests {
         let mut identifier = lexical("Identifier", reference("Letters"));
         identifier.except = vec![reference("Keyword")];
         identifier.follow_restriction = vec![reference("Digit")];
-        identifier.precede_restriction = Some(reference("JavaLetter"));
+        identifier.precede_restriction = vec![reference("JavaLetter")];
         let mut type_id = lexical("TypeId", reference("Identifier"));
         type_id.except = vec![reference("Var")];
 
@@ -1928,15 +1918,7 @@ mod tests {
         let type_id = find(&rules, "TypeId");
         assert_eq!(names(&type_id.except), ["Var", "Keyword"]);
         assert_eq!(names(&type_id.follow_restriction), ["Digit"]);
-        assert_eq!(
-            type_id
-                .precede_restriction
-                .as_ref()
-                .unwrap()
-                .identifier()
-                .name,
-            "JavaLetter"
-        );
+        assert_eq!(names(&type_id.precede_restriction), ["JavaLetter"]);
         assert_eq!(type_id.regex, Regex::plus(Regex::range('a', 'z')));
         // The referenced rule keeps exactly its own restrictions.
         let identifier = find(&rules, "Identifier");
@@ -1960,19 +1942,25 @@ mod tests {
         assert!(errors[0].contains("`Foo` references `Identifier` inside a larger regex"));
     }
 
-    /// Two different precede restrictions stacked along a whole-body chain
-    /// can't share one rule.
+    /// `Foo = Dot !<< Identifier` and `Identifier = Bang !<< Letters`: `Foo`
+    /// has its own precede restriction and the one of `Identifier`. `Bar`
+    /// has the same restriction as `Identifier`, and it appears once.
     #[test]
-    fn conflicting_precede_restrictions_are_rejected() {
+    fn precede_restrictions_of_an_inlined_rule_are_combined() {
         let letters = lexical("Letters", Regex::plus(Regex::range('a', 'z')));
         let mut identifier = lexical("Identifier", reference("Letters"));
-        identifier.precede_restriction = Some(reference("Bang"));
+        identifier.precede_restriction = vec![reference("Bang")];
         let mut foo = lexical("Foo", reference("Identifier"));
-        foo.precede_restriction = Some(reference("Dot"));
+        foo.precede_restriction = vec![reference("Dot")];
+        let mut bar = lexical("Bar", reference("Identifier"));
+        bar.precede_restriction = vec![reference("Bang")];
 
-        let errors = inline_regex_refs(vec![letters, identifier, foo]).unwrap_err();
-        assert_eq!(errors.len(), 1);
-        assert!(errors[0].contains("stacks precede restrictions"));
+        let rules = inline_regex_refs(vec![letters, identifier, foo, bar]).unwrap();
+        assert_eq!(
+            names(&find(&rules, "Foo").precede_restriction),
+            ["Dot", "Bang"]
+        );
+        assert_eq!(names(&find(&rules, "Bar").precede_restriction), ["Bang"]);
     }
 
     /// `Call = i"sum" "("` has the regex of `i"sum("`.
@@ -2043,14 +2031,14 @@ mod tests {
         let plus = LexicalRule::new(plus.terminal(), plus.regex());
         let digit = lexical("Digit", digits.clone());
         let mut name = lexical("Name", Regex::plus(Regex::range('a', 'z')));
-        name.precede_restriction = Some(reference("Digit"));
+        name.precede_restriction = vec![reference("Digit")];
         name.except = vec![Regex::exact_literal("Digit")];
         name.follow_restriction = vec![digits.clone(), Regex::Char('+')];
 
         let rules = add_lexical_rules_for_operands(vec![plus, digit, name]);
 
         let name = find(&rules, "Name");
-        assert_eq!(name.precede_restriction, Some(reference("Digit")));
+        assert_eq!(name.precede_restriction, [reference("Digit")]);
         assert_eq!(names(&name.except), [r#""Digit""#]);
         assert_eq!(names(&name.follow_restriction), ["[0-9]", r#""+""#]);
         let heads: Vec<&str> = rules.iter().map(|rule| rule.head.name.as_str()).collect();

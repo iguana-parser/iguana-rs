@@ -79,25 +79,25 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // Grammar : ignore_case:Opt_0 . Layout "grammar" Layout name:Identifier Layout Star_0, and
-                    // 87 more slots
+                    // 88 more slots
                     SlotId(1) | SlotId(3) | SlotId(5) | SlotId(13) | SlotId(15) | SlotId(17)
                     | SlotId(25) | SlotId(27) | SlotId(29) | SlotId(31) | SlotId(33)
                     | SlotId(35) | SlotId(37) | SlotId(41) | SlotId(45) | SlotId(49)
-                    | SlotId(61) | SlotId(71) | SlotId(75) | SlotId(77) | SlotId(376)
-                    | SlotId(378) | SlotId(386) | SlotId(388) | SlotId(390) | SlotId(392)
-                    | SlotId(397) | SlotId(399) | SlotId(401) | SlotId(403) | SlotId(410)
-                    | SlotId(417) | SlotId(424) | SlotId(432) | SlotId(437) | SlotId(443)
-                    | SlotId(445) | SlotId(81) | SlotId(85) | SlotId(89) | SlotId(93)
+                    | SlotId(61) | SlotId(71) | SlotId(75) | SlotId(77) | SlotId(382)
+                    | SlotId(384) | SlotId(392) | SlotId(394) | SlotId(396) | SlotId(398)
+                    | SlotId(403) | SlotId(405) | SlotId(407) | SlotId(409) | SlotId(416)
+                    | SlotId(423) | SlotId(430) | SlotId(438) | SlotId(443) | SlotId(449)
+                    | SlotId(451) | SlotId(81) | SlotId(85) | SlotId(89) | SlotId(93)
                     | SlotId(97) | SlotId(101) | SlotId(109) | SlotId(113) | SlotId(117)
                     | SlotId(121) | SlotId(123) | SlotId(147) | SlotId(149) | SlotId(151)
-                    | SlotId(170) | SlotId(182) | SlotId(184) | SlotId(199) | SlotId(205)
-                    | SlotId(207) | SlotId(213) | SlotId(225) | SlotId(227) | SlotId(233)
-                    | SlotId(242) | SlotId(244) | SlotId(250) | SlotId(256) | SlotId(265)
-                    | SlotId(284) | SlotId(288) | SlotId(292) | SlotId(296) | SlotId(300)
-                    | SlotId(304) | SlotId(308) | SlotId(312) | SlotId(316) | SlotId(320)
-                    | SlotId(324) | SlotId(328) | SlotId(332) | SlotId(336) | SlotId(340)
-                    | SlotId(344) | SlotId(348) | SlotId(352) | SlotId(356) | SlotId(360)
-                    | SlotId(364) | SlotId(368) => {
+                    | SlotId(170) | SlotId(182) | SlotId(184) | SlotId(196) | SlotId(205)
+                    | SlotId(211) | SlotId(213) | SlotId(219) | SlotId(231) | SlotId(233)
+                    | SlotId(239) | SlotId(248) | SlotId(250) | SlotId(256) | SlotId(262)
+                    | SlotId(271) | SlotId(290) | SlotId(294) | SlotId(298) | SlotId(302)
+                    | SlotId(306) | SlotId(310) | SlotId(314) | SlotId(318) | SlotId(322)
+                    | SlotId(326) | SlotId(330) | SlotId(334) | SlotId(338) | SlotId(342)
+                    | SlotId(346) | SlotId(350) | SlotId(354) | SlotId(358) | SlotId(362)
+                    | SlotId(366) | SlotId(370) | SlotId(374) => {
                         if let Some((j, right_child)) = self.ll1_parse_layout(input_index, None) {
                             if let Some(new_node) = self.create_intermediate_node(
                                 result,
@@ -171,7 +171,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_GRAMMAR);
                     }
                     // Rule : . SyntaxRule, and StartSyntaxRule : Layout . start:SyntaxRule Layout
-                    SlotId(8) | SlotId(291) => {
+                    SlotId(8) | SlotId(297) => {
                         self.create(
                             NonterminalId(2),
                             &PREDICTION_SYNTAX_RULE,
@@ -189,7 +189,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_RULE);
                     }
                     // Rule : . RegexRule, and StartRegexRule : Layout . start:RegexRule Layout
-                    SlotId(10) | SlotId(299) => {
+                    SlotId(10) | SlotId(305) => {
                         self.create(
                             NonterminalId(4),
                             &PREDICTION_REGEX_RULE,
@@ -209,7 +209,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // SyntaxRule : Opt_1 Layout head:Identifier Layout . "=" Layout Plus_1, and RegexRule :
                     // layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout . "=" Layout
-                    // Opt_4 Layout body:Plus_2 Layout Star_1
+                    // Star_1 Layout body:Plus_3 Layout Star_2
                     SlotId(16) | SlotId(32) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(13),
@@ -249,7 +249,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_SYNTAX_RULE);
                     }
                     // RegexRule : . layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
-                    // "=" Layout Opt_4 Layout body:Plus_2 Layout Star_1
+                    // "=" Layout Star_1 Layout body:Plus_3 Layout Star_2
                     SlotId(24) => {
                         if let Some((j, right_child)) = self.ll1_parse_opt_2(input_index, None) {
                             input_index = j;
@@ -258,7 +258,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // RegexRule : layout:Opt_2 Layout . id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
-                    // "=" Layout Opt_4 Layout body:Plus_2 Layout Star_1
+                    // "=" Layout Star_1 Layout body:Plus_3 Layout Star_2
                     SlotId(26) => {
                         if let Some((j, right_child)) = self.ll1_parse_opt_3(input_index, None) {
                             if let Some(new_node) = self.create_intermediate_node(
@@ -274,7 +274,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout . "@Regex" Layout Identifier Layout
-                    // "=" Layout Opt_4 Layout body:Plus_2 Layout Star_1
+                    // "=" Layout Star_1 Layout body:Plus_3 Layout Star_2
                     SlotId(28) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(18),
@@ -295,34 +295,10 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
-                    // "=" Layout . Opt_4 Layout body:Plus_2 Layout Star_1
+                    // "=" Layout . Star_1 Layout body:Plus_3 Layout Star_2
                     SlotId(34) => {
                         self.create(
-                            NonterminalId(29),
-                            &PREDICTION_OPT_4,
-                            result,
-                            gss_node_id,
-                            slot_id.next(),
-                            env,
-                        );
-                    }
-                    // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
-                    // "=" Layout Opt_4 Layout . body:Plus_2 Layout Star_1, and 2 more slots
-                    SlotId(36) | SlotId(122) | SlotId(204) => {
-                        self.create(
-                            NonterminalId(31),
-                            &PREDICTION_PLUS_2,
-                            result,
-                            gss_node_id,
-                            slot_id.next(),
-                            env,
-                        );
-                    }
-                    // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
-                    // "=" Layout Opt_4 Layout body:Plus_2 Layout . Star_1
-                    SlotId(38) => {
-                        self.create(
-                            NonterminalId(33),
+                            NonterminalId(30),
                             &PREDICTION_STAR_1,
                             result,
                             gss_node_id,
@@ -331,7 +307,31 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
-                    // "=" Layout Opt_4 Layout body:Plus_2 Layout Star_1.
+                    // "=" Layout Star_1 Layout . body:Plus_3 Layout Star_2, and 2 more slots
+                    SlotId(36) | SlotId(122) | SlotId(210) => {
+                        self.create(
+                            NonterminalId(32),
+                            &PREDICTION_PLUS_3,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
+                    // "=" Layout Star_1 Layout body:Plus_3 Layout . Star_2
+                    SlotId(38) => {
+                        self.create(
+                            NonterminalId(34),
+                            &PREDICTION_STAR_2,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
+                    // "=" Layout Star_1 Layout body:Plus_3 Layout Star_2.
                     SlotId(39) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
@@ -339,7 +339,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_REGEX_RULE);
                     }
                     // RegexPreCondition : . RegexOperand Layout "!<<", and 3 more slots
-                    SlotId(40) | SlotId(46) | SlotId(50) | SlotId(311) => {
+                    SlotId(40) | SlotId(46) | SlotId(50) | SlotId(317) => {
                         self.create(
                             NonterminalId(7),
                             &PREDICTION_REGEX_OPERAND,
@@ -424,7 +424,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // RegexOperand : . CharClass, and 2 more slots
-                    SlotId(52) | SlotId(126) | SlotId(359) => {
+                    SlotId(52) | SlotId(126) | SlotId(365) => {
                         self.create(
                             NonterminalId(18),
                             &PREDICTION_CHAR_CLASS,
@@ -461,7 +461,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // RegexOperand : . Literal, and 3 more slots
-                    SlotId(56) | SlotId(382) | SlotId(106) | SlotId(130) => {
+                    SlotId(56) | SlotId(388) | SlotId(106) | SlotId(130) => {
                         if let Some((j, right_child)) = self.ll1_parse_literal(input_index, None) {
                             input_index = j;
                             result = Some(right_child);
@@ -476,7 +476,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // RegexOperand : . Identifier, and 4 more slots
-                    SlotId(58) | SlotId(372) | SlotId(442) | SlotId(104) | SlotId(132) => {
+                    SlotId(58) | SlotId(378) | SlotId(448) | SlotId(104) | SlotId(132) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(2),
                             input_index,
@@ -488,29 +488,29 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             next = Some(slot_id.next());
                         }
                     }
-                    // PriorityLevel : . Opt_5 Layout Plus_5
+                    // PriorityLevel : . Opt_4 Layout Plus_6
                     SlotId(60) => {
                         self.create(
-                            NonterminalId(34),
-                            &PREDICTION_OPT_5,
-                            result,
-                            gss_node_id,
-                            slot_id.next(),
-                            env,
-                        );
-                    }
-                    // PriorityLevel : Opt_5 Layout . Plus_5, and Plus_5 : . Plus_5 Layout "|" Layout Alternative
-                    SlotId(62) | SlotId(224) => {
-                        self.create(
                             NonterminalId(35),
-                            &PREDICTION_PLUS_5,
+                            &PREDICTION_OPT_4,
                             result,
                             gss_node_id,
                             slot_id.next(),
                             env,
                         );
                     }
-                    // PriorityLevel : Opt_5 Layout Plus_5.
+                    // PriorityLevel : Opt_4 Layout . Plus_6, and Plus_6 : . Plus_6 Layout "|" Layout Alternative
+                    SlotId(62) | SlotId(230) => {
+                        self.create(
+                            NonterminalId(36),
+                            &PREDICTION_PLUS_6,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // PriorityLevel : Opt_4 Layout Plus_6.
                     SlotId(63) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
@@ -523,20 +523,20 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             &FOLLOW_SET_PRIORITY_LEVEL,
                         );
                     }
-                    // Alternative : . Plus_6 Layout Opt_6, and 3 more slots
-                    SlotId(70) | SlotId(232) | SlotId(245) | SlotId(247) => {
+                    // Alternative : . Plus_7 Layout Opt_5, and 3 more slots
+                    SlotId(70) | SlotId(238) | SlotId(251) | SlotId(253) => {
                         self.create(
-                            NonterminalId(36),
-                            &PREDICTION_PLUS_6,
+                            NonterminalId(37),
+                            &PREDICTION_PLUS_7,
                             result,
                             gss_node_id,
                             slot_id.next(),
                             env,
                         );
                     }
-                    // Alternative : Plus_6 Layout . Opt_6, and Alternative : "(" Layout ")" Layout . Opt_6
+                    // Alternative : Plus_7 Layout . Opt_5, and Alternative : "(" Layout ")" Layout . Opt_5
                     SlotId(72) | SlotId(78) => {
-                        if let Some((j, right_child)) = self.ll1_parse_opt_6(input_index, None) {
+                        if let Some((j, right_child)) = self.ll1_parse_opt_5(input_index, None) {
                             if let Some(new_node) = self.create_intermediate_node(
                                 result,
                                 right_child,
@@ -549,15 +549,15 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             }
                         }
                     }
-                    // Alternative : Plus_6 Layout Opt_6., and Alternative : "(" Layout ")" Layout Opt_6.
+                    // Alternative : Plus_7 Layout Opt_5., and Alternative : "(" Layout ")" Layout Opt_5.
                     SlotId(73) | SlotId(79) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_ALTERNATIVE);
                     }
-                    // Alternative : . "(" Layout ")" Layout Opt_6, and 2 more slots
-                    SlotId(74) | SlotId(375) | SlotId(120) => {
+                    // Alternative : . "(" Layout ")" Layout Opt_5, and 2 more slots
+                    SlotId(74) | SlotId(381) | SlotId(120) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(26),
                             input_index,
@@ -569,8 +569,8 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             next = Some(slot_id.next());
                         }
                     }
-                    // Alternative : "(" Layout . ")" Layout Opt_6, and 2 more slots
-                    SlotId(76) | SlotId(379) | SlotId(124) => {
+                    // Alternative : "(" Layout . ")" Layout Opt_5, and 2 more slots
+                    SlotId(76) | SlotId(385) | SlotId(124) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(27),
                             input_index,
@@ -590,14 +590,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // Symbol(p: i32) : Identifier . return (0, 0), and 16 more slots
-                    SlotId(373) | SlotId(380) | SlotId(383) | SlotId(394) | SlotId(405)
-                    | SlotId(409) | SlotId(412) | SlotId(416) | SlotId(419) | SlotId(423)
-                    | SlotId(426) | SlotId(430) | SlotId(431) | SlotId(434) | SlotId(439)
-                    | SlotId(440) | SlotId(447) => {
+                    SlotId(379) | SlotId(386) | SlotId(389) | SlotId(400) | SlotId(411)
+                    | SlotId(415) | SlotId(418) | SlotId(422) | SlotId(425) | SlotId(429)
+                    | SlotId(432) | SlotId(436) | SlotId(437) | SlotId(440) | SlotId(445)
+                    | SlotId(446) | SlotId(453) => {
                         next = Some(slot_id.next());
                     }
                     // Symbol(p: i32) : Identifier return (0, 0).
-                    SlotId(374) => {
+                    SlotId(380) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -610,20 +610,20 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             &FOLLOW_SET_SYMBOL,
                         );
                     }
-                    // Symbol(p: i32) : "(" Layout . seqs:Plus_7 Layout ")" return (0, 1), and Plus_7 : . Plus_7
-                    // Layout "|" Layout Plus_6
-                    SlotId(377) | SlotId(241) => {
+                    // Symbol(p: i32) : "(" Layout . seqs:Plus_8 Layout ")" return (0, 1), and Plus_8 : . Plus_8
+                    // Layout "|" Layout Plus_7
+                    SlotId(383) | SlotId(247) => {
                         self.create(
-                            NonterminalId(38),
-                            &PREDICTION_PLUS_7,
+                            NonterminalId(39),
+                            &PREDICTION_PLUS_8,
                             result,
                             gss_node_id,
                             slot_id.next(),
                             env,
                         );
                     }
-                    // Symbol(p: i32) : "(" Layout seqs:Plus_7 Layout ")" return (0, 1).
-                    SlotId(381) => {
+                    // Symbol(p: i32) : "(" Layout seqs:Plus_8 Layout ")" return (0, 1).
+                    SlotId(387) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -637,7 +637,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // Symbol(p: i32) : Literal return (0, 2).
-                    SlotId(384) => {
+                    SlotId(390) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -653,7 +653,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     // Symbol(p: i32) : . "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) Layout "}" Layout "*"
                     // return (0, 3), and Symbol(p: i32) : . "{" Layout symbol:Symbol(0) Layout sep:Symbol(0)
                     // Layout "}" Layout "+" return (0, 4)
-                    SlotId(385) | SlotId(396) => {
+                    SlotId(391) | SlotId(402) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(28),
                             input_index,
@@ -667,14 +667,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : "{" Layout . symbol:Symbol(0) Layout sep:Symbol(0) Layout "}" Layout "*"
                     // return (0, 3), and 6 more slots
-                    SlotId(387) | SlotId(389) | SlotId(398) | SlotId(400) | SlotId(234)
-                    | SlotId(236) | SlotId(327) => {
+                    SlotId(393) | SlotId(395) | SlotId(404) | SlotId(406) | SlotId(240)
+                    | SlotId(242) | SlotId(333) => {
                         self.create_symbol(result, gss_node_id, slot_id.next(), env, 0);
                     }
                     // Symbol(p: i32) : "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) Layout . "}" Layout "*"
                     // return (0, 3), and Symbol(p: i32) : "{" Layout symbol:Symbol(0) Layout sep:Symbol(0)
                     // Layout . "}" Layout "+" return (0, 4)
-                    SlotId(391) | SlotId(402) => {
+                    SlotId(397) | SlotId(408) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(29),
                             input_index,
@@ -695,7 +695,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) Layout "}" Layout . "*"
                     // return (0, 3), and 2 more slots
-                    SlotId(393) | SlotId(411) | SlotId(114) => {
+                    SlotId(399) | SlotId(417) | SlotId(114) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(30),
                             input_index,
@@ -716,7 +716,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) Layout "}" Layout "*"
                     // return (0, 3).
-                    SlotId(395) => {
+                    SlotId(401) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -731,7 +731,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) Layout "}" Layout . "+"
                     // return (0, 4), and 2 more slots
-                    SlotId(404) | SlotId(418) | SlotId(110) => {
+                    SlotId(410) | SlotId(424) | SlotId(110) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(31),
                             input_index,
@@ -752,7 +752,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) Layout "}" Layout "+"
                     // return (0, 4).
-                    SlotId(406) => {
+                    SlotId(412) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -767,14 +767,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : . [3 >= p] (l_pr, l_label)=Symbol(p) [(l_pr == 0) || (l_pr >= 3)] Layout
                     // "*" return (0, 5), and 3 more slots
-                    SlotId(407) | SlotId(414) | SlotId(421) | SlotId(428) => {
+                    SlotId(413) | SlotId(420) | SlotId(427) | SlotId(434) => {
                         if 3 >= self.lookup(BINDING_P, env.unwrap()) {
                             next = Some(slot_id.next());
                         }
                     }
                     // Symbol(p: i32) : [3 >= p] . (l_pr, l_label)=Symbol(p) [(l_pr == 0) || (l_pr >= 3)] Layout
                     // "*" return (0, 5), and 3 more slots
-                    SlotId(408) | SlotId(415) | SlotId(422) | SlotId(429) => {
+                    SlotId(414) | SlotId(421) | SlotId(428) | SlotId(435) => {
                         self.create_symbol(
                             result,
                             gss_node_id,
@@ -785,7 +785,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) [(l_pr == 0) || (l_pr >= 3)] Layout
                     // "*" return (0, 5).
-                    SlotId(413) => {
+                    SlotId(419) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -800,7 +800,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) [(l_pr == 0) || (l_pr >= 3)] Layout
                     // "+" return (0, 6).
-                    SlotId(420) => {
+                    SlotId(426) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -815,7 +815,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) [(l_pr == 0) || (l_pr >= 3)] Layout .
                     // "?" return (0, 7), and Regex : Regex Layout . "?"
-                    SlotId(425) | SlotId(118) => {
+                    SlotId(431) | SlotId(118) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(32),
                             input_index,
@@ -836,7 +836,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) [(l_pr == 0) || (l_pr >= 3)] Layout
                     // "?" return (0, 7).
-                    SlotId(427) => {
+                    SlotId(433) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -850,12 +850,12 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) [(l_label == NO_LABEL) || ((256 >>
-                    // l_label) & 1 == 0)] [(l_pr == 0) || (l_pr >= 3)] Layout . conditions:Plus_8 return (0, 8),
-                    // and Plus_8 : . Plus_8 Layout PostCondition
-                    SlotId(433) | SlotId(249) => {
+                    // l_label) & 1 == 0)] [(l_pr == 0) || (l_pr >= 3)] Layout . conditions:Plus_9 return (0, 8),
+                    // and Plus_9 : . Plus_9 Layout PostCondition
+                    SlotId(439) | SlotId(255) => {
                         self.create(
-                            NonterminalId(39),
-                            &PREDICTION_PLUS_8,
+                            NonterminalId(40),
+                            &PREDICTION_PLUS_9,
                             result,
                             gss_node_id,
                             slot_id.next(),
@@ -863,8 +863,8 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) [(l_label == NO_LABEL) || ((256 >>
-                    // l_label) & 1 == 0)] [(l_pr == 0) || (l_pr >= 3)] Layout conditions:Plus_8 return (0, 8).
-                    SlotId(435) => {
+                    // l_label) & 1 == 0)] [(l_pr == 0) || (l_pr >= 3)] Layout conditions:Plus_9 return (0, 8).
+                    SlotId(441) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -877,27 +877,27 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             &FOLLOW_SET_SYMBOL,
                         );
                     }
-                    // Symbol(p: i32) : . conditions:Plus_9 Layout (r_pr, r_label)=Symbol(2) [(r_label ==
+                    // Symbol(p: i32) : . conditions:Plus_10 Layout (r_pr, r_label)=Symbol(2) [(r_label ==
                     // NO_LABEL) || ((512 >> r_label) & 1 == 0)] return ((r_pr == 0) ? 2 : min(r_pr, 2), 9), and
-                    // Plus_9 : . Plus_9 Layout PreCondition
-                    SlotId(436) | SlotId(255) => {
+                    // Plus_10 : . Plus_10 Layout PreCondition
+                    SlotId(442) | SlotId(261) => {
                         self.create(
-                            NonterminalId(40),
-                            &PREDICTION_PLUS_9,
+                            NonterminalId(41),
+                            &PREDICTION_PLUS_10,
                             result,
                             gss_node_id,
                             slot_id.next(),
                             env,
                         );
                     }
-                    // Symbol(p: i32) : conditions:Plus_9 Layout . (r_pr, r_label)=Symbol(2) [(r_label ==
+                    // Symbol(p: i32) : conditions:Plus_10 Layout . (r_pr, r_label)=Symbol(2) [(r_label ==
                     // NO_LABEL) || ((512 >> r_label) & 1 == 0)] return ((r_pr == 0) ? 2 : min(r_pr, 2), 9)
-                    SlotId(438) => {
+                    SlotId(444) => {
                         self.create_symbol(result, gss_node_id, slot_id.next(), env, 2);
                     }
-                    // Symbol(p: i32) : conditions:Plus_9 Layout (r_pr, r_label)=Symbol(2) [(r_label == NO_LABEL)
-                    // || ((512 >> r_label) & 1 == 0)] return ((r_pr == 0) ? 2 : min(r_pr, 2), 9).
-                    SlotId(441) => {
+                    // Symbol(p: i32) : conditions:Plus_10 Layout (r_pr, r_label)=Symbol(2) [(r_label ==
+                    // NO_LABEL) || ((512 >> r_label) & 1 == 0)] return ((r_pr == 0) ? 2 : min(r_pr, 2), 9).
+                    SlotId(447) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -916,7 +916,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // Symbol(p: i32) : label:Identifier Layout . ":" Layout Symbol(1) return (1, 10)
-                    SlotId(444) => {
+                    SlotId(450) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(33),
                             input_index,
@@ -936,11 +936,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // Symbol(p: i32) : label:Identifier Layout ":" Layout . Symbol(1) return (1, 10)
-                    SlotId(446) => {
+                    SlotId(452) => {
                         self.create_symbol(result, gss_node_id, slot_id.next(), env, 1);
                     }
                     // Symbol(p: i32) : label:Identifier Layout ":" Layout Symbol(1) return (1, 10).
-                    SlotId(448) => {
+                    SlotId(454) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -955,7 +955,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                     }
                     // PreCondition : . Operand Layout "!<<", and 5 more slots
                     SlotId(80) | SlotId(86) | SlotId(90) | SlotId(94) | SlotId(98)
-                    | SlotId(339) => {
+                    | SlotId(345) => {
                         self.create(
                             NonterminalId(13),
                             &PREDICTION_OPERAND,
@@ -1038,8 +1038,8 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPERAND);
                     }
                     // Regex : . Regex Layout "+", and 5 more slots
-                    SlotId(108) | SlotId(112) | SlotId(116) | SlotId(200) | SlotId(202)
-                    | SlotId(343) => {
+                    SlotId(108) | SlotId(112) | SlotId(116) | SlotId(206) | SlotId(208)
+                    | SlotId(349) => {
                         self.create(
                             NonterminalId(14),
                             &PREDICTION_REGEX,
@@ -1057,15 +1057,15 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_REGEX);
                     }
-                    // CharClass : . neg:Opt_7 Layout "[" Layout Plus_10 Layout "]"
+                    // CharClass : . neg:Opt_6 Layout "[" Layout Plus_11 Layout "]"
                     SlotId(146) => {
-                        if let Some((j, right_child)) = self.ll1_parse_opt_7(input_index, None) {
+                        if let Some((j, right_child)) = self.ll1_parse_opt_6(input_index, None) {
                             input_index = j;
                             result = Some(right_child);
                             next = Some(slot_id.next());
                         }
                     }
-                    // CharClass : neg:Opt_7 Layout . "[" Layout Plus_10 Layout "]"
+                    // CharClass : neg:Opt_6 Layout . "[" Layout Plus_11 Layout "]"
                     SlotId(148) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(39),
@@ -1085,19 +1085,19 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             }
                         }
                     }
-                    // CharClass : neg:Opt_7 Layout "[" Layout . Plus_10 Layout "]", and Plus_10 : . Plus_10
+                    // CharClass : neg:Opt_6 Layout "[" Layout . Plus_11 Layout "]", and Plus_11 : . Plus_11
                     // Layout RangeElement
-                    SlotId(150) | SlotId(264) => {
+                    SlotId(150) | SlotId(270) => {
                         self.create(
-                            NonterminalId(42),
-                            &PREDICTION_PLUS_10,
+                            NonterminalId(43),
+                            &PREDICTION_PLUS_11,
                             result,
                             gss_node_id,
                             slot_id.next(),
                             env,
                         );
                     }
-                    // CharClass : neg:Opt_7 Layout "[" Layout Plus_10 Layout . "]"
+                    // CharClass : neg:Opt_6 Layout "[" Layout Plus_11 Layout . "]"
                     SlotId(152) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(40),
@@ -1117,7 +1117,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             }
                         }
                     }
-                    // CharClass : neg:Opt_7 Layout "[" Layout Plus_10 Layout "]".
+                    // CharClass : neg:Opt_6 Layout "[" Layout Plus_11 Layout "]".
                     SlotId(153) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
@@ -1177,7 +1177,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // Plus_0 : Plus_0 Layout . Rule, and 2 more slots
-                    SlotId(171) | SlotId(173) | SlotId(287) => {
+                    SlotId(171) | SlotId(173) | SlotId(293) => {
                         self.create(
                             NonterminalId(1),
                             &PREDICTION_RULE,
@@ -1227,7 +1227,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // Plus_1 : Plus_1 Layout ">" Layout . PriorityLevel, and 2 more slots
-                    SlotId(185) | SlotId(187) | SlotId(315) => {
+                    SlotId(185) | SlotId(187) | SlotId(321) => {
                         self.create(
                             NonterminalId(8),
                             &PREDICTION_PRIORITY_LEVEL,
@@ -1244,9 +1244,19 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_1);
                     }
-                    // Opt_4 : . RegexPreCondition, and StartRegexPreCondition : Layout . start:RegexPreCondition
-                    // Layout
-                    SlotId(195) | SlotId(303) => {
+                    // Plus_2 : . Plus_2 Layout RegexPreCondition, and Star_1 : . Plus_2
+                    SlotId(195) | SlotId(201) => {
+                        self.create(
+                            NonterminalId(29),
+                            &PREDICTION_PLUS_2,
+                            result,
+                            gss_node_id,
+                            slot_id.next(),
+                            env,
+                        );
+                    }
+                    // Plus_2 : Plus_2 Layout . RegexPreCondition, and 2 more slots
+                    SlotId(197) | SlotId(199) | SlotId(309) => {
                         self.create(
                             NonterminalId(5),
                             &PREDICTION_REGEX_PRE_CONDITION,
@@ -1256,38 +1266,45 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             env,
                         );
                     }
-                    // Opt_4 : RegexPreCondition.
-                    SlotId(196) => {
+                    // Plus_2 : Plus_2 Layout RegexPreCondition., and Plus_2 : RegexPreCondition.
+                    SlotId(198) | SlotId(200) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_4);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_2);
                     }
-                    // Opt_4 : .
-                    SlotId(197) => {
+                    // Star_1 : Plus_2.
+                    SlotId(202) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_1);
+                    }
+                    // Star_1 : .
+                    SlotId(203) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_4);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_1);
                     }
-                    // Plus_3 : . Plus_3 Layout Regex, and 2 more slots
-                    SlotId(198) | SlotId(208) | SlotId(210) => {
+                    // Plus_4 : . Plus_4 Layout Regex, and 2 more slots
+                    SlotId(204) | SlotId(214) | SlotId(216) => {
                         self.create(
-                            NonterminalId(30),
-                            &PREDICTION_PLUS_3,
+                            NonterminalId(31),
+                            &PREDICTION_PLUS_4,
                             result,
                             gss_node_id,
                             slot_id.next(),
                             env,
                         );
                     }
-                    // Plus_3 : Plus_3 Layout Regex., and Plus_3 : Regex.
-                    SlotId(201) | SlotId(203) => {
+                    // Plus_4 : Plus_4 Layout Regex., and Plus_4 : Regex.
+                    SlotId(207) | SlotId(209) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_3);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_4);
                     }
-                    // Plus_2 : Plus_2 Layout . "|" Layout Plus_3, and 2 more slots
-                    SlotId(206) | SlotId(226) | SlotId(243) => {
+                    // Plus_3 : Plus_3 Layout . "|" Layout Plus_4, and 2 more slots
+                    SlotId(212) | SlotId(232) | SlotId(249) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(19),
                             input_index,
@@ -1306,26 +1323,26 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             }
                         }
                     }
-                    // Plus_2 : Plus_2 Layout "|" Layout Plus_3., and Plus_2 : Plus_3.
-                    SlotId(209) | SlotId(211) => {
+                    // Plus_3 : Plus_3 Layout "|" Layout Plus_4., and Plus_3 : Plus_4.
+                    SlotId(215) | SlotId(217) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_2);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_3);
                     }
-                    // Plus_4 : . Plus_4 Layout RegexPostCondition, and Star_1 : . Plus_4
-                    SlotId(212) | SlotId(218) => {
+                    // Plus_5 : . Plus_5 Layout RegexPostCondition, and Star_2 : . Plus_5
+                    SlotId(218) | SlotId(224) => {
                         self.create(
-                            NonterminalId(32),
-                            &PREDICTION_PLUS_4,
+                            NonterminalId(33),
+                            &PREDICTION_PLUS_5,
                             result,
                             gss_node_id,
                             slot_id.next(),
                             env,
                         );
                     }
-                    // Plus_4 : Plus_4 Layout . RegexPostCondition, and 2 more slots
-                    SlotId(214) | SlotId(216) | SlotId(307) => {
+                    // Plus_5 : Plus_5 Layout . RegexPostCondition, and 2 more slots
+                    SlotId(220) | SlotId(222) | SlotId(313) => {
                         self.create(
                             NonterminalId(6),
                             &PREDICTION_REGEX_POST_CONDITION,
@@ -1335,27 +1352,27 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             env,
                         );
                     }
-                    // Plus_4 : Plus_4 Layout RegexPostCondition., and Plus_4 : RegexPostCondition.
-                    SlotId(215) | SlotId(217) => {
+                    // Plus_5 : Plus_5 Layout RegexPostCondition., and Plus_5 : RegexPostCondition.
+                    SlotId(221) | SlotId(223) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_4);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_5);
                     }
-                    // Star_1 : Plus_4.
-                    SlotId(219) => {
+                    // Star_2 : Plus_5.
+                    SlotId(225) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_1);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_2);
                     }
-                    // Star_1 : .
-                    SlotId(220) => {
+                    // Star_2 : .
+                    SlotId(226) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_1);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_2);
                     }
-                    // Opt_5 : . Associativity
-                    SlotId(221) => {
+                    // Opt_4 : . Associativity
+                    SlotId(227) => {
                         if let Some((j, right_child)) =
                             self.ll1_parse_associativity(input_index, None)
                         {
@@ -1371,20 +1388,20 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             );
                         }
                     }
-                    // Opt_5 : Associativity.
-                    SlotId(222) => {
+                    // Opt_4 : Associativity.
+                    SlotId(228) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_5);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_4);
                     }
-                    // Opt_5 : .
-                    SlotId(223) => {
+                    // Opt_4 : .
+                    SlotId(229) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_5);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_4);
                     }
-                    // Plus_5 : Plus_5 Layout "|" Layout . Alternative, and 2 more slots
-                    SlotId(228) | SlotId(230) | SlotId(323) => {
+                    // Plus_6 : Plus_6 Layout "|" Layout . Alternative, and 2 more slots
+                    SlotId(234) | SlotId(236) | SlotId(329) => {
                         self.create(
                             NonterminalId(10),
                             &PREDICTION_ALTERNATIVE,
@@ -1394,29 +1411,29 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             env,
                         );
                     }
-                    // Plus_5 : Plus_5 Layout "|" Layout Alternative., and Plus_5 : Alternative.
-                    SlotId(229) | SlotId(231) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_5);
-                    }
-                    // Plus_6 : Plus_6 Layout Symbol(0)., and Plus_6 : Symbol(0).
+                    // Plus_6 : Plus_6 Layout "|" Layout Alternative., and Plus_6 : Alternative.
                     SlotId(235) | SlotId(237) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_6);
                     }
-                    // Plus_7 : Plus_7 Layout "|" Layout Plus_6., and Plus_7 : Plus_6.
-                    SlotId(246) | SlotId(248) => {
+                    // Plus_7 : Plus_7 Layout Symbol(0)., and Plus_7 : Symbol(0).
+                    SlotId(241) | SlotId(243) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_7);
                     }
-                    // Plus_8 : Plus_8 Layout . PostCondition, and 2 more slots
-                    SlotId(251) | SlotId(253) | SlotId(335) => {
+                    // Plus_8 : Plus_8 Layout "|" Layout Plus_7., and Plus_8 : Plus_7.
+                    SlotId(252) | SlotId(254) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_8);
+                    }
+                    // Plus_9 : Plus_9 Layout . PostCondition, and 2 more slots
+                    SlotId(257) | SlotId(259) | SlotId(341) => {
                         self.create(
                             NonterminalId(12),
                             &PREDICTION_POST_CONDITION,
@@ -1426,15 +1443,15 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             env,
                         );
                     }
-                    // Plus_8 : Plus_8 Layout PostCondition., and Plus_8 : PostCondition.
-                    SlotId(252) | SlotId(254) => {
+                    // Plus_9 : Plus_9 Layout PostCondition., and Plus_9 : PostCondition.
+                    SlotId(258) | SlotId(260) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_8);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_9);
                     }
-                    // Plus_9 : Plus_9 Layout . PreCondition, and 2 more slots
-                    SlotId(257) | SlotId(259) | SlotId(331) => {
+                    // Plus_10 : Plus_10 Layout . PreCondition, and 2 more slots
+                    SlotId(263) | SlotId(265) | SlotId(337) => {
                         self.create(
                             NonterminalId(11),
                             &PREDICTION_PRE_CONDITION,
@@ -1444,15 +1461,15 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             env,
                         );
                     }
-                    // Plus_9 : Plus_9 Layout PreCondition., and Plus_9 : PreCondition.
-                    SlotId(258) | SlotId(260) => {
+                    // Plus_10 : Plus_10 Layout PreCondition., and Plus_10 : PreCondition.
+                    SlotId(264) | SlotId(266) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_9);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_10);
                     }
-                    // Plus_10 : Plus_10 Layout . RangeElement, and 2 more slots
-                    SlotId(266) | SlotId(268) | SlotId(363) => {
+                    // Plus_11 : Plus_11 Layout . RangeElement, and 2 more slots
+                    SlotId(272) | SlotId(274) | SlotId(369) => {
                         self.create(
                             NonterminalId(19),
                             &PREDICTION_RANGE_ELEMENT,
@@ -1462,19 +1479,19 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                             env,
                         );
                     }
-                    // Plus_10 : Plus_10 Layout RangeElement., and Plus_10 : RangeElement.
-                    SlotId(267) | SlotId(269) => {
+                    // Plus_11 : Plus_11 Layout RangeElement., and Plus_11 : RangeElement.
+                    SlotId(273) | SlotId(275) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_10);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_11);
                     }
                     // StartGrammar : . Layout start:Grammar Layout, and 22 more slots
-                    SlotId(282) | SlotId(286) | SlotId(290) | SlotId(294) | SlotId(298)
-                    | SlotId(302) | SlotId(306) | SlotId(310) | SlotId(314) | SlotId(318)
-                    | SlotId(322) | SlotId(326) | SlotId(330) | SlotId(334) | SlotId(338)
-                    | SlotId(342) | SlotId(346) | SlotId(350) | SlotId(354) | SlotId(358)
-                    | SlotId(362) | SlotId(366) | SlotId(370) => {
+                    SlotId(288) | SlotId(292) | SlotId(296) | SlotId(300) | SlotId(304)
+                    | SlotId(308) | SlotId(312) | SlotId(316) | SlotId(320) | SlotId(324)
+                    | SlotId(328) | SlotId(332) | SlotId(336) | SlotId(340) | SlotId(344)
+                    | SlotId(348) | SlotId(352) | SlotId(356) | SlotId(360) | SlotId(364)
+                    | SlotId(368) | SlotId(372) | SlotId(376) => {
                         if let Some((j, right_child)) = self.ll1_parse_layout(input_index, None) {
                             input_index = j;
                             result = Some(right_child);
@@ -1482,7 +1499,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // StartGrammar : Layout . start:Grammar Layout
-                    SlotId(283) => {
+                    SlotId(289) => {
                         self.create(
                             NonterminalId(0),
                             &PREDICTION_GRAMMAR,
@@ -1493,7 +1510,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartGrammar : Layout start:Grammar Layout.
-                    SlotId(285) => {
+                    SlotId(291) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1506,14 +1523,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartRule : Layout start:Rule Layout.
-                    SlotId(289) => {
+                    SlotId(295) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_RULE);
                     }
                     // StartSyntaxRule : Layout start:SyntaxRule Layout.
-                    SlotId(293) => {
+                    SlotId(299) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1526,7 +1543,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartAnnotation : Layout . start:Annotation Layout
-                    SlotId(295) => {
+                    SlotId(301) => {
                         if let Some((j, right_child)) = self.ll1_parse_annotation(input_index, None)
                         {
                             if let Some(new_node) = self.create_intermediate_node(
@@ -1549,7 +1566,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // StartAnnotation : Layout start:Annotation Layout.
-                    SlotId(297) => {
+                    SlotId(303) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1562,7 +1579,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartRegexRule : Layout start:RegexRule Layout.
-                    SlotId(301) => {
+                    SlotId(307) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1575,7 +1592,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartRegexPreCondition : Layout start:RegexPreCondition Layout.
-                    SlotId(305) => {
+                    SlotId(311) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1588,7 +1605,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartRegexPostCondition : Layout start:RegexPostCondition Layout.
-                    SlotId(309) => {
+                    SlotId(315) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1601,7 +1618,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartRegexOperand : Layout start:RegexOperand Layout.
-                    SlotId(313) => {
+                    SlotId(319) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1614,7 +1631,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartPriorityLevel : Layout start:PriorityLevel Layout.
-                    SlotId(317) => {
+                    SlotId(323) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1627,7 +1644,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartAssociativity : Layout . start:Associativity Layout
-                    SlotId(319) => {
+                    SlotId(325) => {
                         if let Some((j, right_child)) =
                             self.ll1_parse_associativity(input_index, None)
                         {
@@ -1651,7 +1668,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // StartAssociativity : Layout start:Associativity Layout.
-                    SlotId(321) => {
+                    SlotId(327) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1664,7 +1681,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartAlternative : Layout start:Alternative Layout.
-                    SlotId(325) => {
+                    SlotId(331) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1677,14 +1694,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartSymbol : Layout start:Symbol(0) Layout.
-                    SlotId(329) => {
+                    SlotId(335) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_SYMBOL);
                     }
                     // StartPreCondition : Layout start:PreCondition Layout.
-                    SlotId(333) => {
+                    SlotId(339) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1697,7 +1714,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartPostCondition : Layout start:PostCondition Layout.
-                    SlotId(337) => {
+                    SlotId(343) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1710,7 +1727,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartOperand : Layout start:Operand Layout.
-                    SlotId(341) => {
+                    SlotId(347) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1723,14 +1740,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartRegex : Layout start:Regex Layout.
-                    SlotId(345) => {
+                    SlotId(351) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_REGEX);
                     }
                     // StartLiteral : Layout . start:Literal Layout
-                    SlotId(347) => {
+                    SlotId(353) => {
                         if let Some((j, right_child)) = self.ll1_parse_literal(input_index, None) {
                             if let Some(new_node) = self.create_intermediate_node(
                                 result,
@@ -1752,7 +1769,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // StartLiteral : Layout start:Literal Layout.
-                    SlotId(349) => {
+                    SlotId(355) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1765,7 +1782,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartIgnoreCaseString : Layout . start:IgnoreCaseString Layout
-                    SlotId(351) => {
+                    SlotId(357) => {
                         if let Some((j, right_child)) =
                             self.ll1_parse_ignore_case_string(input_index, None)
                         {
@@ -1789,7 +1806,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // StartIgnoreCaseString : Layout start:IgnoreCaseString Layout.
-                    SlotId(353) => {
+                    SlotId(359) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1802,7 +1819,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartExactString : Layout . start:ExactString Layout
-                    SlotId(355) => {
+                    SlotId(361) => {
                         if let Some((j, right_child)) =
                             self.ll1_parse_exact_string(input_index, None)
                         {
@@ -1826,7 +1843,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // StartExactString : Layout start:ExactString Layout.
-                    SlotId(357) => {
+                    SlotId(363) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1839,7 +1856,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartCharClass : Layout start:CharClass Layout.
-                    SlotId(361) => {
+                    SlotId(367) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1852,7 +1869,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartRangeElement : Layout start:RangeElement Layout.
-                    SlotId(365) => {
+                    SlotId(371) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -1865,7 +1882,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         );
                     }
                     // StartRange : Layout . start:Range Layout
-                    SlotId(367) => {
+                    SlotId(373) => {
                         if let Some((j, right_child)) = self.ll1_parse_range(input_index, None) {
                             if let Some(new_node) = self.create_intermediate_node(
                                 result,
@@ -1887,14 +1904,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                         }
                     }
                     // StartRange : Layout start:Range Layout.
-                    SlotId(369) => {
+                    SlotId(375) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_RANGE);
                     }
                     // StartLayout : start:Layout.
-                    SlotId(371) => {
+                    SlotId(377) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
@@ -2170,7 +2187,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
     }
     fn start_env(&mut self, start: NonterminalId) -> Option<EnvId> {
         match start {
-            NonterminalId(69) => {
+            NonterminalId(70) => {
                 let arena = self.vec_arena;
                 let (env_id, env) = self.new_env();
                 env.bind(BINDING_P, 0, arena);
@@ -2191,7 +2208,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
         gss_node_id: GssNodeId,
     ) {
         match nonterminal_id {
-            NonterminalId(69) => self.add_gss_node_symbol(input_index, 0, gss_node_id),
+            NonterminalId(70) => self.add_gss_node_symbol(input_index, 0, gss_node_id),
             _ => self.add_gss_node(nonterminal_id, input_index, gss_node_id),
         }
     }
@@ -2216,7 +2233,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
         value: i32,
     ) -> Option<EnvId> {
         let bindings: &[(BindingId, i32)] = match return_slot {
-            SlotId(439) => &[(BINDING_R_PR, (value) >> 16)],
+            SlotId(445) => &[(BINDING_R_PR, (value) >> 16)],
             _ => return env,
         };
         let arena = self.vec_arena;
@@ -2309,29 +2326,29 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
     ) -> bool {
         let lookahead: Option<(bool, &'static TerminalSet)> = match return_slot {
             // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
-            // "=" Layout Opt_4 . Layout body:Plus_2 Layout Star_1
+            // "=" Layout Star_1 . Layout body:Plus_3 Layout Star_2
             SlotId(35) => Some((true, &RETURN_SLOT_LOOKAHEAD_REGEX_RULE_ALT0_POS11)),
             // RegexPreCondition : RegexOperand . Layout "!<<"
             SlotId(41) => Some((true, &RETURN_SLOT_LOOKAHEAD_REGEX_PRE_CONDITION_ALT0_POS1)),
-            // PriorityLevel : Opt_5 . Layout Plus_5
+            // PriorityLevel : Opt_4 . Layout Plus_6
             SlotId(61) => Some((true, &RETURN_SLOT_LOOKAHEAD_PRIORITY_LEVEL_ALT0_POS1)),
-            // Symbol(p: i32) : "(" Layout seqs:Plus_7 . Layout ")" return (0, 1)
-            SlotId(378) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT1_POS3)),
+            // Symbol(p: i32) : "(" Layout seqs:Plus_8 . Layout ")" return (0, 1)
+            SlotId(384) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT1_POS3)),
             // Symbol(p: i32) : "{" Layout symbol:Symbol(0) . Layout sep:Symbol(0) Layout "}" Layout "*"
             // return (0, 3)
-            SlotId(388) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT3_POS3)),
+            SlotId(394) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT3_POS3)),
             // Symbol(p: i32) : "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) . Layout "}" Layout "*"
             // return (0, 3)
-            SlotId(390) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT3_POS5)),
+            SlotId(396) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT3_POS5)),
             // Symbol(p: i32) : "{" Layout symbol:Symbol(0) . Layout sep:Symbol(0) Layout "}" Layout "+"
             // return (0, 4)
-            SlotId(399) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT4_POS3)),
+            SlotId(405) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT4_POS3)),
             // Symbol(p: i32) : "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) . Layout "}" Layout "+"
             // return (0, 4)
-            SlotId(401) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT4_POS5)),
+            SlotId(407) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT4_POS5)),
             // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) . [(l_pr == 0) || (l_pr >= 3)] Layout
             // "*" return (0, 5)
-            SlotId(409) => {
+            SlotId(415) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((((value) >> 16) == 0) || (((value) >> 16) >= 3)) {
                     return false;
@@ -2340,7 +2357,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
             }
             // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) . [(l_pr == 0) || (l_pr >= 3)] Layout
             // "+" return (0, 6)
-            SlotId(416) => {
+            SlotId(422) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((((value) >> 16) == 0) || (((value) >> 16) >= 3)) {
                     return false;
@@ -2349,7 +2366,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
             }
             // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) . [(l_pr == 0) || (l_pr >= 3)] Layout
             // "?" return (0, 7)
-            SlotId(423) => {
+            SlotId(429) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((((value) >> 16) == 0) || (((value) >> 16) >= 3)) {
                     return false;
@@ -2357,8 +2374,8 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                 Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT7_POS2))
             }
             // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) . [(l_label == NO_LABEL) || ((256 >>
-            // l_label) & 1 == 0)] [(l_pr == 0) || (l_pr >= 3)] Layout conditions:Plus_8 return (0, 8)
-            SlotId(430) => {
+            // l_label) & 1 == 0)] [(l_pr == 0) || (l_pr >= 3)] Layout conditions:Plus_9 return (0, 8)
+            SlotId(436) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((((value) & 65535) == 31) || (((256) >> ((value) & 65535)) & (1) == 0)) {
                     return false;
@@ -2368,12 +2385,12 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
                 }
                 Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT8_POS2))
             }
-            // Symbol(p: i32) : conditions:Plus_9 . Layout (r_pr, r_label)=Symbol(2) [(r_label ==
+            // Symbol(p: i32) : conditions:Plus_10 . Layout (r_pr, r_label)=Symbol(2) [(r_label ==
             // NO_LABEL) || ((512 >> r_label) & 1 == 0)] return ((r_pr == 0) ? 2 : min(r_pr, 2), 9)
-            SlotId(437) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT9_POS1)),
-            // Symbol(p: i32) : conditions:Plus_9 Layout (r_pr, r_label)=Symbol(2) . [(r_label ==
+            SlotId(443) => Some((true, &RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT9_POS1)),
+            // Symbol(p: i32) : conditions:Plus_10 Layout (r_pr, r_label)=Symbol(2) . [(r_label ==
             // NO_LABEL) || ((512 >> r_label) & 1 == 0)] return ((r_pr == 0) ? 2 : min(r_pr, 2), 9)
-            SlotId(439) => {
+            SlotId(445) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((((value) & 65535) == 31) || (((512) >> ((value) & 65535)) & (1) == 0)) {
                     return false;
@@ -2388,32 +2405,34 @@ impl<'i, 'arena> Parser<'i, 'arena> for IggyParser<'i, 'arena> {
             SlotId(113) => Some((true, &RETURN_SLOT_LOOKAHEAD_REGEX_ALT1_POS1)),
             // Regex : Regex . Layout "?"
             SlotId(117) => Some((true, &RETURN_SLOT_LOOKAHEAD_REGEX_ALT2_POS1)),
-            // Regex : "(" Layout seqs:Plus_2 . Layout ")"
+            // Regex : "(" Layout seqs:Plus_3 . Layout ")"
             SlotId(123) => Some((true, &RETURN_SLOT_LOOKAHEAD_REGEX_ALT3_POS3)),
-            // CharClass : neg:Opt_7 Layout "[" Layout Plus_10 . Layout "]"
+            // CharClass : neg:Opt_6 Layout "[" Layout Plus_11 . Layout "]"
             SlotId(151) => Some((true, &RETURN_SLOT_LOOKAHEAD_CHAR_CLASS_ALT0_POS5)),
             // Plus_0 : Plus_0 . Layout Rule
             SlotId(170) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_0_ALT0_POS1)),
             // Plus_1 : Plus_1 . Layout ">" Layout PriorityLevel
             SlotId(182) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_1_ALT0_POS1)),
-            // Plus_3 : Plus_3 . Layout Regex
-            SlotId(199) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1)),
-            // Plus_2 : Plus_2 . Layout "|" Layout Plus_3
-            SlotId(205) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_2_ALT0_POS1)),
-            // Plus_4 : Plus_4 . Layout RegexPostCondition
-            SlotId(213) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_4_ALT0_POS1)),
-            // Plus_5 : Plus_5 . Layout "|" Layout Alternative
-            SlotId(225) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_5_ALT0_POS1)),
-            // Plus_6 : Plus_6 . Layout Symbol(0)
-            SlotId(233) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_6_ALT0_POS1)),
-            // Plus_7 : Plus_7 . Layout "|" Layout Plus_6
-            SlotId(242) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_7_ALT0_POS1)),
-            // Plus_8 : Plus_8 . Layout PostCondition
-            SlotId(250) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_8_ALT0_POS1)),
-            // Plus_9 : Plus_9 . Layout PreCondition
+            // Plus_2 : Plus_2 . Layout RegexPreCondition
+            SlotId(196) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_2_ALT0_POS1)),
+            // Plus_4 : Plus_4 . Layout Regex
+            SlotId(205) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_4_ALT0_POS1)),
+            // Plus_3 : Plus_3 . Layout "|" Layout Plus_4
+            SlotId(211) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1)),
+            // Plus_5 : Plus_5 . Layout RegexPostCondition
+            SlotId(219) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_5_ALT0_POS1)),
+            // Plus_6 : Plus_6 . Layout "|" Layout Alternative
+            SlotId(231) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_6_ALT0_POS1)),
+            // Plus_7 : Plus_7 . Layout Symbol(0)
+            SlotId(239) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_7_ALT0_POS1)),
+            // Plus_8 : Plus_8 . Layout "|" Layout Plus_7
+            SlotId(248) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_8_ALT0_POS1)),
+            // Plus_9 : Plus_9 . Layout PostCondition
             SlotId(256) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_9_ALT0_POS1)),
-            // Plus_10 : Plus_10 . Layout RangeElement
-            SlotId(265) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_10_ALT0_POS1)),
+            // Plus_10 : Plus_10 . Layout PreCondition
+            SlotId(262) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_10_ALT0_POS1)),
+            // Plus_11 : Plus_11 . Layout RangeElement
+            SlotId(271) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_11_ALT0_POS1)),
             _ => None,
         };
         if let Some(failure) = self.post_conditions(return_slot, left_extent, right_extent) {
@@ -2852,7 +2871,7 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
         };
         // If there is already a GSS node for this call, add an edge.
         if let Some(existing_gss_node_id) = self.get_gss_node_symbol(i, p) {
-            record!(self, GSSNodeFound, NonterminalId(69), i);
+            record!(self, GSSNodeFound, NonterminalId(70), i);
             self.add_edge_to_existing_gss_node(
                 existing_gss_node_id,
                 gss_node_id,
@@ -2864,14 +2883,14 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
         }
         let alternatives = self.predict(&PREDICTION_SYMBOL, i);
         if !alternatives.is_empty() {
-            record!(self, GSSNodeNotFound, NonterminalId(69), i);
-            let new_gss_node_id = self.new_gss_node(NonterminalId(69), i);
+            record!(self, GSSNodeNotFound, NonterminalId(70), i);
+            let new_gss_node_id = self.new_gss_node(NonterminalId(70), i);
             self.add_gss_edge(new_gss_node_id, gss_node_id, sppf_node_id, return_slot, env);
             let arena = self.vec_arena;
             let (env_id, env) = self.new_env();
             env.bind(BINDING_P, p, arena);
             self.add_first_descriptors(
-                NonterminalId(69),
+                NonterminalId(70),
                 i,
                 new_gss_node_id,
                 Some(env_id),
@@ -3445,7 +3464,7 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
         let mut j = i;
         let right_child = {
             let start = j;
-            let (end, node) = self.ll1_parse_star_2(start, Some(SlotId(165)))?;
+            let (end, node) = self.ll1_parse_star_3(start, Some(SlotId(165)))?;
             j = end;
             if let Some(failure) = self.post_conditions(SlotId(165), start, end) {
                 self.add_failure(end, SlotId(165), None, failure);
@@ -3689,21 +3708,21 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
         }
     }
     #[inline(never)]
-    fn ll1_parse_opt_6(
+    fn ll1_parse_opt_5(
         &mut self,
         i: u32,
         _failure_context: Option<SlotId>,
     ) -> Option<(u32, SPPFNodeId)> {
         #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(37), i));
-        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_OPT_6.terminals, i) else {
+        self.ll1_call_log.push((NonterminalId(38), i));
+        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_OPT_5.terminals, i) else {
             return {
                 let epsilon_node_id = self.get_or_create_epsilon_node(i);
                 Some((
                     i,
                     self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(37),
-                        return_slot: SlotId(240),
+                        nonterminal_id: NonterminalId(38),
+                        return_slot: SlotId(246),
                         span: Span {
                             left_extent: i,
                             right_extent: i,
@@ -3720,7 +3739,7 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 let right_child = {
                     let start = j;
                     let (end, node) =
-                        self.match_terminal(TerminalId(7), start, SlotId(239), None)?;
+                        self.match_terminal(TerminalId(7), start, SlotId(245), None)?;
                     j = end;
                     node
                 };
@@ -3729,8 +3748,8 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 Some((
                     j,
                     self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(37),
-                        return_slot: SlotId(239),
+                        nonterminal_id: NonterminalId(38),
+                        return_slot: SlotId(245),
                         span: Span {
                             left_extent,
                             right_extent: j,
@@ -3744,21 +3763,21 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
         }
     }
     #[inline(never)]
-    fn ll1_parse_opt_7(
+    fn ll1_parse_opt_6(
         &mut self,
         i: u32,
         _failure_context: Option<SlotId>,
     ) -> Option<(u32, SPPFNodeId)> {
         #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(41), i));
-        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_OPT_7.terminals, i) else {
+        self.ll1_call_log.push((NonterminalId(42), i));
+        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_OPT_6.terminals, i) else {
             return {
                 let epsilon_node_id = self.get_or_create_epsilon_node(i);
                 Some((
                     i,
                     self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(41),
-                        return_slot: SlotId(263),
+                        nonterminal_id: NonterminalId(42),
+                        return_slot: SlotId(269),
                         span: Span {
                             left_extent: i,
                             right_extent: i,
@@ -3775,7 +3794,7 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 let right_child = {
                     let start = j;
                     let (end, node) =
-                        self.match_terminal(TerminalId(36), start, SlotId(262), None)?;
+                        self.match_terminal(TerminalId(36), start, SlotId(268), None)?;
                     j = end;
                     node
                 };
@@ -3784,8 +3803,8 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 Some((
                     j,
                     self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(41),
-                        return_slot: SlotId(262),
+                        nonterminal_id: NonterminalId(42),
+                        return_slot: SlotId(268),
                         span: Span {
                             left_extent,
                             right_extent: j,
@@ -3805,7 +3824,7 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
         failure_context: Option<SlotId>,
     ) -> Option<(u32, SPPFNodeId)> {
         #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(43), i));
+        self.ll1_call_log.push((NonterminalId(44), i));
         let result = self.ll1_body_alt_0(i);
         if result.is_none() {
             if let Some(slot_id) = failure_context {
@@ -3828,7 +3847,7 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 let right_child = {
                     let start = j;
                     let (end, node) =
-                        self.match_terminal(TerminalId(8), start, SlotId(271), None)?;
+                        self.match_terminal(TerminalId(8), start, SlotId(277), None)?;
                     j = end;
                     node
                 };
@@ -3837,8 +3856,8 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 Some((
                     j,
                     self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(43),
-                        return_slot: SlotId(271),
+                        nonterminal_id: NonterminalId(44),
+                        return_slot: SlotId(277),
                         span: Span {
                             left_extent,
                             right_extent: j,
@@ -3853,7 +3872,7 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 let right_child = {
                     let start = j;
                     let (end, node) =
-                        self.match_terminal(TerminalId(10), start, SlotId(273), None)?;
+                        self.match_terminal(TerminalId(10), start, SlotId(279), None)?;
                     j = end;
                     node
                 };
@@ -3862,8 +3881,8 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 Some((
                     j,
                     self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(43),
-                        return_slot: SlotId(273),
+                        nonterminal_id: NonterminalId(44),
+                        return_slot: SlotId(279),
                         span: Span {
                             left_extent,
                             right_extent: j,
@@ -3877,35 +3896,35 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
         }
     }
     #[inline(always)]
-    fn ll1_parse_plus_11(
+    fn ll1_parse_plus_12(
         &mut self,
         i: u32,
         failure_context: Option<SlotId>,
     ) -> Option<(u32, SPPFNodeId)> {
         #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(44), i));
-        let result = self.ll1_body_plus_11(i);
+        self.ll1_call_log.push((NonterminalId(45), i));
+        let result = self.ll1_body_plus_12(i);
         if result.is_none() {
             if let Some(slot_id) = failure_context {
                 self.add_failure(
                     i,
                     slot_id,
                     None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PLUS_11),
+                    GLLFailureKind::UnexpectedToken(&FIRST_SET_PLUS_12),
                 );
             }
         }
         result
     }
     #[inline(always)]
-    fn ll1_body_plus_11(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
+    fn ll1_body_plus_12(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
         let left_extent = i;
         let (base_pos_0, base_node_0) = self.ll1_parse_alt_0(i, None)?;
         let mut current = base_node_0;
         let mut j = base_pos_0;
         current = self.add_nonterminal_node(NonterminalNode {
-            nonterminal_id: NonterminalId(44),
-            return_slot: SlotId(278),
+            nonterminal_id: NonterminalId(45),
+            return_slot: SlotId(284),
             span: Span {
                 left_extent,
                 right_extent: j,
@@ -3920,10 +3939,10 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
             };
             j = pos_0;
             current =
-                self.create_intermediate_node_ll1(SlotId(276), left_extent, pos_0, current, node_0);
+                self.create_intermediate_node_ll1(SlotId(282), left_extent, pos_0, current, node_0);
             current = self.add_nonterminal_node(NonterminalNode {
-                nonterminal_id: NonterminalId(44),
-                return_slot: SlotId(276),
+                nonterminal_id: NonterminalId(45),
+                return_slot: SlotId(282),
                 span: Span {
                     left_extent,
                     right_extent: j,
@@ -3935,21 +3954,21 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
         Some((j, current))
     }
     #[inline(always)]
-    fn ll1_parse_star_2(
+    fn ll1_parse_star_3(
         &mut self,
         i: u32,
         _failure_context: Option<SlotId>,
     ) -> Option<(u32, SPPFNodeId)> {
         #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(45), i));
-        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_STAR_2.terminals, i) else {
+        self.ll1_call_log.push((NonterminalId(46), i));
+        let Some((matched, _)) = self.scanner.longest_match(FIRST_SET_STAR_3.terminals, i) else {
             return {
                 let epsilon_node_id = self.get_or_create_epsilon_node(i);
                 Some((
                     i,
                     self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(45),
-                        return_slot: SlotId(281),
+                        nonterminal_id: NonterminalId(46),
+                        return_slot: SlotId(287),
                         span: Span {
                             left_extent: i,
                             right_extent: i,
@@ -3965,7 +3984,7 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 let mut j = i;
                 let right_child = {
                     let start = j;
-                    let (end, node) = self.ll1_parse_plus_11(start, Some(SlotId(280)))?;
+                    let (end, node) = self.ll1_parse_plus_12(start, Some(SlotId(286)))?;
                     j = end;
                     node
                 };
@@ -3974,8 +3993,8 @@ impl<'i, 'arena> IggyParser<'i, 'arena> {
                 Some((
                     j,
                     self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(45),
-                        return_slot: SlotId(280),
+                        nonterminal_id: NonterminalId(46),
+                        return_slot: SlotId(286),
                         span: Span {
                             left_extent,
                             right_extent: j,

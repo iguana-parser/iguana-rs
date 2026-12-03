@@ -206,40 +206,42 @@ pub enum ParseTree<'a> {
     Opt2(&'a Opt2<'a>),
     // "@Identifier"?
     Opt3(&'a Opt3<'a>),
-    // RegexPreCondition?
-    Opt4(&'a Opt4<'a>),
-    // Regex+
-    Plus3(&'a Plus3<'a>),
-    // {Regex+ "|"}+
+    // RegexPreCondition+
     Plus2(&'a Plus2<'a>),
-    // RegexPostCondition+
-    Plus4(&'a Plus4<'a>),
-    // RegexPostCondition*
+    // RegexPreCondition*
     Star1(&'a Star1<'a>),
-    // Associativity?
-    Opt5(&'a Opt5<'a>),
-    // {Alternative "|"}+
+    // Regex+
+    Plus4(&'a Plus4<'a>),
+    // {Regex+ "|"}+
+    Plus3(&'a Plus3<'a>),
+    // RegexPostCondition+
     Plus5(&'a Plus5<'a>),
-    // Symbol+
+    // RegexPostCondition*
+    Star2(&'a Star2<'a>),
+    // Associativity?
+    Opt4(&'a Opt4<'a>),
+    // {Alternative "|"}+
     Plus6(&'a Plus6<'a>),
-    // Label?
-    Opt6(&'a Opt6<'a>),
-    // {Symbol+ "|"}+
+    // Symbol+
     Plus7(&'a Plus7<'a>),
-    // PostCondition+
+    // Label?
+    Opt5(&'a Opt5<'a>),
+    // {Symbol+ "|"}+
     Plus8(&'a Plus8<'a>),
-    // PreCondition+
+    // PostCondition+
     Plus9(&'a Plus9<'a>),
-    // "!"?
-    Opt7(&'a Opt7<'a>),
-    // RangeElement+
+    // PreCondition+
     Plus10(&'a Plus10<'a>),
+    // "!"?
+    Opt6(&'a Opt6<'a>),
+    // RangeElement+
+    Plus11(&'a Plus11<'a>),
     // (WS | LineComment)
     Alt0(&'a Alt0<'a>),
     // (WS | LineComment)+
-    Plus11(&'a Plus11<'a>),
+    Plus12(&'a Plus12<'a>),
     // (WS | LineComment)*
-    Star2(&'a Star2<'a>),
+    Star3(&'a Star3<'a>),
     // Every start nonterminal. `before` and `after` are `None` without layout.
     Start(&'a Start<ParseTree<'a>, Option<ParseTree<'a>>>),
     Token(Token),
@@ -277,23 +279,24 @@ impl<'a> ParseTree<'a> {
             ParseTree::Plus1(node) => node.display_name(),
             ParseTree::Opt2(node) => node.display_name(),
             ParseTree::Opt3(node) => node.display_name(),
-            ParseTree::Opt4(node) => node.display_name(),
-            ParseTree::Plus3(node) => node.display_name(),
             ParseTree::Plus2(node) => node.display_name(),
-            ParseTree::Plus4(node) => node.display_name(),
             ParseTree::Star1(node) => node.display_name(),
-            ParseTree::Opt5(node) => node.display_name(),
+            ParseTree::Plus4(node) => node.display_name(),
+            ParseTree::Plus3(node) => node.display_name(),
             ParseTree::Plus5(node) => node.display_name(),
+            ParseTree::Star2(node) => node.display_name(),
+            ParseTree::Opt4(node) => node.display_name(),
             ParseTree::Plus6(node) => node.display_name(),
-            ParseTree::Opt6(node) => node.display_name(),
             ParseTree::Plus7(node) => node.display_name(),
+            ParseTree::Opt5(node) => node.display_name(),
             ParseTree::Plus8(node) => node.display_name(),
             ParseTree::Plus9(node) => node.display_name(),
-            ParseTree::Opt7(node) => node.display_name(),
             ParseTree::Plus10(node) => node.display_name(),
-            ParseTree::Alt0(node) => node.display_name(),
+            ParseTree::Opt6(node) => node.display_name(),
             ParseTree::Plus11(node) => node.display_name(),
-            ParseTree::Star2(node) => node.display_name(),
+            ParseTree::Alt0(node) => node.display_name(),
+            ParseTree::Plus12(node) => node.display_name(),
+            ParseTree::Star3(node) => node.display_name(),
             ParseTree::Start(start) => start.display_name(),
             ParseTree::Token(token) => token.kind.name(),
         }
@@ -330,23 +333,24 @@ impl<'a> ParseTree<'a> {
             ParseTree::Plus1(node) => node.child(index),
             ParseTree::Opt2(node) => node.child(index),
             ParseTree::Opt3(node) => node.child(index),
-            ParseTree::Opt4(node) => node.child(index),
-            ParseTree::Plus3(node) => node.child(index),
             ParseTree::Plus2(node) => node.child(index),
-            ParseTree::Plus4(node) => node.child(index),
             ParseTree::Star1(node) => node.child(index),
-            ParseTree::Opt5(node) => node.child(index),
+            ParseTree::Plus4(node) => node.child(index),
+            ParseTree::Plus3(node) => node.child(index),
             ParseTree::Plus5(node) => node.child(index),
+            ParseTree::Star2(node) => node.child(index),
+            ParseTree::Opt4(node) => node.child(index),
             ParseTree::Plus6(node) => node.child(index),
-            ParseTree::Opt6(node) => node.child(index),
             ParseTree::Plus7(node) => node.child(index),
+            ParseTree::Opt5(node) => node.child(index),
             ParseTree::Plus8(node) => node.child(index),
             ParseTree::Plus9(node) => node.child(index),
-            ParseTree::Opt7(node) => node.child(index),
             ParseTree::Plus10(node) => node.child(index),
-            ParseTree::Alt0(node) => node.child(index),
+            ParseTree::Opt6(node) => node.child(index),
             ParseTree::Plus11(node) => node.child(index),
-            ParseTree::Star2(node) => node.child(index),
+            ParseTree::Alt0(node) => node.child(index),
+            ParseTree::Plus12(node) => node.child(index),
+            ParseTree::Star3(node) => node.child(index),
             ParseTree::Start(start) => start.child(index),
             ParseTree::Token(_) => None,
         }
@@ -383,23 +387,24 @@ impl<'a> ParseTree<'a> {
             ParseTree::Plus1(node) => node.child_count(),
             ParseTree::Opt2(node) => node.child_count(),
             ParseTree::Opt3(node) => node.child_count(),
-            ParseTree::Opt4(node) => node.child_count(),
-            ParseTree::Plus3(node) => node.child_count(),
             ParseTree::Plus2(node) => node.child_count(),
-            ParseTree::Plus4(node) => node.child_count(),
             ParseTree::Star1(node) => node.child_count(),
-            ParseTree::Opt5(node) => node.child_count(),
+            ParseTree::Plus4(node) => node.child_count(),
+            ParseTree::Plus3(node) => node.child_count(),
             ParseTree::Plus5(node) => node.child_count(),
+            ParseTree::Star2(node) => node.child_count(),
+            ParseTree::Opt4(node) => node.child_count(),
             ParseTree::Plus6(node) => node.child_count(),
-            ParseTree::Opt6(node) => node.child_count(),
             ParseTree::Plus7(node) => node.child_count(),
+            ParseTree::Opt5(node) => node.child_count(),
             ParseTree::Plus8(node) => node.child_count(),
             ParseTree::Plus9(node) => node.child_count(),
-            ParseTree::Opt7(node) => node.child_count(),
             ParseTree::Plus10(node) => node.child_count(),
-            ParseTree::Alt0(node) => node.child_count(),
+            ParseTree::Opt6(node) => node.child_count(),
             ParseTree::Plus11(node) => node.child_count(),
-            ParseTree::Star2(node) => node.child_count(),
+            ParseTree::Alt0(node) => node.child_count(),
+            ParseTree::Plus12(node) => node.child_count(),
+            ParseTree::Star3(node) => node.child_count(),
             ParseTree::Start(start) => start.child_count(),
             ParseTree::Token(_) => 0,
         }
@@ -436,23 +441,24 @@ impl<'a> ParseTree<'a> {
             ParseTree::Plus1(node) => node.span(),
             ParseTree::Opt2(node) => node.span(),
             ParseTree::Opt3(node) => node.span(),
-            ParseTree::Opt4(node) => node.span(),
-            ParseTree::Plus3(node) => node.span(),
             ParseTree::Plus2(node) => node.span(),
-            ParseTree::Plus4(node) => node.span(),
             ParseTree::Star1(node) => node.span(),
-            ParseTree::Opt5(node) => node.span(),
+            ParseTree::Plus4(node) => node.span(),
+            ParseTree::Plus3(node) => node.span(),
             ParseTree::Plus5(node) => node.span(),
+            ParseTree::Star2(node) => node.span(),
+            ParseTree::Opt4(node) => node.span(),
             ParseTree::Plus6(node) => node.span(),
-            ParseTree::Opt6(node) => node.span(),
             ParseTree::Plus7(node) => node.span(),
+            ParseTree::Opt5(node) => node.span(),
             ParseTree::Plus8(node) => node.span(),
             ParseTree::Plus9(node) => node.span(),
-            ParseTree::Opt7(node) => node.span(),
             ParseTree::Plus10(node) => node.span(),
-            ParseTree::Alt0(node) => node.span(),
+            ParseTree::Opt6(node) => node.span(),
             ParseTree::Plus11(node) => node.span(),
-            ParseTree::Star2(node) => node.span(),
+            ParseTree::Alt0(node) => node.span(),
+            ParseTree::Plus12(node) => node.span(),
+            ParseTree::Star3(node) => node.span(),
             ParseTree::Start(start) => start.span(),
             ParseTree::Token(token) => token.span(),
         }
@@ -491,23 +497,24 @@ impl<'a> ParseTree<'a> {
             ParseTree::Plus1(node) => matches!(node, Plus1::Amb(_)),
             ParseTree::Opt2(node) => matches!(node, Opt2::Amb(_)),
             ParseTree::Opt3(node) => matches!(node, Opt3::Amb(_)),
-            ParseTree::Opt4(node) => matches!(node, Opt4::Amb(_)),
-            ParseTree::Plus3(node) => matches!(node, Plus3::Amb(_)),
             ParseTree::Plus2(node) => matches!(node, Plus2::Amb(_)),
-            ParseTree::Plus4(node) => matches!(node, Plus4::Amb(_)),
             ParseTree::Star1(node) => matches!(node, Star1::Amb(_)),
-            ParseTree::Opt5(node) => matches!(node, Opt5::Amb(_)),
+            ParseTree::Plus4(node) => matches!(node, Plus4::Amb(_)),
+            ParseTree::Plus3(node) => matches!(node, Plus3::Amb(_)),
             ParseTree::Plus5(node) => matches!(node, Plus5::Amb(_)),
+            ParseTree::Star2(node) => matches!(node, Star2::Amb(_)),
+            ParseTree::Opt4(node) => matches!(node, Opt4::Amb(_)),
             ParseTree::Plus6(node) => matches!(node, Plus6::Amb(_)),
-            ParseTree::Opt6(node) => matches!(node, Opt6::Amb(_)),
             ParseTree::Plus7(node) => matches!(node, Plus7::Amb(_)),
+            ParseTree::Opt5(node) => matches!(node, Opt5::Amb(_)),
             ParseTree::Plus8(node) => matches!(node, Plus8::Amb(_)),
             ParseTree::Plus9(node) => matches!(node, Plus9::Amb(_)),
-            ParseTree::Opt7(node) => matches!(node, Opt7::Amb(_)),
             ParseTree::Plus10(node) => matches!(node, Plus10::Amb(_)),
-            ParseTree::Alt0(node) => matches!(node, Alt0::Amb(_)),
+            ParseTree::Opt6(node) => matches!(node, Opt6::Amb(_)),
             ParseTree::Plus11(node) => matches!(node, Plus11::Amb(_)),
-            ParseTree::Star2(node) => matches!(node, Star2::Amb(_)),
+            ParseTree::Alt0(node) => matches!(node, Alt0::Amb(_)),
+            ParseTree::Plus12(node) => matches!(node, Plus12::Amb(_)),
+            ParseTree::Star3(node) => matches!(node, Star3::Amb(_)),
             ParseTree::Start(_) | ParseTree::Token(_) => false,
         }
     }
@@ -546,23 +553,24 @@ impl<'a> ParseTree<'a> {
             ParseTree::Plus1(node) => Some(*node as *const _ as usize),
             ParseTree::Opt2(node) => Some(*node as *const _ as usize),
             ParseTree::Opt3(node) => Some(*node as *const _ as usize),
-            ParseTree::Opt4(node) => Some(*node as *const _ as usize),
-            ParseTree::Plus3(node) => Some(*node as *const _ as usize),
             ParseTree::Plus2(node) => Some(*node as *const _ as usize),
-            ParseTree::Plus4(node) => Some(*node as *const _ as usize),
             ParseTree::Star1(node) => Some(*node as *const _ as usize),
-            ParseTree::Opt5(node) => Some(*node as *const _ as usize),
+            ParseTree::Plus4(node) => Some(*node as *const _ as usize),
+            ParseTree::Plus3(node) => Some(*node as *const _ as usize),
             ParseTree::Plus5(node) => Some(*node as *const _ as usize),
+            ParseTree::Star2(node) => Some(*node as *const _ as usize),
+            ParseTree::Opt4(node) => Some(*node as *const _ as usize),
             ParseTree::Plus6(node) => Some(*node as *const _ as usize),
-            ParseTree::Opt6(node) => Some(*node as *const _ as usize),
             ParseTree::Plus7(node) => Some(*node as *const _ as usize),
+            ParseTree::Opt5(node) => Some(*node as *const _ as usize),
             ParseTree::Plus8(node) => Some(*node as *const _ as usize),
             ParseTree::Plus9(node) => Some(*node as *const _ as usize),
-            ParseTree::Opt7(node) => Some(*node as *const _ as usize),
             ParseTree::Plus10(node) => Some(*node as *const _ as usize),
-            ParseTree::Alt0(node) => Some(*node as *const _ as usize),
+            ParseTree::Opt6(node) => Some(*node as *const _ as usize),
             ParseTree::Plus11(node) => Some(*node as *const _ as usize),
-            ParseTree::Star2(node) => Some(*node as *const _ as usize),
+            ParseTree::Alt0(node) => Some(*node as *const _ as usize),
+            ParseTree::Plus12(node) => Some(*node as *const _ as usize),
+            ParseTree::Star3(node) => Some(*node as *const _ as usize),
             ParseTree::Start(start) => Some(*start as *const _ as usize),
             ParseTree::Token(_) => None,
         }
@@ -599,23 +607,24 @@ impl<'a> ParseTree<'a> {
             ParseTree::Plus1(_) => Some(grammar::PLUS_1),
             ParseTree::Opt2(_) => Some(grammar::OPT_2),
             ParseTree::Opt3(_) => Some(grammar::OPT_3),
-            ParseTree::Opt4(_) => Some(grammar::OPT_4),
-            ParseTree::Plus3(_) => Some(grammar::PLUS_3),
             ParseTree::Plus2(_) => Some(grammar::PLUS_2),
-            ParseTree::Plus4(_) => Some(grammar::PLUS_4),
             ParseTree::Star1(_) => Some(grammar::STAR_1),
-            ParseTree::Opt5(_) => Some(grammar::OPT_5),
+            ParseTree::Plus4(_) => Some(grammar::PLUS_4),
+            ParseTree::Plus3(_) => Some(grammar::PLUS_3),
             ParseTree::Plus5(_) => Some(grammar::PLUS_5),
+            ParseTree::Star2(_) => Some(grammar::STAR_2),
+            ParseTree::Opt4(_) => Some(grammar::OPT_4),
             ParseTree::Plus6(_) => Some(grammar::PLUS_6),
-            ParseTree::Opt6(_) => Some(grammar::OPT_6),
             ParseTree::Plus7(_) => Some(grammar::PLUS_7),
+            ParseTree::Opt5(_) => Some(grammar::OPT_5),
             ParseTree::Plus8(_) => Some(grammar::PLUS_8),
             ParseTree::Plus9(_) => Some(grammar::PLUS_9),
-            ParseTree::Opt7(_) => Some(grammar::OPT_7),
             ParseTree::Plus10(_) => Some(grammar::PLUS_10),
-            ParseTree::Alt0(_) => Some(grammar::ALT_0),
+            ParseTree::Opt6(_) => Some(grammar::OPT_6),
             ParseTree::Plus11(_) => Some(grammar::PLUS_11),
-            ParseTree::Star2(_) => Some(grammar::STAR_2),
+            ParseTree::Alt0(_) => Some(grammar::ALT_0),
+            ParseTree::Plus12(_) => Some(grammar::PLUS_12),
+            ParseTree::Star3(_) => Some(grammar::STAR_3),
             ParseTree::Start(_) | ParseTree::Token(_) => None,
         }
     }
@@ -651,23 +660,24 @@ impl<'a> ParseTree<'a> {
             ParseTree::Plus1(node) => node.origin(),
             ParseTree::Opt2(node) => node.origin(),
             ParseTree::Opt3(node) => node.origin(),
-            ParseTree::Opt4(node) => node.origin(),
-            ParseTree::Plus3(node) => node.origin(),
             ParseTree::Plus2(node) => node.origin(),
-            ParseTree::Plus4(node) => node.origin(),
             ParseTree::Star1(node) => node.origin(),
-            ParseTree::Opt5(node) => node.origin(),
+            ParseTree::Plus4(node) => node.origin(),
+            ParseTree::Plus3(node) => node.origin(),
             ParseTree::Plus5(node) => node.origin(),
+            ParseTree::Star2(node) => node.origin(),
+            ParseTree::Opt4(node) => node.origin(),
             ParseTree::Plus6(node) => node.origin(),
-            ParseTree::Opt6(node) => node.origin(),
             ParseTree::Plus7(node) => node.origin(),
+            ParseTree::Opt5(node) => node.origin(),
             ParseTree::Plus8(node) => node.origin(),
             ParseTree::Plus9(node) => node.origin(),
-            ParseTree::Opt7(node) => node.origin(),
             ParseTree::Plus10(node) => node.origin(),
-            ParseTree::Alt0(node) => node.origin(),
+            ParseTree::Opt6(node) => node.origin(),
             ParseTree::Plus11(node) => node.origin(),
-            ParseTree::Star2(node) => node.origin(),
+            ParseTree::Alt0(node) => node.origin(),
+            ParseTree::Plus12(node) => node.origin(),
+            ParseTree::Star3(node) => node.origin(),
             ParseTree::Start(start) => start.origin(),
             ParseTree::Token(_) => None,
         }
@@ -852,27 +862,9 @@ impl<'a> ParseTree<'a> {
             _ => Self::unexpected_node(),
         }
     }
-    pub(crate) fn unwrap_opt_4(self) -> &'a Opt4<'a> {
-        match self {
-            ParseTree::Opt4(node) => node,
-            _ => Self::unexpected_node(),
-        }
-    }
-    pub(crate) fn unwrap_plus_3(self) -> &'a Plus3<'a> {
-        match self {
-            ParseTree::Plus3(node) => node,
-            _ => Self::unexpected_node(),
-        }
-    }
     pub(crate) fn unwrap_plus_2(self) -> &'a Plus2<'a> {
         match self {
             ParseTree::Plus2(node) => node,
-            _ => Self::unexpected_node(),
-        }
-    }
-    pub(crate) fn unwrap_plus_4(self) -> &'a Plus4<'a> {
-        match self {
-            ParseTree::Plus4(node) => node,
             _ => Self::unexpected_node(),
         }
     }
@@ -882,9 +874,15 @@ impl<'a> ParseTree<'a> {
             _ => Self::unexpected_node(),
         }
     }
-    pub(crate) fn unwrap_opt_5(self) -> &'a Opt5<'a> {
+    pub(crate) fn unwrap_plus_4(self) -> &'a Plus4<'a> {
         match self {
-            ParseTree::Opt5(node) => node,
+            ParseTree::Plus4(node) => node,
+            _ => Self::unexpected_node(),
+        }
+    }
+    pub(crate) fn unwrap_plus_3(self) -> &'a Plus3<'a> {
+        match self {
+            ParseTree::Plus3(node) => node,
             _ => Self::unexpected_node(),
         }
     }
@@ -894,21 +892,33 @@ impl<'a> ParseTree<'a> {
             _ => Self::unexpected_node(),
         }
     }
+    pub(crate) fn unwrap_star_2(self) -> &'a Star2<'a> {
+        match self {
+            ParseTree::Star2(node) => node,
+            _ => Self::unexpected_node(),
+        }
+    }
+    pub(crate) fn unwrap_opt_4(self) -> &'a Opt4<'a> {
+        match self {
+            ParseTree::Opt4(node) => node,
+            _ => Self::unexpected_node(),
+        }
+    }
     pub(crate) fn unwrap_plus_6(self) -> &'a Plus6<'a> {
         match self {
             ParseTree::Plus6(node) => node,
             _ => Self::unexpected_node(),
         }
     }
-    pub(crate) fn unwrap_opt_6(self) -> &'a Opt6<'a> {
-        match self {
-            ParseTree::Opt6(node) => node,
-            _ => Self::unexpected_node(),
-        }
-    }
     pub(crate) fn unwrap_plus_7(self) -> &'a Plus7<'a> {
         match self {
             ParseTree::Plus7(node) => node,
+            _ => Self::unexpected_node(),
+        }
+    }
+    pub(crate) fn unwrap_opt_5(self) -> &'a Opt5<'a> {
+        match self {
+            ParseTree::Opt5(node) => node,
             _ => Self::unexpected_node(),
         }
     }
@@ -924,21 +934,15 @@ impl<'a> ParseTree<'a> {
             _ => Self::unexpected_node(),
         }
     }
-    pub(crate) fn unwrap_opt_7(self) -> &'a Opt7<'a> {
-        match self {
-            ParseTree::Opt7(node) => node,
-            _ => Self::unexpected_node(),
-        }
-    }
     pub(crate) fn unwrap_plus_10(self) -> &'a Plus10<'a> {
         match self {
             ParseTree::Plus10(node) => node,
             _ => Self::unexpected_node(),
         }
     }
-    pub(crate) fn unwrap_alt_0(self) -> &'a Alt0<'a> {
+    pub(crate) fn unwrap_opt_6(self) -> &'a Opt6<'a> {
         match self {
-            ParseTree::Alt0(node) => node,
+            ParseTree::Opt6(node) => node,
             _ => Self::unexpected_node(),
         }
     }
@@ -948,9 +952,21 @@ impl<'a> ParseTree<'a> {
             _ => Self::unexpected_node(),
         }
     }
-    pub(crate) fn unwrap_star_2(self) -> &'a Star2<'a> {
+    pub(crate) fn unwrap_alt_0(self) -> &'a Alt0<'a> {
         match self {
-            ParseTree::Star2(node) => node,
+            ParseTree::Alt0(node) => node,
+            _ => Self::unexpected_node(),
+        }
+    }
+    pub(crate) fn unwrap_plus_12(self) -> &'a Plus12<'a> {
+        match self {
+            ParseTree::Plus12(node) => node,
+            _ => Self::unexpected_node(),
+        }
+    }
+    pub(crate) fn unwrap_star_3(self) -> &'a Star3<'a> {
+        match self {
+            ParseTree::Star3(node) => node,
             _ => Self::unexpected_node(),
         }
     }
@@ -1031,7 +1047,7 @@ pub enum Annotation<'a> {
     Amb(&'a [ParseTree<'a>]),
 }
 // RegexRule = layout:"@Layout"? Layout id_annot:"@Identifier"? Layout "@Regex" Layout
-// Identifier Layout "=" Layout RegexPreCondition? Layout body:{Regex+ "|"}+ Layout
+// Identifier Layout "=" Layout RegexPreCondition* Layout body:{Regex+ "|"}+ Layout
 // RegexPostCondition*
 #[derive(Debug)]
 pub enum RegexRule<'a> {
@@ -1046,11 +1062,11 @@ pub enum RegexRule<'a> {
         layout_7: &'a Layout<'a>,
         lit_8: Token,
         layout_9: &'a Layout<'a>,
-        regex_pre_condition: &'a Opt4<'a>,
+        regex_pre_conditions: &'a Star1<'a>,
         layout_11: &'a Layout<'a>,
-        body: &'a Plus2<'a>,
+        body: &'a Plus3<'a>,
         layout_13: &'a Layout<'a>,
-        regex_post_conditions: &'a Star1<'a>,
+        regex_post_conditions: &'a Star2<'a>,
         span: Span,
     },
     Amb(&'a [ParseTree<'a>]),
@@ -1112,9 +1128,9 @@ pub enum RegexOperand<'a> {
 #[derive(Debug)]
 pub enum PriorityLevel<'a> {
     Alt0 {
-        associativity: &'a Opt5<'a>,
+        associativity: &'a Opt4<'a>,
         layout: &'a Layout<'a>,
-        alternatives: &'a Plus5<'a>,
+        alternatives: &'a Plus6<'a>,
         span: Span,
     },
     Amb(&'a [ParseTree<'a>]),
@@ -1133,9 +1149,9 @@ pub enum Associativity<'a> {
 pub enum Alternative<'a> {
     // Alternative = Symbol+ Layout Label? #Symbols
     Symbols {
-        symbols: &'a Plus6<'a>,
+        symbols: &'a Plus7<'a>,
         layout: &'a Layout<'a>,
-        label: &'a Opt6<'a>,
+        label: &'a Opt5<'a>,
         span: Span,
     },
     // Alternative = "(" Layout ")" Layout Label? #Empty
@@ -1144,7 +1160,7 @@ pub enum Alternative<'a> {
         layout_1: &'a Layout<'a>,
         lit_2: Token,
         layout_3: &'a Layout<'a>,
-        label: &'a Opt6<'a>,
+        label: &'a Opt5<'a>,
         span: Span,
     },
     Amb(&'a [ParseTree<'a>]),
@@ -1160,7 +1176,7 @@ pub enum Symbol<'a> {
     Paren {
         lit_0: Token,
         layout_1: &'a Layout<'a>,
-        seqs: &'a Plus7<'a>,
+        seqs: &'a Plus8<'a>,
         layout_3: &'a Layout<'a>,
         lit_4: Token,
         span: Span,
@@ -1221,12 +1237,12 @@ pub enum Symbol<'a> {
     PostCondition {
         symbol: &'a Symbol<'a>,
         layout: &'a Layout<'a>,
-        conditions: &'a Plus8<'a>,
+        conditions: &'a Plus9<'a>,
         span: Span,
     },
     // Symbol = conditions:PreCondition+ Layout Symbol #PreCondition
     PreCondition {
-        conditions: &'a Plus9<'a>,
+        conditions: &'a Plus10<'a>,
         layout: &'a Layout<'a>,
         symbol: &'a Symbol<'a>,
         span: Span,
@@ -1333,7 +1349,7 @@ pub enum Regex<'a> {
     Paren {
         lit_0: Token,
         layout_1: &'a Layout<'a>,
-        seqs: &'a Plus2<'a>,
+        seqs: &'a Plus3<'a>,
         layout_3: &'a Layout<'a>,
         lit_4: Token,
         span: Span,
@@ -1403,11 +1419,11 @@ pub enum ExactString<'a> {
 #[derive(Debug)]
 pub enum CharClass<'a> {
     Alt0 {
-        neg: &'a Opt7<'a>,
+        neg: &'a Opt6<'a>,
         layout_1: &'a Layout<'a>,
         lit_2: Token,
         layout_3: &'a Layout<'a>,
-        range_elements: &'a Plus10<'a>,
+        range_elements: &'a Plus11<'a>,
         layout_5: &'a Layout<'a>,
         lit_6: Token,
         span: Span,
@@ -1438,7 +1454,7 @@ pub enum Range<'a> {
 // Layout = (WS | LineComment)*
 #[derive(Debug)]
 pub enum Layout<'a> {
-    Alt0 { star_2: &'a Star2<'a>, span: Span },
+    Alt0 { star_3: &'a Star3<'a>, span: Span },
     Amb(&'a [ParseTree<'a>]),
 }
 // "@IgnoreCase"?
@@ -1527,79 +1543,29 @@ pub enum Opt3<'a> {
     Alt1 { span: Span },
     Amb(&'a [ParseTree<'a>]),
 }
-// RegexPreCondition?
+// RegexPreCondition+
 #[derive(Debug)]
-pub enum Opt4<'a> {
-    // Opt_4 = RegexPreCondition
+pub enum Plus2<'a> {
+    // Plus_2 = RegexPreCondition+ Layout RegexPreCondition
     Alt0 {
+        regex_pre_conditions_0: &'a Plus2<'a>,
+        layout: &'a Layout<'a>,
+        regex_pre_condition_2: &'a RegexPreCondition<'a>,
+        span: Span,
+    },
+    // Plus_2 = RegexPreCondition
+    Alt1 {
         regex_pre_condition: &'a RegexPreCondition<'a>,
         span: Span,
     },
-    // Opt_4 =
-    Alt1 {
-        span: Span,
-    },
     Amb(&'a [ParseTree<'a>]),
 }
-// Regex+
-#[derive(Debug)]
-pub enum Plus3<'a> {
-    // Plus_3 = Regex+ Layout Regex
-    Alt0 {
-        regexes_0: &'a Plus3<'a>,
-        layout: &'a Layout<'a>,
-        regex_2: &'a Regex<'a>,
-        span: Span,
-    },
-    // Plus_3 = Regex
-    Alt1 {
-        regex: &'a Regex<'a>,
-        span: Span,
-    },
-    Amb(&'a [ParseTree<'a>]),
-}
-// {Regex+ "|"}+
-#[derive(Debug)]
-pub enum Plus2<'a> {
-    // Plus_2 = {Regex+ "|"}+ Layout "|" Layout Regex+
-    Alt0 {
-        plus_2: &'a Plus2<'a>,
-        layout_1: &'a Layout<'a>,
-        lit_2: Token,
-        layout_3: &'a Layout<'a>,
-        regexes: &'a Plus3<'a>,
-        span: Span,
-    },
-    // Plus_2 = Regex+
-    Alt1 {
-        regexes: &'a Plus3<'a>,
-        span: Span,
-    },
-    Amb(&'a [ParseTree<'a>]),
-}
-// RegexPostCondition+
-#[derive(Debug)]
-pub enum Plus4<'a> {
-    // Plus_4 = RegexPostCondition+ Layout RegexPostCondition
-    Alt0 {
-        regex_post_conditions_0: &'a Plus4<'a>,
-        layout: &'a Layout<'a>,
-        regex_post_condition_2: &'a RegexPostCondition<'a>,
-        span: Span,
-    },
-    // Plus_4 = RegexPostCondition
-    Alt1 {
-        regex_post_condition: &'a RegexPostCondition<'a>,
-        span: Span,
-    },
-    Amb(&'a [ParseTree<'a>]),
-}
-// RegexPostCondition*
+// RegexPreCondition*
 #[derive(Debug)]
 pub enum Star1<'a> {
-    // Star_1 = RegexPostCondition+
+    // Star_1 = RegexPreCondition+
     Alt0 {
-        regex_post_conditions: &'a Plus4<'a>,
+        regex_pre_conditions: &'a Plus2<'a>,
         span: Span,
     },
     // Star_1 =
@@ -1608,15 +1574,82 @@ pub enum Star1<'a> {
     },
     Amb(&'a [ParseTree<'a>]),
 }
+// Regex+
+#[derive(Debug)]
+pub enum Plus4<'a> {
+    // Plus_4 = Regex+ Layout Regex
+    Alt0 {
+        regexes_0: &'a Plus4<'a>,
+        layout: &'a Layout<'a>,
+        regex_2: &'a Regex<'a>,
+        span: Span,
+    },
+    // Plus_4 = Regex
+    Alt1 {
+        regex: &'a Regex<'a>,
+        span: Span,
+    },
+    Amb(&'a [ParseTree<'a>]),
+}
+// {Regex+ "|"}+
+#[derive(Debug)]
+pub enum Plus3<'a> {
+    // Plus_3 = {Regex+ "|"}+ Layout "|" Layout Regex+
+    Alt0 {
+        plus_3: &'a Plus3<'a>,
+        layout_1: &'a Layout<'a>,
+        lit_2: Token,
+        layout_3: &'a Layout<'a>,
+        regexes: &'a Plus4<'a>,
+        span: Span,
+    },
+    // Plus_3 = Regex+
+    Alt1 {
+        regexes: &'a Plus4<'a>,
+        span: Span,
+    },
+    Amb(&'a [ParseTree<'a>]),
+}
+// RegexPostCondition+
+#[derive(Debug)]
+pub enum Plus5<'a> {
+    // Plus_5 = RegexPostCondition+ Layout RegexPostCondition
+    Alt0 {
+        regex_post_conditions_0: &'a Plus5<'a>,
+        layout: &'a Layout<'a>,
+        regex_post_condition_2: &'a RegexPostCondition<'a>,
+        span: Span,
+    },
+    // Plus_5 = RegexPostCondition
+    Alt1 {
+        regex_post_condition: &'a RegexPostCondition<'a>,
+        span: Span,
+    },
+    Amb(&'a [ParseTree<'a>]),
+}
+// RegexPostCondition*
+#[derive(Debug)]
+pub enum Star2<'a> {
+    // Star_2 = RegexPostCondition+
+    Alt0 {
+        regex_post_conditions: &'a Plus5<'a>,
+        span: Span,
+    },
+    // Star_2 =
+    Alt1 {
+        span: Span,
+    },
+    Amb(&'a [ParseTree<'a>]),
+}
 // Associativity?
 #[derive(Debug)]
-pub enum Opt5<'a> {
-    // Opt_5 = Associativity
+pub enum Opt4<'a> {
+    // Opt_4 = Associativity
     Alt0 {
         associativity: &'a Associativity<'a>,
         span: Span,
     },
-    // Opt_5 =
+    // Opt_4 =
     Alt1 {
         span: Span,
     },
@@ -1624,17 +1657,17 @@ pub enum Opt5<'a> {
 }
 // {Alternative "|"}+
 #[derive(Debug)]
-pub enum Plus5<'a> {
-    // Plus_5 = {Alternative "|"}+ Layout "|" Layout Alternative
+pub enum Plus6<'a> {
+    // Plus_6 = {Alternative "|"}+ Layout "|" Layout Alternative
     Alt0 {
-        alternatives_0: &'a Plus5<'a>,
+        alternatives_0: &'a Plus6<'a>,
         layout_1: &'a Layout<'a>,
         lit_2: Token,
         layout_3: &'a Layout<'a>,
         alternative_4: &'a Alternative<'a>,
         span: Span,
     },
-    // Plus_5 = Alternative
+    // Plus_6 = Alternative
     Alt1 {
         alternative: &'a Alternative<'a>,
         span: Span,
@@ -1643,15 +1676,15 @@ pub enum Plus5<'a> {
 }
 // Symbol+
 #[derive(Debug)]
-pub enum Plus6<'a> {
-    // Plus_6 = Symbol+ Layout Symbol
+pub enum Plus7<'a> {
+    // Plus_7 = Symbol+ Layout Symbol
     Alt0 {
-        symbols_0: &'a Plus6<'a>,
+        symbols_0: &'a Plus7<'a>,
         layout: &'a Layout<'a>,
         symbol_2: &'a Symbol<'a>,
         span: Span,
     },
-    // Plus_6 = Symbol
+    // Plus_7 = Symbol
     Alt1 {
         symbol: &'a Symbol<'a>,
         span: Span,
@@ -1660,43 +1693,43 @@ pub enum Plus6<'a> {
 }
 // Label?
 #[derive(Debug)]
-pub enum Opt6<'a> {
-    // Opt_6 = Label
+pub enum Opt5<'a> {
+    // Opt_5 = Label
     Alt0 { label: Token, span: Span },
-    // Opt_6 =
+    // Opt_5 =
     Alt1 { span: Span },
     Amb(&'a [ParseTree<'a>]),
 }
 // {Symbol+ "|"}+
 #[derive(Debug)]
-pub enum Plus7<'a> {
-    // Plus_7 = {Symbol+ "|"}+ Layout "|" Layout Symbol+
+pub enum Plus8<'a> {
+    // Plus_8 = {Symbol+ "|"}+ Layout "|" Layout Symbol+
     Alt0 {
-        plus_7: &'a Plus7<'a>,
+        plus_8: &'a Plus8<'a>,
         layout_1: &'a Layout<'a>,
         lit_2: Token,
         layout_3: &'a Layout<'a>,
-        symbols: &'a Plus6<'a>,
+        symbols: &'a Plus7<'a>,
         span: Span,
     },
-    // Plus_7 = Symbol+
+    // Plus_8 = Symbol+
     Alt1 {
-        symbols: &'a Plus6<'a>,
+        symbols: &'a Plus7<'a>,
         span: Span,
     },
     Amb(&'a [ParseTree<'a>]),
 }
 // PostCondition+
 #[derive(Debug)]
-pub enum Plus8<'a> {
-    // Plus_8 = PostCondition+ Layout PostCondition
+pub enum Plus9<'a> {
+    // Plus_9 = PostCondition+ Layout PostCondition
     Alt0 {
-        post_conditions_0: &'a Plus8<'a>,
+        post_conditions_0: &'a Plus9<'a>,
         layout: &'a Layout<'a>,
         post_condition_2: &'a PostCondition<'a>,
         span: Span,
     },
-    // Plus_8 = PostCondition
+    // Plus_9 = PostCondition
     Alt1 {
         post_condition: &'a PostCondition<'a>,
         span: Span,
@@ -1705,15 +1738,15 @@ pub enum Plus8<'a> {
 }
 // PreCondition+
 #[derive(Debug)]
-pub enum Plus9<'a> {
-    // Plus_9 = PreCondition+ Layout PreCondition
+pub enum Plus10<'a> {
+    // Plus_10 = PreCondition+ Layout PreCondition
     Alt0 {
-        pre_conditions_0: &'a Plus9<'a>,
+        pre_conditions_0: &'a Plus10<'a>,
         layout: &'a Layout<'a>,
         pre_condition_2: &'a PreCondition<'a>,
         span: Span,
     },
-    // Plus_9 = PreCondition
+    // Plus_10 = PreCondition
     Alt1 {
         pre_condition: &'a PreCondition<'a>,
         span: Span,
@@ -1722,24 +1755,24 @@ pub enum Plus9<'a> {
 }
 // "!"?
 #[derive(Debug)]
-pub enum Opt7<'a> {
-    // Opt_7 = "!"
+pub enum Opt6<'a> {
+    // Opt_6 = "!"
     Alt0 { lit_0: Token, span: Span },
-    // Opt_7 =
+    // Opt_6 =
     Alt1 { span: Span },
     Amb(&'a [ParseTree<'a>]),
 }
 // RangeElement+
 #[derive(Debug)]
-pub enum Plus10<'a> {
-    // Plus_10 = RangeElement+ Layout RangeElement
+pub enum Plus11<'a> {
+    // Plus_11 = RangeElement+ Layout RangeElement
     Alt0 {
-        range_elements_0: &'a Plus10<'a>,
+        range_elements_0: &'a Plus11<'a>,
         layout: &'a Layout<'a>,
         range_element_2: &'a RangeElement<'a>,
         span: Span,
     },
-    // Plus_10 = RangeElement
+    // Plus_11 = RangeElement
     Alt1 {
         range_element: &'a RangeElement<'a>,
         span: Span,
@@ -1757,14 +1790,14 @@ pub enum Alt0<'a> {
 }
 // (WS | LineComment)+
 #[derive(Debug)]
-pub enum Plus11<'a> {
-    // Plus_11 = (WS | LineComment)+ (WS | LineComment)
+pub enum Plus12<'a> {
+    // Plus_12 = (WS | LineComment)+ (WS | LineComment)
     Alt0 {
-        plus_11: &'a Plus11<'a>,
+        plus_12: &'a Plus12<'a>,
         alt_0: &'a Alt0<'a>,
         span: Span,
     },
-    // Plus_11 = (WS | LineComment)
+    // Plus_12 = (WS | LineComment)
     Alt1 {
         alt_0: &'a Alt0<'a>,
         span: Span,
@@ -1773,10 +1806,10 @@ pub enum Plus11<'a> {
 }
 // (WS | LineComment)*
 #[derive(Debug)]
-pub enum Star2<'a> {
-    // Star_2 = (WS | LineComment)+
-    Alt0 { plus_11: &'a Plus11<'a>, span: Span },
-    // Star_2 =
+pub enum Star3<'a> {
+    // Star_3 = (WS | LineComment)+
+    Alt0 { plus_12: &'a Plus12<'a>, span: Span },
+    // Star_3 =
     Alt1 { span: Span },
     Amb(&'a [ParseTree<'a>]),
 }
@@ -2041,13 +2074,13 @@ impl<'a> RegexRule<'a> {
             (RegexRule::Alt0 { layout_9, .. }, 9) => Some(ParseTree::Layout(layout_9)),
             (
                 RegexRule::Alt0 {
-                    regex_pre_condition,
+                    regex_pre_conditions,
                     ..
                 },
                 10,
-            ) => Some(ParseTree::Opt4(regex_pre_condition)),
+            ) => Some(ParseTree::Star1(regex_pre_conditions)),
             (RegexRule::Alt0 { layout_11, .. }, 11) => Some(ParseTree::Layout(layout_11)),
-            (RegexRule::Alt0 { body, .. }, 12) => Some(ParseTree::Plus2(body)),
+            (RegexRule::Alt0 { body, .. }, 12) => Some(ParseTree::Plus3(body)),
             (RegexRule::Alt0 { layout_13, .. }, 13) => Some(ParseTree::Layout(layout_13)),
             (
                 RegexRule::Alt0 {
@@ -2055,7 +2088,7 @@ impl<'a> RegexRule<'a> {
                     ..
                 },
                 14,
-            ) => Some(ParseTree::Star1(regex_post_conditions)),
+            ) => Some(ParseTree::Star2(regex_post_conditions)),
             (RegexRule::Alt0 { .. }, _) => None,
             (RegexRule::Amb(alts), _) => alts.get(index).copied(),
         }
@@ -2141,12 +2174,12 @@ impl<'a> RegexRule<'a> {
             RegexRule::Amb(_) => panic!("RegexRule is ambiguous"),
         }
     }
-    pub fn regex_pre_condition(&self) -> &'a Opt4<'a> {
+    pub fn regex_pre_conditions(&self) -> &'a Star1<'a> {
         match self {
             RegexRule::Alt0 {
-                regex_pre_condition,
+                regex_pre_conditions,
                 ..
-            } => regex_pre_condition,
+            } => regex_pre_conditions,
             RegexRule::Amb(_) => panic!("RegexRule is ambiguous"),
         }
     }
@@ -2156,7 +2189,7 @@ impl<'a> RegexRule<'a> {
             RegexRule::Amb(_) => panic!("RegexRule is ambiguous"),
         }
     }
-    pub fn body(&self) -> &'a Plus2<'a> {
+    pub fn body(&self) -> &'a Plus3<'a> {
         match self {
             RegexRule::Alt0 { body, .. } => body,
             RegexRule::Amb(_) => panic!("RegexRule is ambiguous"),
@@ -2168,7 +2201,7 @@ impl<'a> RegexRule<'a> {
             RegexRule::Amb(_) => panic!("RegexRule is ambiguous"),
         }
     }
-    pub fn regex_post_conditions(&self) -> &'a Star1<'a> {
+    pub fn regex_post_conditions(&self) -> &'a Star2<'a> {
         match self {
             RegexRule::Alt0 {
                 regex_post_conditions,
@@ -2335,9 +2368,9 @@ impl<'a> PriorityLevel<'a> {
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (PriorityLevel::Alt0 { associativity, .. }, 0) => Some(ParseTree::Opt5(associativity)),
+            (PriorityLevel::Alt0 { associativity, .. }, 0) => Some(ParseTree::Opt4(associativity)),
             (PriorityLevel::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
-            (PriorityLevel::Alt0 { alternatives, .. }, 2) => Some(ParseTree::Plus5(alternatives)),
+            (PriorityLevel::Alt0 { alternatives, .. }, 2) => Some(ParseTree::Plus6(alternatives)),
             (PriorityLevel::Alt0 { .. }, _) => None,
             (PriorityLevel::Amb(alts), _) => alts.get(index).copied(),
         }
@@ -2363,7 +2396,7 @@ impl<'a> PriorityLevel<'a> {
     pub fn origin(&self) -> Option<Origin> {
         None
     }
-    pub fn associativity(&self) -> &'a Opt5<'a> {
+    pub fn associativity(&self) -> &'a Opt4<'a> {
         match self {
             PriorityLevel::Alt0 { associativity, .. } => associativity,
             PriorityLevel::Amb(_) => panic!("PriorityLevel is ambiguous"),
@@ -2375,7 +2408,7 @@ impl<'a> PriorityLevel<'a> {
             PriorityLevel::Amb(_) => panic!("PriorityLevel is ambiguous"),
         }
     }
-    pub fn alternatives(&self) -> &'a Plus5<'a> {
+    pub fn alternatives(&self) -> &'a Plus6<'a> {
         match self {
             PriorityLevel::Alt0 { alternatives, .. } => alternatives,
             PriorityLevel::Amb(_) => panic!("PriorityLevel is ambiguous"),
@@ -2429,15 +2462,15 @@ impl<'a> Alternative<'a> {
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Alternative::Symbols { symbols, .. }, 0) => Some(ParseTree::Plus6(symbols)),
+            (Alternative::Symbols { symbols, .. }, 0) => Some(ParseTree::Plus7(symbols)),
             (Alternative::Symbols { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
-            (Alternative::Symbols { label, .. }, 2) => Some(ParseTree::Opt6(label)),
+            (Alternative::Symbols { label, .. }, 2) => Some(ParseTree::Opt5(label)),
             (Alternative::Symbols { .. }, _) => None,
             (Alternative::Empty { lit_0, .. }, 0) => Some(ParseTree::Token(*lit_0)),
             (Alternative::Empty { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
             (Alternative::Empty { lit_2, .. }, 2) => Some(ParseTree::Token(*lit_2)),
             (Alternative::Empty { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
-            (Alternative::Empty { label, .. }, 4) => Some(ParseTree::Opt6(label)),
+            (Alternative::Empty { label, .. }, 4) => Some(ParseTree::Opt5(label)),
             (Alternative::Empty { .. }, _) => None,
             (Alternative::Amb(alts), _) => alts.get(index).copied(),
         }
@@ -2476,7 +2509,7 @@ impl<'a> Symbol<'a> {
             (Symbol::Identifier { .. }, _) => None,
             (Symbol::Paren { lit_0, .. }, 0) => Some(ParseTree::Token(*lit_0)),
             (Symbol::Paren { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
-            (Symbol::Paren { seqs, .. }, 2) => Some(ParseTree::Plus7(seqs)),
+            (Symbol::Paren { seqs, .. }, 2) => Some(ParseTree::Plus8(seqs)),
             (Symbol::Paren { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
             (Symbol::Paren { lit_4, .. }, 4) => Some(ParseTree::Token(*lit_4)),
             (Symbol::Paren { .. }, _) => None,
@@ -2516,9 +2549,9 @@ impl<'a> Symbol<'a> {
             (Symbol::Opt { .. }, _) => None,
             (Symbol::PostCondition { symbol, .. }, 0) => Some(ParseTree::Symbol(symbol)),
             (Symbol::PostCondition { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
-            (Symbol::PostCondition { conditions, .. }, 2) => Some(ParseTree::Plus8(conditions)),
+            (Symbol::PostCondition { conditions, .. }, 2) => Some(ParseTree::Plus9(conditions)),
             (Symbol::PostCondition { .. }, _) => None,
-            (Symbol::PreCondition { conditions, .. }, 0) => Some(ParseTree::Plus9(conditions)),
+            (Symbol::PreCondition { conditions, .. }, 0) => Some(ParseTree::Plus10(conditions)),
             (Symbol::PreCondition { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
             (Symbol::PreCondition { symbol, .. }, 2) => Some(ParseTree::Symbol(symbol)),
             (Symbol::PreCondition { .. }, _) => None,
@@ -2750,7 +2783,7 @@ impl<'a> Regex<'a> {
             (Regex::Opt { .. }, _) => None,
             (Regex::Paren { lit_0, .. }, 0) => Some(ParseTree::Token(*lit_0)),
             (Regex::Paren { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
-            (Regex::Paren { seqs, .. }, 2) => Some(ParseTree::Plus2(seqs)),
+            (Regex::Paren { seqs, .. }, 2) => Some(ParseTree::Plus3(seqs)),
             (Regex::Paren { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
             (Regex::Paren { lit_4, .. }, 4) => Some(ParseTree::Token(*lit_4)),
             (Regex::Paren { .. }, _) => None,
@@ -2945,11 +2978,11 @@ impl<'a> CharClass<'a> {
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (CharClass::Alt0 { neg, .. }, 0) => Some(ParseTree::Opt7(neg)),
+            (CharClass::Alt0 { neg, .. }, 0) => Some(ParseTree::Opt6(neg)),
             (CharClass::Alt0 { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
             (CharClass::Alt0 { lit_2, .. }, 2) => Some(ParseTree::Token(*lit_2)),
             (CharClass::Alt0 { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
-            (CharClass::Alt0 { range_elements, .. }, 4) => Some(ParseTree::Plus10(range_elements)),
+            (CharClass::Alt0 { range_elements, .. }, 4) => Some(ParseTree::Plus11(range_elements)),
             (CharClass::Alt0 { layout_5, .. }, 5) => Some(ParseTree::Layout(layout_5)),
             (CharClass::Alt0 { lit_6, .. }, 6) => Some(ParseTree::Token(*lit_6)),
             (CharClass::Alt0 { .. }, _) => None,
@@ -2977,7 +3010,7 @@ impl<'a> CharClass<'a> {
     pub fn origin(&self) -> Option<Origin> {
         None
     }
-    pub fn neg(&self) -> &'a Opt7<'a> {
+    pub fn neg(&self) -> &'a Opt6<'a> {
         match self {
             CharClass::Alt0 { neg, .. } => neg,
             CharClass::Amb(_) => panic!("CharClass is ambiguous"),
@@ -3001,7 +3034,7 @@ impl<'a> CharClass<'a> {
             CharClass::Amb(_) => panic!("CharClass is ambiguous"),
         }
     }
-    pub fn range_elements(&self) -> &'a Plus10<'a> {
+    pub fn range_elements(&self) -> &'a Plus11<'a> {
         match self {
             CharClass::Alt0 { range_elements, .. } => range_elements,
             CharClass::Amb(_) => panic!("CharClass is ambiguous"),
@@ -3130,7 +3163,7 @@ impl<'a> Layout<'a> {
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Layout::Alt0 { star_2, .. }, 0) => Some(ParseTree::Star2(star_2)),
+            (Layout::Alt0 { star_3, .. }, 0) => Some(ParseTree::Star3(star_3)),
             (Layout::Alt0 { .. }, _) => None,
             (Layout::Amb(alts), _) => alts.get(index).copied(),
         }
@@ -3158,19 +3191,19 @@ impl<'a> Layout<'a> {
     }
     pub fn wses(&self) -> impl Iterator<Item = Token> {
         match self {
-            Layout::Alt0 { star_2, .. } => star_2.wses(),
+            Layout::Alt0 { star_3, .. } => star_3.wses(),
             Layout::Amb(_) => panic!("Layout is ambiguous"),
         }
     }
     pub fn line_comments(&self) -> impl Iterator<Item = Token> {
         match self {
-            Layout::Alt0 { star_2, .. } => star_2.line_comments(),
+            Layout::Alt0 { star_3, .. } => star_3.line_comments(),
             Layout::Amb(_) => panic!("Layout is ambiguous"),
         }
     }
-    pub fn star_2(&self) -> &'a Star2<'a> {
+    pub fn star_3(&self) -> &'a Star3<'a> {
         match self {
-            Layout::Alt0 { star_2, .. } => star_2,
+            Layout::Alt0 { star_3, .. } => star_3,
             Layout::Amb(_) => panic!("Layout is ambiguous"),
         }
     }
@@ -3494,122 +3527,42 @@ impl<'a> Opt3<'a> {
         }
     }
 }
-impl<'a> Opt4<'a> {
-    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Opt4(self)
-    }
-    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
-        match (self, index) {
-            (
-                Opt4::Alt0 {
-                    regex_pre_condition,
-                    ..
-                },
-                0,
-            ) => Some(ParseTree::RegexPreCondition(regex_pre_condition)),
-            (Opt4::Alt0 { .. }, _) => None,
-            (Opt4::Alt1 { .. }, _) => None,
-            (Opt4::Amb(alts), _) => alts.get(index).copied(),
-        }
-    }
-    pub(crate) fn child_count(&self) -> usize {
-        match self {
-            Opt4::Alt0 { .. } => 1usize,
-            Opt4::Alt1 { .. } => 0usize,
-            Opt4::Amb(alts) => alts.len(),
-        }
-    }
-    pub fn span(&self) -> Span {
-        match self {
-            Opt4::Alt0 { span, .. } => *span,
-            Opt4::Alt1 { span, .. } => *span,
-            Opt4::Amb(alts) => alts[0].span(),
-        }
-    }
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            Opt4::Amb(_) => "Amb",
-            _ => "RegexPreCondition?",
-        }
-    }
-    pub fn origin(&self) -> Option<Origin> {
-        match self {
-            Opt4::Amb(_) => None,
-            _ => Some(Origin::Opt),
-        }
-    }
-}
-impl<'a> Plus3<'a> {
-    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus3(self)
-    }
-    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
-        match (self, index) {
-            (Plus3::Alt0 { regexes_0, .. }, 0) => Some(ParseTree::Plus3(regexes_0)),
-            (Plus3::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
-            (Plus3::Alt0 { regex_2, .. }, 2) => Some(ParseTree::Regex(regex_2)),
-            (Plus3::Alt0 { .. }, _) => None,
-            (Plus3::Alt1 { regex, .. }, 0) => Some(ParseTree::Regex(regex)),
-            (Plus3::Alt1 { .. }, _) => None,
-            (Plus3::Amb(alts), _) => alts.get(index).copied(),
-        }
-    }
-    pub(crate) fn child_count(&self) -> usize {
-        match self {
-            Plus3::Alt0 { .. } => 3usize,
-            Plus3::Alt1 { .. } => 1usize,
-            Plus3::Amb(alts) => alts.len(),
-        }
-    }
-    pub fn span(&self) -> Span {
-        match self {
-            Plus3::Alt0 { span, .. } => *span,
-            Plus3::Alt1 { span, .. } => *span,
-            Plus3::Amb(alts) => alts[0].span(),
-        }
-    }
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            Plus3::Amb(_) => "Amb",
-            _ => "Regex+",
-        }
-    }
-    pub fn origin(&self) -> Option<Origin> {
-        match self {
-            Plus3::Amb(_) => None,
-            _ => Some(Origin::Plus),
-        }
-    }
-    pub fn regexes(&'a self) -> impl Iterator<Item = &'a Regex<'a>> {
-        list_children(self.as_parse_tree())
-            .into_iter()
-            .filter_map(|node| match node {
-                ParseTree::Regex(r) => Some(r),
-                other if other.is_amb() => panic!("Plus_3 is ambiguous"),
-                _ => None,
-            })
-    }
-}
 impl<'a> Plus2<'a> {
     pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
         ParseTree::Plus2(self)
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Plus2::Alt0 { plus_2, .. }, 0) => Some(ParseTree::Plus2(plus_2)),
-            (Plus2::Alt0 { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
-            (Plus2::Alt0 { lit_2, .. }, 2) => Some(ParseTree::Token(*lit_2)),
-            (Plus2::Alt0 { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
-            (Plus2::Alt0 { regexes, .. }, 4) => Some(ParseTree::Plus3(regexes)),
+            (
+                Plus2::Alt0 {
+                    regex_pre_conditions_0,
+                    ..
+                },
+                0,
+            ) => Some(ParseTree::Plus2(regex_pre_conditions_0)),
+            (Plus2::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
+            (
+                Plus2::Alt0 {
+                    regex_pre_condition_2,
+                    ..
+                },
+                2,
+            ) => Some(ParseTree::RegexPreCondition(regex_pre_condition_2)),
             (Plus2::Alt0 { .. }, _) => None,
-            (Plus2::Alt1 { regexes, .. }, 0) => Some(ParseTree::Plus3(regexes)),
+            (
+                Plus2::Alt1 {
+                    regex_pre_condition,
+                    ..
+                },
+                0,
+            ) => Some(ParseTree::RegexPreCondition(regex_pre_condition)),
             (Plus2::Alt1 { .. }, _) => None,
             (Plus2::Amb(alts), _) => alts.get(index).copied(),
         }
     }
     pub(crate) fn child_count(&self) -> usize {
         match self {
-            Plus2::Alt0 { .. } => 5usize,
+            Plus2::Alt0 { .. } => 3usize,
             Plus2::Alt1 { .. } => 1usize,
             Plus2::Amb(alts) => alts.len(),
         }
@@ -3624,7 +3577,7 @@ impl<'a> Plus2<'a> {
     pub fn display_name(&self) -> &'static str {
         match self {
             Plus2::Amb(_) => "Amb",
-            _ => "{Regex+ \"|\"}+",
+            _ => "RegexPreCondition+",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -3633,81 +3586,12 @@ impl<'a> Plus2<'a> {
             _ => Some(Origin::Plus),
         }
     }
-    pub fn regexes(&'a self) -> impl Iterator<Item = impl Iterator<Item = &'a Regex<'a>> + 'a> {
+    pub fn regex_pre_conditions(&'a self) -> impl Iterator<Item = &'a RegexPreCondition<'a>> {
         list_children(self.as_parse_tree())
             .into_iter()
             .filter_map(|node| match node {
-                ParseTree::Plus3(r) => Some(r.regexes()),
+                ParseTree::RegexPreCondition(r) => Some(r),
                 other if other.is_amb() => panic!("Plus_2 is ambiguous"),
-                _ => None,
-            })
-    }
-}
-impl<'a> Plus4<'a> {
-    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus4(self)
-    }
-    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
-        match (self, index) {
-            (
-                Plus4::Alt0 {
-                    regex_post_conditions_0,
-                    ..
-                },
-                0,
-            ) => Some(ParseTree::Plus4(regex_post_conditions_0)),
-            (Plus4::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
-            (
-                Plus4::Alt0 {
-                    regex_post_condition_2,
-                    ..
-                },
-                2,
-            ) => Some(ParseTree::RegexPostCondition(regex_post_condition_2)),
-            (Plus4::Alt0 { .. }, _) => None,
-            (
-                Plus4::Alt1 {
-                    regex_post_condition,
-                    ..
-                },
-                0,
-            ) => Some(ParseTree::RegexPostCondition(regex_post_condition)),
-            (Plus4::Alt1 { .. }, _) => None,
-            (Plus4::Amb(alts), _) => alts.get(index).copied(),
-        }
-    }
-    pub(crate) fn child_count(&self) -> usize {
-        match self {
-            Plus4::Alt0 { .. } => 3usize,
-            Plus4::Alt1 { .. } => 1usize,
-            Plus4::Amb(alts) => alts.len(),
-        }
-    }
-    pub fn span(&self) -> Span {
-        match self {
-            Plus4::Alt0 { span, .. } => *span,
-            Plus4::Alt1 { span, .. } => *span,
-            Plus4::Amb(alts) => alts[0].span(),
-        }
-    }
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            Plus4::Amb(_) => "Amb",
-            _ => "RegexPostCondition+",
-        }
-    }
-    pub fn origin(&self) -> Option<Origin> {
-        match self {
-            Plus4::Amb(_) => None,
-            _ => Some(Origin::Plus),
-        }
-    }
-    pub fn regex_post_conditions(&'a self) -> impl Iterator<Item = &'a RegexPostCondition<'a>> {
-        list_children(self.as_parse_tree())
-            .into_iter()
-            .filter_map(|node| match node {
-                ParseTree::RegexPostCondition(r) => Some(r),
-                other if other.is_amb() => panic!("Plus_4 is ambiguous"),
                 _ => None,
             })
     }
@@ -3720,11 +3604,11 @@ impl<'a> Star1<'a> {
         match (self, index) {
             (
                 Star1::Alt0 {
-                    regex_post_conditions,
+                    regex_pre_conditions,
                     ..
                 },
                 0,
-            ) => Some(ParseTree::Plus4(regex_post_conditions)),
+            ) => Some(ParseTree::Plus2(regex_pre_conditions)),
             (Star1::Alt0 { .. }, _) => None,
             (Star1::Alt1 { .. }, _) => None,
             (Star1::Amb(alts), _) => alts.get(index).copied(),
@@ -3747,7 +3631,7 @@ impl<'a> Star1<'a> {
     pub fn display_name(&self) -> &'static str {
         match self {
             Star1::Amb(_) => "Amb",
-            _ => "RegexPostCondition*",
+            _ => "RegexPreCondition*",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -3756,17 +3640,390 @@ impl<'a> Star1<'a> {
             _ => Some(Origin::Star),
         }
     }
-    pub fn regex_post_conditions(&self) -> impl Iterator<Item = &'a RegexPostCondition<'a>> {
+    pub fn regex_pre_conditions(&self) -> impl Iterator<Item = &'a RegexPreCondition<'a>> {
         let plus = match self {
             Star1::Alt0 {
-                regex_post_conditions,
+                regex_pre_conditions,
                 ..
-            } => Some(*regex_post_conditions),
+            } => Some(*regex_pre_conditions),
             Star1::Alt1 { .. } => None,
             Star1::Amb(_) => panic!("Star_1 is ambiguous"),
         };
         plus.into_iter()
+            .flat_map(|plus| plus.regex_pre_conditions())
+    }
+}
+impl<'a> Plus4<'a> {
+    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
+        ParseTree::Plus4(self)
+    }
+    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
+        match (self, index) {
+            (Plus4::Alt0 { regexes_0, .. }, 0) => Some(ParseTree::Plus4(regexes_0)),
+            (Plus4::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
+            (Plus4::Alt0 { regex_2, .. }, 2) => Some(ParseTree::Regex(regex_2)),
+            (Plus4::Alt0 { .. }, _) => None,
+            (Plus4::Alt1 { regex, .. }, 0) => Some(ParseTree::Regex(regex)),
+            (Plus4::Alt1 { .. }, _) => None,
+            (Plus4::Amb(alts), _) => alts.get(index).copied(),
+        }
+    }
+    pub(crate) fn child_count(&self) -> usize {
+        match self {
+            Plus4::Alt0 { .. } => 3usize,
+            Plus4::Alt1 { .. } => 1usize,
+            Plus4::Amb(alts) => alts.len(),
+        }
+    }
+    pub fn span(&self) -> Span {
+        match self {
+            Plus4::Alt0 { span, .. } => *span,
+            Plus4::Alt1 { span, .. } => *span,
+            Plus4::Amb(alts) => alts[0].span(),
+        }
+    }
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            Plus4::Amb(_) => "Amb",
+            _ => "Regex+",
+        }
+    }
+    pub fn origin(&self) -> Option<Origin> {
+        match self {
+            Plus4::Amb(_) => None,
+            _ => Some(Origin::Plus),
+        }
+    }
+    pub fn regexes(&'a self) -> impl Iterator<Item = &'a Regex<'a>> {
+        list_children(self.as_parse_tree())
+            .into_iter()
+            .filter_map(|node| match node {
+                ParseTree::Regex(r) => Some(r),
+                other if other.is_amb() => panic!("Plus_4 is ambiguous"),
+                _ => None,
+            })
+    }
+}
+impl<'a> Plus3<'a> {
+    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
+        ParseTree::Plus3(self)
+    }
+    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
+        match (self, index) {
+            (Plus3::Alt0 { plus_3, .. }, 0) => Some(ParseTree::Plus3(plus_3)),
+            (Plus3::Alt0 { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
+            (Plus3::Alt0 { lit_2, .. }, 2) => Some(ParseTree::Token(*lit_2)),
+            (Plus3::Alt0 { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
+            (Plus3::Alt0 { regexes, .. }, 4) => Some(ParseTree::Plus4(regexes)),
+            (Plus3::Alt0 { .. }, _) => None,
+            (Plus3::Alt1 { regexes, .. }, 0) => Some(ParseTree::Plus4(regexes)),
+            (Plus3::Alt1 { .. }, _) => None,
+            (Plus3::Amb(alts), _) => alts.get(index).copied(),
+        }
+    }
+    pub(crate) fn child_count(&self) -> usize {
+        match self {
+            Plus3::Alt0 { .. } => 5usize,
+            Plus3::Alt1 { .. } => 1usize,
+            Plus3::Amb(alts) => alts.len(),
+        }
+    }
+    pub fn span(&self) -> Span {
+        match self {
+            Plus3::Alt0 { span, .. } => *span,
+            Plus3::Alt1 { span, .. } => *span,
+            Plus3::Amb(alts) => alts[0].span(),
+        }
+    }
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            Plus3::Amb(_) => "Amb",
+            _ => "{Regex+ \"|\"}+",
+        }
+    }
+    pub fn origin(&self) -> Option<Origin> {
+        match self {
+            Plus3::Amb(_) => None,
+            _ => Some(Origin::Plus),
+        }
+    }
+    pub fn regexes(&'a self) -> impl Iterator<Item = impl Iterator<Item = &'a Regex<'a>> + 'a> {
+        list_children(self.as_parse_tree())
+            .into_iter()
+            .filter_map(|node| match node {
+                ParseTree::Plus4(r) => Some(r.regexes()),
+                other if other.is_amb() => panic!("Plus_3 is ambiguous"),
+                _ => None,
+            })
+    }
+}
+impl<'a> Plus5<'a> {
+    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
+        ParseTree::Plus5(self)
+    }
+    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
+        match (self, index) {
+            (
+                Plus5::Alt0 {
+                    regex_post_conditions_0,
+                    ..
+                },
+                0,
+            ) => Some(ParseTree::Plus5(regex_post_conditions_0)),
+            (Plus5::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
+            (
+                Plus5::Alt0 {
+                    regex_post_condition_2,
+                    ..
+                },
+                2,
+            ) => Some(ParseTree::RegexPostCondition(regex_post_condition_2)),
+            (Plus5::Alt0 { .. }, _) => None,
+            (
+                Plus5::Alt1 {
+                    regex_post_condition,
+                    ..
+                },
+                0,
+            ) => Some(ParseTree::RegexPostCondition(regex_post_condition)),
+            (Plus5::Alt1 { .. }, _) => None,
+            (Plus5::Amb(alts), _) => alts.get(index).copied(),
+        }
+    }
+    pub(crate) fn child_count(&self) -> usize {
+        match self {
+            Plus5::Alt0 { .. } => 3usize,
+            Plus5::Alt1 { .. } => 1usize,
+            Plus5::Amb(alts) => alts.len(),
+        }
+    }
+    pub fn span(&self) -> Span {
+        match self {
+            Plus5::Alt0 { span, .. } => *span,
+            Plus5::Alt1 { span, .. } => *span,
+            Plus5::Amb(alts) => alts[0].span(),
+        }
+    }
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            Plus5::Amb(_) => "Amb",
+            _ => "RegexPostCondition+",
+        }
+    }
+    pub fn origin(&self) -> Option<Origin> {
+        match self {
+            Plus5::Amb(_) => None,
+            _ => Some(Origin::Plus),
+        }
+    }
+    pub fn regex_post_conditions(&'a self) -> impl Iterator<Item = &'a RegexPostCondition<'a>> {
+        list_children(self.as_parse_tree())
+            .into_iter()
+            .filter_map(|node| match node {
+                ParseTree::RegexPostCondition(r) => Some(r),
+                other if other.is_amb() => panic!("Plus_5 is ambiguous"),
+                _ => None,
+            })
+    }
+}
+impl<'a> Star2<'a> {
+    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
+        ParseTree::Star2(self)
+    }
+    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
+        match (self, index) {
+            (
+                Star2::Alt0 {
+                    regex_post_conditions,
+                    ..
+                },
+                0,
+            ) => Some(ParseTree::Plus5(regex_post_conditions)),
+            (Star2::Alt0 { .. }, _) => None,
+            (Star2::Alt1 { .. }, _) => None,
+            (Star2::Amb(alts), _) => alts.get(index).copied(),
+        }
+    }
+    pub(crate) fn child_count(&self) -> usize {
+        match self {
+            Star2::Alt0 { .. } => 1usize,
+            Star2::Alt1 { .. } => 0usize,
+            Star2::Amb(alts) => alts.len(),
+        }
+    }
+    pub fn span(&self) -> Span {
+        match self {
+            Star2::Alt0 { span, .. } => *span,
+            Star2::Alt1 { span, .. } => *span,
+            Star2::Amb(alts) => alts[0].span(),
+        }
+    }
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            Star2::Amb(_) => "Amb",
+            _ => "RegexPostCondition*",
+        }
+    }
+    pub fn origin(&self) -> Option<Origin> {
+        match self {
+            Star2::Amb(_) => None,
+            _ => Some(Origin::Star),
+        }
+    }
+    pub fn regex_post_conditions(&self) -> impl Iterator<Item = &'a RegexPostCondition<'a>> {
+        let plus = match self {
+            Star2::Alt0 {
+                regex_post_conditions,
+                ..
+            } => Some(*regex_post_conditions),
+            Star2::Alt1 { .. } => None,
+            Star2::Amb(_) => panic!("Star_2 is ambiguous"),
+        };
+        plus.into_iter()
             .flat_map(|plus| plus.regex_post_conditions())
+    }
+}
+impl<'a> Opt4<'a> {
+    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
+        ParseTree::Opt4(self)
+    }
+    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
+        match (self, index) {
+            (Opt4::Alt0 { associativity, .. }, 0) => Some(ParseTree::Associativity(associativity)),
+            (Opt4::Alt0 { .. }, _) => None,
+            (Opt4::Alt1 { .. }, _) => None,
+            (Opt4::Amb(alts), _) => alts.get(index).copied(),
+        }
+    }
+    pub(crate) fn child_count(&self) -> usize {
+        match self {
+            Opt4::Alt0 { .. } => 1usize,
+            Opt4::Alt1 { .. } => 0usize,
+            Opt4::Amb(alts) => alts.len(),
+        }
+    }
+    pub fn span(&self) -> Span {
+        match self {
+            Opt4::Alt0 { span, .. } => *span,
+            Opt4::Alt1 { span, .. } => *span,
+            Opt4::Amb(alts) => alts[0].span(),
+        }
+    }
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            Opt4::Amb(_) => "Amb",
+            _ => "Associativity?",
+        }
+    }
+    pub fn origin(&self) -> Option<Origin> {
+        match self {
+            Opt4::Amb(_) => None,
+            _ => Some(Origin::Opt),
+        }
+    }
+}
+impl<'a> Plus6<'a> {
+    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
+        ParseTree::Plus6(self)
+    }
+    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
+        match (self, index) {
+            (Plus6::Alt0 { alternatives_0, .. }, 0) => Some(ParseTree::Plus6(alternatives_0)),
+            (Plus6::Alt0 { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
+            (Plus6::Alt0 { lit_2, .. }, 2) => Some(ParseTree::Token(*lit_2)),
+            (Plus6::Alt0 { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
+            (Plus6::Alt0 { alternative_4, .. }, 4) => Some(ParseTree::Alternative(alternative_4)),
+            (Plus6::Alt0 { .. }, _) => None,
+            (Plus6::Alt1 { alternative, .. }, 0) => Some(ParseTree::Alternative(alternative)),
+            (Plus6::Alt1 { .. }, _) => None,
+            (Plus6::Amb(alts), _) => alts.get(index).copied(),
+        }
+    }
+    pub(crate) fn child_count(&self) -> usize {
+        match self {
+            Plus6::Alt0 { .. } => 5usize,
+            Plus6::Alt1 { .. } => 1usize,
+            Plus6::Amb(alts) => alts.len(),
+        }
+    }
+    pub fn span(&self) -> Span {
+        match self {
+            Plus6::Alt0 { span, .. } => *span,
+            Plus6::Alt1 { span, .. } => *span,
+            Plus6::Amb(alts) => alts[0].span(),
+        }
+    }
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            Plus6::Amb(_) => "Amb",
+            _ => "{Alternative \"|\"}+",
+        }
+    }
+    pub fn origin(&self) -> Option<Origin> {
+        match self {
+            Plus6::Amb(_) => None,
+            _ => Some(Origin::Plus),
+        }
+    }
+    pub fn alternatives(&'a self) -> impl Iterator<Item = &'a Alternative<'a>> {
+        list_children(self.as_parse_tree())
+            .into_iter()
+            .filter_map(|node| match node {
+                ParseTree::Alternative(r) => Some(r),
+                other if other.is_amb() => panic!("Plus_6 is ambiguous"),
+                _ => None,
+            })
+    }
+}
+impl<'a> Plus7<'a> {
+    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
+        ParseTree::Plus7(self)
+    }
+    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
+        match (self, index) {
+            (Plus7::Alt0 { symbols_0, .. }, 0) => Some(ParseTree::Plus7(symbols_0)),
+            (Plus7::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
+            (Plus7::Alt0 { symbol_2, .. }, 2) => Some(ParseTree::Symbol(symbol_2)),
+            (Plus7::Alt0 { .. }, _) => None,
+            (Plus7::Alt1 { symbol, .. }, 0) => Some(ParseTree::Symbol(symbol)),
+            (Plus7::Alt1 { .. }, _) => None,
+            (Plus7::Amb(alts), _) => alts.get(index).copied(),
+        }
+    }
+    pub(crate) fn child_count(&self) -> usize {
+        match self {
+            Plus7::Alt0 { .. } => 3usize,
+            Plus7::Alt1 { .. } => 1usize,
+            Plus7::Amb(alts) => alts.len(),
+        }
+    }
+    pub fn span(&self) -> Span {
+        match self {
+            Plus7::Alt0 { span, .. } => *span,
+            Plus7::Alt1 { span, .. } => *span,
+            Plus7::Amb(alts) => alts[0].span(),
+        }
+    }
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            Plus7::Amb(_) => "Amb",
+            _ => "Symbol+",
+        }
+    }
+    pub fn origin(&self) -> Option<Origin> {
+        match self {
+            Plus7::Amb(_) => None,
+            _ => Some(Origin::Plus),
+        }
+    }
+    pub fn symbols(&'a self) -> impl Iterator<Item = &'a Symbol<'a>> {
+        list_children(self.as_parse_tree())
+            .into_iter()
+            .filter_map(|node| match node {
+                ParseTree::Symbol(r) => Some(r),
+                other if other.is_amb() => panic!("Plus_7 is ambiguous"),
+                _ => None,
+            })
     }
 }
 impl<'a> Opt5<'a> {
@@ -3775,7 +4032,7 @@ impl<'a> Opt5<'a> {
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Opt5::Alt0 { associativity, .. }, 0) => Some(ParseTree::Associativity(associativity)),
+            (Opt5::Alt0 { label, .. }, 0) => Some(ParseTree::Token(*label)),
             (Opt5::Alt0 { .. }, _) => None,
             (Opt5::Alt1 { .. }, _) => None,
             (Opt5::Amb(alts), _) => alts.get(index).copied(),
@@ -3798,7 +4055,7 @@ impl<'a> Opt5<'a> {
     pub fn display_name(&self) -> &'static str {
         match self {
             Opt5::Amb(_) => "Amb",
-            _ => "Associativity?",
+            _ => "Label?",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -3808,106 +4065,179 @@ impl<'a> Opt5<'a> {
         }
     }
 }
-impl<'a> Plus5<'a> {
+impl<'a> Plus8<'a> {
     pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus5(self)
+        ParseTree::Plus8(self)
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Plus5::Alt0 { alternatives_0, .. }, 0) => Some(ParseTree::Plus5(alternatives_0)),
-            (Plus5::Alt0 { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
-            (Plus5::Alt0 { lit_2, .. }, 2) => Some(ParseTree::Token(*lit_2)),
-            (Plus5::Alt0 { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
-            (Plus5::Alt0 { alternative_4, .. }, 4) => Some(ParseTree::Alternative(alternative_4)),
-            (Plus5::Alt0 { .. }, _) => None,
-            (Plus5::Alt1 { alternative, .. }, 0) => Some(ParseTree::Alternative(alternative)),
-            (Plus5::Alt1 { .. }, _) => None,
-            (Plus5::Amb(alts), _) => alts.get(index).copied(),
+            (Plus8::Alt0 { plus_8, .. }, 0) => Some(ParseTree::Plus8(plus_8)),
+            (Plus8::Alt0 { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
+            (Plus8::Alt0 { lit_2, .. }, 2) => Some(ParseTree::Token(*lit_2)),
+            (Plus8::Alt0 { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
+            (Plus8::Alt0 { symbols, .. }, 4) => Some(ParseTree::Plus7(symbols)),
+            (Plus8::Alt0 { .. }, _) => None,
+            (Plus8::Alt1 { symbols, .. }, 0) => Some(ParseTree::Plus7(symbols)),
+            (Plus8::Alt1 { .. }, _) => None,
+            (Plus8::Amb(alts), _) => alts.get(index).copied(),
         }
     }
     pub(crate) fn child_count(&self) -> usize {
         match self {
-            Plus5::Alt0 { .. } => 5usize,
-            Plus5::Alt1 { .. } => 1usize,
-            Plus5::Amb(alts) => alts.len(),
+            Plus8::Alt0 { .. } => 5usize,
+            Plus8::Alt1 { .. } => 1usize,
+            Plus8::Amb(alts) => alts.len(),
         }
     }
     pub fn span(&self) -> Span {
         match self {
-            Plus5::Alt0 { span, .. } => *span,
-            Plus5::Alt1 { span, .. } => *span,
-            Plus5::Amb(alts) => alts[0].span(),
+            Plus8::Alt0 { span, .. } => *span,
+            Plus8::Alt1 { span, .. } => *span,
+            Plus8::Amb(alts) => alts[0].span(),
         }
     }
     pub fn display_name(&self) -> &'static str {
         match self {
-            Plus5::Amb(_) => "Amb",
-            _ => "{Alternative \"|\"}+",
+            Plus8::Amb(_) => "Amb",
+            _ => "{Symbol+ \"|\"}+",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
         match self {
-            Plus5::Amb(_) => None,
+            Plus8::Amb(_) => None,
             _ => Some(Origin::Plus),
         }
     }
-    pub fn alternatives(&'a self) -> impl Iterator<Item = &'a Alternative<'a>> {
+    pub fn symbols(&'a self) -> impl Iterator<Item = impl Iterator<Item = &'a Symbol<'a>> + 'a> {
         list_children(self.as_parse_tree())
             .into_iter()
             .filter_map(|node| match node {
-                ParseTree::Alternative(r) => Some(r),
-                other if other.is_amb() => panic!("Plus_5 is ambiguous"),
+                ParseTree::Plus7(r) => Some(r.symbols()),
+                other if other.is_amb() => panic!("Plus_8 is ambiguous"),
                 _ => None,
             })
     }
 }
-impl<'a> Plus6<'a> {
+impl<'a> Plus9<'a> {
     pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus6(self)
+        ParseTree::Plus9(self)
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Plus6::Alt0 { symbols_0, .. }, 0) => Some(ParseTree::Plus6(symbols_0)),
-            (Plus6::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
-            (Plus6::Alt0 { symbol_2, .. }, 2) => Some(ParseTree::Symbol(symbol_2)),
-            (Plus6::Alt0 { .. }, _) => None,
-            (Plus6::Alt1 { symbol, .. }, 0) => Some(ParseTree::Symbol(symbol)),
-            (Plus6::Alt1 { .. }, _) => None,
-            (Plus6::Amb(alts), _) => alts.get(index).copied(),
+            (
+                Plus9::Alt0 {
+                    post_conditions_0, ..
+                },
+                0,
+            ) => Some(ParseTree::Plus9(post_conditions_0)),
+            (Plus9::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
+            (
+                Plus9::Alt0 {
+                    post_condition_2, ..
+                },
+                2,
+            ) => Some(ParseTree::PostCondition(post_condition_2)),
+            (Plus9::Alt0 { .. }, _) => None,
+            (Plus9::Alt1 { post_condition, .. }, 0) => {
+                Some(ParseTree::PostCondition(post_condition))
+            }
+            (Plus9::Alt1 { .. }, _) => None,
+            (Plus9::Amb(alts), _) => alts.get(index).copied(),
         }
     }
     pub(crate) fn child_count(&self) -> usize {
         match self {
-            Plus6::Alt0 { .. } => 3usize,
-            Plus6::Alt1 { .. } => 1usize,
-            Plus6::Amb(alts) => alts.len(),
+            Plus9::Alt0 { .. } => 3usize,
+            Plus9::Alt1 { .. } => 1usize,
+            Plus9::Amb(alts) => alts.len(),
         }
     }
     pub fn span(&self) -> Span {
         match self {
-            Plus6::Alt0 { span, .. } => *span,
-            Plus6::Alt1 { span, .. } => *span,
-            Plus6::Amb(alts) => alts[0].span(),
+            Plus9::Alt0 { span, .. } => *span,
+            Plus9::Alt1 { span, .. } => *span,
+            Plus9::Amb(alts) => alts[0].span(),
         }
     }
     pub fn display_name(&self) -> &'static str {
         match self {
-            Plus6::Amb(_) => "Amb",
-            _ => "Symbol+",
+            Plus9::Amb(_) => "Amb",
+            _ => "PostCondition+",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
         match self {
-            Plus6::Amb(_) => None,
+            Plus9::Amb(_) => None,
             _ => Some(Origin::Plus),
         }
     }
-    pub fn symbols(&'a self) -> impl Iterator<Item = &'a Symbol<'a>> {
+    pub fn post_conditions(&'a self) -> impl Iterator<Item = &'a PostCondition<'a>> {
         list_children(self.as_parse_tree())
             .into_iter()
             .filter_map(|node| match node {
-                ParseTree::Symbol(r) => Some(r),
-                other if other.is_amb() => panic!("Plus_6 is ambiguous"),
+                ParseTree::PostCondition(r) => Some(r),
+                other if other.is_amb() => panic!("Plus_9 is ambiguous"),
+                _ => None,
+            })
+    }
+}
+impl<'a> Plus10<'a> {
+    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
+        ParseTree::Plus10(self)
+    }
+    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
+        match (self, index) {
+            (
+                Plus10::Alt0 {
+                    pre_conditions_0, ..
+                },
+                0,
+            ) => Some(ParseTree::Plus10(pre_conditions_0)),
+            (Plus10::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
+            (
+                Plus10::Alt0 {
+                    pre_condition_2, ..
+                },
+                2,
+            ) => Some(ParseTree::PreCondition(pre_condition_2)),
+            (Plus10::Alt0 { .. }, _) => None,
+            (Plus10::Alt1 { pre_condition, .. }, 0) => Some(ParseTree::PreCondition(pre_condition)),
+            (Plus10::Alt1 { .. }, _) => None,
+            (Plus10::Amb(alts), _) => alts.get(index).copied(),
+        }
+    }
+    pub(crate) fn child_count(&self) -> usize {
+        match self {
+            Plus10::Alt0 { .. } => 3usize,
+            Plus10::Alt1 { .. } => 1usize,
+            Plus10::Amb(alts) => alts.len(),
+        }
+    }
+    pub fn span(&self) -> Span {
+        match self {
+            Plus10::Alt0 { span, .. } => *span,
+            Plus10::Alt1 { span, .. } => *span,
+            Plus10::Amb(alts) => alts[0].span(),
+        }
+    }
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            Plus10::Amb(_) => "Amb",
+            _ => "PreCondition+",
+        }
+    }
+    pub fn origin(&self) -> Option<Origin> {
+        match self {
+            Plus10::Amb(_) => None,
+            _ => Some(Origin::Plus),
+        }
+    }
+    pub fn pre_conditions(&'a self) -> impl Iterator<Item = &'a PreCondition<'a>> {
+        list_children(self.as_parse_tree())
+            .into_iter()
+            .filter_map(|node| match node {
+                ParseTree::PreCondition(r) => Some(r),
+                other if other.is_amb() => panic!("Plus_10 is ambiguous"),
                 _ => None,
             })
     }
@@ -3918,7 +4248,7 @@ impl<'a> Opt6<'a> {
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Opt6::Alt0 { label, .. }, 0) => Some(ParseTree::Token(*label)),
+            (Opt6::Alt0 { lit_0, .. }, 0) => Some(ParseTree::Token(*lit_0)),
             (Opt6::Alt0 { .. }, _) => None,
             (Opt6::Alt1 { .. }, _) => None,
             (Opt6::Amb(alts), _) => alts.get(index).copied(),
@@ -3941,7 +4271,7 @@ impl<'a> Opt6<'a> {
     pub fn display_name(&self) -> &'static str {
         match self {
             Opt6::Amb(_) => "Amb",
-            _ => "Label?",
+            _ => "\"!\"?",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -3951,270 +4281,54 @@ impl<'a> Opt6<'a> {
         }
     }
 }
-impl<'a> Plus7<'a> {
+impl<'a> Plus11<'a> {
     pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus7(self)
-    }
-    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
-        match (self, index) {
-            (Plus7::Alt0 { plus_7, .. }, 0) => Some(ParseTree::Plus7(plus_7)),
-            (Plus7::Alt0 { layout_1, .. }, 1) => Some(ParseTree::Layout(layout_1)),
-            (Plus7::Alt0 { lit_2, .. }, 2) => Some(ParseTree::Token(*lit_2)),
-            (Plus7::Alt0 { layout_3, .. }, 3) => Some(ParseTree::Layout(layout_3)),
-            (Plus7::Alt0 { symbols, .. }, 4) => Some(ParseTree::Plus6(symbols)),
-            (Plus7::Alt0 { .. }, _) => None,
-            (Plus7::Alt1 { symbols, .. }, 0) => Some(ParseTree::Plus6(symbols)),
-            (Plus7::Alt1 { .. }, _) => None,
-            (Plus7::Amb(alts), _) => alts.get(index).copied(),
-        }
-    }
-    pub(crate) fn child_count(&self) -> usize {
-        match self {
-            Plus7::Alt0 { .. } => 5usize,
-            Plus7::Alt1 { .. } => 1usize,
-            Plus7::Amb(alts) => alts.len(),
-        }
-    }
-    pub fn span(&self) -> Span {
-        match self {
-            Plus7::Alt0 { span, .. } => *span,
-            Plus7::Alt1 { span, .. } => *span,
-            Plus7::Amb(alts) => alts[0].span(),
-        }
-    }
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            Plus7::Amb(_) => "Amb",
-            _ => "{Symbol+ \"|\"}+",
-        }
-    }
-    pub fn origin(&self) -> Option<Origin> {
-        match self {
-            Plus7::Amb(_) => None,
-            _ => Some(Origin::Plus),
-        }
-    }
-    pub fn symbols(&'a self) -> impl Iterator<Item = impl Iterator<Item = &'a Symbol<'a>> + 'a> {
-        list_children(self.as_parse_tree())
-            .into_iter()
-            .filter_map(|node| match node {
-                ParseTree::Plus6(r) => Some(r.symbols()),
-                other if other.is_amb() => panic!("Plus_7 is ambiguous"),
-                _ => None,
-            })
-    }
-}
-impl<'a> Plus8<'a> {
-    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus8(self)
+        ParseTree::Plus11(self)
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
             (
-                Plus8::Alt0 {
-                    post_conditions_0, ..
-                },
-                0,
-            ) => Some(ParseTree::Plus8(post_conditions_0)),
-            (Plus8::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
-            (
-                Plus8::Alt0 {
-                    post_condition_2, ..
-                },
-                2,
-            ) => Some(ParseTree::PostCondition(post_condition_2)),
-            (Plus8::Alt0 { .. }, _) => None,
-            (Plus8::Alt1 { post_condition, .. }, 0) => {
-                Some(ParseTree::PostCondition(post_condition))
-            }
-            (Plus8::Alt1 { .. }, _) => None,
-            (Plus8::Amb(alts), _) => alts.get(index).copied(),
-        }
-    }
-    pub(crate) fn child_count(&self) -> usize {
-        match self {
-            Plus8::Alt0 { .. } => 3usize,
-            Plus8::Alt1 { .. } => 1usize,
-            Plus8::Amb(alts) => alts.len(),
-        }
-    }
-    pub fn span(&self) -> Span {
-        match self {
-            Plus8::Alt0 { span, .. } => *span,
-            Plus8::Alt1 { span, .. } => *span,
-            Plus8::Amb(alts) => alts[0].span(),
-        }
-    }
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            Plus8::Amb(_) => "Amb",
-            _ => "PostCondition+",
-        }
-    }
-    pub fn origin(&self) -> Option<Origin> {
-        match self {
-            Plus8::Amb(_) => None,
-            _ => Some(Origin::Plus),
-        }
-    }
-    pub fn post_conditions(&'a self) -> impl Iterator<Item = &'a PostCondition<'a>> {
-        list_children(self.as_parse_tree())
-            .into_iter()
-            .filter_map(|node| match node {
-                ParseTree::PostCondition(r) => Some(r),
-                other if other.is_amb() => panic!("Plus_8 is ambiguous"),
-                _ => None,
-            })
-    }
-}
-impl<'a> Plus9<'a> {
-    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus9(self)
-    }
-    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
-        match (self, index) {
-            (
-                Plus9::Alt0 {
-                    pre_conditions_0, ..
-                },
-                0,
-            ) => Some(ParseTree::Plus9(pre_conditions_0)),
-            (Plus9::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
-            (
-                Plus9::Alt0 {
-                    pre_condition_2, ..
-                },
-                2,
-            ) => Some(ParseTree::PreCondition(pre_condition_2)),
-            (Plus9::Alt0 { .. }, _) => None,
-            (Plus9::Alt1 { pre_condition, .. }, 0) => Some(ParseTree::PreCondition(pre_condition)),
-            (Plus9::Alt1 { .. }, _) => None,
-            (Plus9::Amb(alts), _) => alts.get(index).copied(),
-        }
-    }
-    pub(crate) fn child_count(&self) -> usize {
-        match self {
-            Plus9::Alt0 { .. } => 3usize,
-            Plus9::Alt1 { .. } => 1usize,
-            Plus9::Amb(alts) => alts.len(),
-        }
-    }
-    pub fn span(&self) -> Span {
-        match self {
-            Plus9::Alt0 { span, .. } => *span,
-            Plus9::Alt1 { span, .. } => *span,
-            Plus9::Amb(alts) => alts[0].span(),
-        }
-    }
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            Plus9::Amb(_) => "Amb",
-            _ => "PreCondition+",
-        }
-    }
-    pub fn origin(&self) -> Option<Origin> {
-        match self {
-            Plus9::Amb(_) => None,
-            _ => Some(Origin::Plus),
-        }
-    }
-    pub fn pre_conditions(&'a self) -> impl Iterator<Item = &'a PreCondition<'a>> {
-        list_children(self.as_parse_tree())
-            .into_iter()
-            .filter_map(|node| match node {
-                ParseTree::PreCondition(r) => Some(r),
-                other if other.is_amb() => panic!("Plus_9 is ambiguous"),
-                _ => None,
-            })
-    }
-}
-impl<'a> Opt7<'a> {
-    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Opt7(self)
-    }
-    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
-        match (self, index) {
-            (Opt7::Alt0 { lit_0, .. }, 0) => Some(ParseTree::Token(*lit_0)),
-            (Opt7::Alt0 { .. }, _) => None,
-            (Opt7::Alt1 { .. }, _) => None,
-            (Opt7::Amb(alts), _) => alts.get(index).copied(),
-        }
-    }
-    pub(crate) fn child_count(&self) -> usize {
-        match self {
-            Opt7::Alt0 { .. } => 1usize,
-            Opt7::Alt1 { .. } => 0usize,
-            Opt7::Amb(alts) => alts.len(),
-        }
-    }
-    pub fn span(&self) -> Span {
-        match self {
-            Opt7::Alt0 { span, .. } => *span,
-            Opt7::Alt1 { span, .. } => *span,
-            Opt7::Amb(alts) => alts[0].span(),
-        }
-    }
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            Opt7::Amb(_) => "Amb",
-            _ => "\"!\"?",
-        }
-    }
-    pub fn origin(&self) -> Option<Origin> {
-        match self {
-            Opt7::Amb(_) => None,
-            _ => Some(Origin::Opt),
-        }
-    }
-}
-impl<'a> Plus10<'a> {
-    pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus10(self)
-    }
-    pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
-        match (self, index) {
-            (
-                Plus10::Alt0 {
+                Plus11::Alt0 {
                     range_elements_0, ..
                 },
                 0,
-            ) => Some(ParseTree::Plus10(range_elements_0)),
-            (Plus10::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
+            ) => Some(ParseTree::Plus11(range_elements_0)),
+            (Plus11::Alt0 { layout, .. }, 1) => Some(ParseTree::Layout(layout)),
             (
-                Plus10::Alt0 {
+                Plus11::Alt0 {
                     range_element_2, ..
                 },
                 2,
             ) => Some(ParseTree::RangeElement(range_element_2)),
-            (Plus10::Alt0 { .. }, _) => None,
-            (Plus10::Alt1 { range_element, .. }, 0) => Some(ParseTree::RangeElement(range_element)),
-            (Plus10::Alt1 { .. }, _) => None,
-            (Plus10::Amb(alts), _) => alts.get(index).copied(),
+            (Plus11::Alt0 { .. }, _) => None,
+            (Plus11::Alt1 { range_element, .. }, 0) => Some(ParseTree::RangeElement(range_element)),
+            (Plus11::Alt1 { .. }, _) => None,
+            (Plus11::Amb(alts), _) => alts.get(index).copied(),
         }
     }
     pub(crate) fn child_count(&self) -> usize {
         match self {
-            Plus10::Alt0 { .. } => 3usize,
-            Plus10::Alt1 { .. } => 1usize,
-            Plus10::Amb(alts) => alts.len(),
+            Plus11::Alt0 { .. } => 3usize,
+            Plus11::Alt1 { .. } => 1usize,
+            Plus11::Amb(alts) => alts.len(),
         }
     }
     pub fn span(&self) -> Span {
         match self {
-            Plus10::Alt0 { span, .. } => *span,
-            Plus10::Alt1 { span, .. } => *span,
-            Plus10::Amb(alts) => alts[0].span(),
+            Plus11::Alt0 { span, .. } => *span,
+            Plus11::Alt1 { span, .. } => *span,
+            Plus11::Amb(alts) => alts[0].span(),
         }
     }
     pub fn display_name(&self) -> &'static str {
         match self {
-            Plus10::Amb(_) => "Amb",
+            Plus11::Amb(_) => "Amb",
             _ => "RangeElement+",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
         match self {
-            Plus10::Amb(_) => None,
+            Plus11::Amb(_) => None,
             _ => Some(Origin::Plus),
         }
     }
@@ -4223,7 +4337,7 @@ impl<'a> Plus10<'a> {
             .into_iter()
             .filter_map(|node| match node {
                 ParseTree::RangeElement(r) => Some(r),
-                other if other.is_amb() => panic!("Plus_10 is ambiguous"),
+                other if other.is_amb() => panic!("Plus_11 is ambiguous"),
                 _ => None,
             })
     }
@@ -4268,43 +4382,43 @@ impl<'a> Alt0<'a> {
         }
     }
 }
-impl<'a> Plus11<'a> {
+impl<'a> Plus12<'a> {
     pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Plus11(self)
+        ParseTree::Plus12(self)
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Plus11::Alt0 { plus_11, .. }, 0) => Some(ParseTree::Plus11(plus_11)),
-            (Plus11::Alt0 { alt_0, .. }, 1) => Some(ParseTree::Alt0(alt_0)),
-            (Plus11::Alt0 { .. }, _) => None,
-            (Plus11::Alt1 { alt_0, .. }, 0) => Some(ParseTree::Alt0(alt_0)),
-            (Plus11::Alt1 { .. }, _) => None,
-            (Plus11::Amb(alts), _) => alts.get(index).copied(),
+            (Plus12::Alt0 { plus_12, .. }, 0) => Some(ParseTree::Plus12(plus_12)),
+            (Plus12::Alt0 { alt_0, .. }, 1) => Some(ParseTree::Alt0(alt_0)),
+            (Plus12::Alt0 { .. }, _) => None,
+            (Plus12::Alt1 { alt_0, .. }, 0) => Some(ParseTree::Alt0(alt_0)),
+            (Plus12::Alt1 { .. }, _) => None,
+            (Plus12::Amb(alts), _) => alts.get(index).copied(),
         }
     }
     pub(crate) fn child_count(&self) -> usize {
         match self {
-            Plus11::Alt0 { .. } => 2usize,
-            Plus11::Alt1 { .. } => 1usize,
-            Plus11::Amb(alts) => alts.len(),
+            Plus12::Alt0 { .. } => 2usize,
+            Plus12::Alt1 { .. } => 1usize,
+            Plus12::Amb(alts) => alts.len(),
         }
     }
     pub fn span(&self) -> Span {
         match self {
-            Plus11::Alt0 { span, .. } => *span,
-            Plus11::Alt1 { span, .. } => *span,
-            Plus11::Amb(alts) => alts[0].span(),
+            Plus12::Alt0 { span, .. } => *span,
+            Plus12::Alt1 { span, .. } => *span,
+            Plus12::Amb(alts) => alts[0].span(),
         }
     }
     pub fn display_name(&self) -> &'static str {
         match self {
-            Plus11::Amb(_) => "Amb",
+            Plus12::Amb(_) => "Amb",
             _ => "(WS | LineComment)+",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
         match self {
-            Plus11::Amb(_) => None,
+            Plus12::Amb(_) => None,
             _ => Some(Origin::Plus),
         }
     }
@@ -4313,7 +4427,7 @@ impl<'a> Plus11<'a> {
             .into_iter()
             .filter_map(|node| match node {
                 ParseTree::Alt0(Alt0::Alt0 { ws, .. }) => Some(*ws),
-                other if other.is_amb() => panic!("Plus_11 is ambiguous"),
+                other if other.is_amb() => panic!("Plus_12 is ambiguous"),
                 _ => None,
             })
     }
@@ -4322,62 +4436,62 @@ impl<'a> Plus11<'a> {
             .into_iter()
             .filter_map(|node| match node {
                 ParseTree::Alt0(Alt0::Alt1 { line_comment, .. }) => Some(*line_comment),
-                other if other.is_amb() => panic!("Plus_11 is ambiguous"),
+                other if other.is_amb() => panic!("Plus_12 is ambiguous"),
                 _ => None,
             })
     }
 }
-impl<'a> Star2<'a> {
+impl<'a> Star3<'a> {
     pub fn as_parse_tree(&'a self) -> ParseTree<'a> {
-        ParseTree::Star2(self)
+        ParseTree::Star3(self)
     }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match (self, index) {
-            (Star2::Alt0 { plus_11, .. }, 0) => Some(ParseTree::Plus11(plus_11)),
-            (Star2::Alt0 { .. }, _) => None,
-            (Star2::Alt1 { .. }, _) => None,
-            (Star2::Amb(alts), _) => alts.get(index).copied(),
+            (Star3::Alt0 { plus_12, .. }, 0) => Some(ParseTree::Plus12(plus_12)),
+            (Star3::Alt0 { .. }, _) => None,
+            (Star3::Alt1 { .. }, _) => None,
+            (Star3::Amb(alts), _) => alts.get(index).copied(),
         }
     }
     pub(crate) fn child_count(&self) -> usize {
         match self {
-            Star2::Alt0 { .. } => 1usize,
-            Star2::Alt1 { .. } => 0usize,
-            Star2::Amb(alts) => alts.len(),
+            Star3::Alt0 { .. } => 1usize,
+            Star3::Alt1 { .. } => 0usize,
+            Star3::Amb(alts) => alts.len(),
         }
     }
     pub fn span(&self) -> Span {
         match self {
-            Star2::Alt0 { span, .. } => *span,
-            Star2::Alt1 { span, .. } => *span,
-            Star2::Amb(alts) => alts[0].span(),
+            Star3::Alt0 { span, .. } => *span,
+            Star3::Alt1 { span, .. } => *span,
+            Star3::Amb(alts) => alts[0].span(),
         }
     }
     pub fn display_name(&self) -> &'static str {
         match self {
-            Star2::Amb(_) => "Amb",
+            Star3::Amb(_) => "Amb",
             _ => "(WS | LineComment)*",
         }
     }
     pub fn origin(&self) -> Option<Origin> {
         match self {
-            Star2::Amb(_) => None,
+            Star3::Amb(_) => None,
             _ => Some(Origin::Star),
         }
     }
     pub fn wses(&self) -> impl Iterator<Item = Token> {
         let plus = match self {
-            Star2::Alt0 { plus_11, .. } => Some(*plus_11),
-            Star2::Alt1 { .. } => None,
-            Star2::Amb(_) => panic!("Star_2 is ambiguous"),
+            Star3::Alt0 { plus_12, .. } => Some(*plus_12),
+            Star3::Alt1 { .. } => None,
+            Star3::Amb(_) => panic!("Star_3 is ambiguous"),
         };
         plus.into_iter().flat_map(|plus| plus.wses())
     }
     pub fn line_comments(&self) -> impl Iterator<Item = Token> {
         let plus = match self {
-            Star2::Alt0 { plus_11, .. } => Some(*plus_11),
-            Star2::Alt1 { .. } => None,
-            Star2::Amb(_) => panic!("Star_2 is ambiguous"),
+            Star3::Alt0 { plus_12, .. } => Some(*plus_12),
+            Star3::Alt1 { .. } => None,
+            Star3::Amb(_) => panic!("Star_3 is ambiguous"),
         };
         plus.into_iter().flat_map(|plus| plus.line_comments())
     }
@@ -4423,23 +4537,20 @@ impl<'a> OptNode for Opt3<'a> {
     }
 }
 impl<'a> OptNode for Opt4<'a> {
-    type Inner = RegexPreCondition<'a>;
+    type Inner = Associativity<'a>;
     fn value(&self) -> Option<&Self::Inner> {
         match self {
-            Opt4::Alt0 {
-                regex_pre_condition,
-                ..
-            } => Some(regex_pre_condition),
+            Opt4::Alt0 { associativity, .. } => Some(associativity),
             Opt4::Alt1 { .. } => None,
             Opt4::Amb(_) => panic!("unexpected ambiguity in optional node"),
         }
     }
 }
 impl<'a> OptNode for Opt5<'a> {
-    type Inner = Associativity<'a>;
+    type Inner = Token;
     fn value(&self) -> Option<&Self::Inner> {
         match self {
-            Opt5::Alt0 { associativity, .. } => Some(associativity),
+            Opt5::Alt0 { label, .. } => Some(label),
             Opt5::Alt1 { .. } => None,
             Opt5::Amb(_) => panic!("unexpected ambiguity in optional node"),
         }
@@ -4449,19 +4560,9 @@ impl<'a> OptNode for Opt6<'a> {
     type Inner = Token;
     fn value(&self) -> Option<&Self::Inner> {
         match self {
-            Opt6::Alt0 { label, .. } => Some(label),
+            Opt6::Alt0 { lit_0, .. } => Some(lit_0),
             Opt6::Alt1 { .. } => None,
             Opt6::Amb(_) => panic!("unexpected ambiguity in optional node"),
-        }
-    }
-}
-impl<'a> OptNode for Opt7<'a> {
-    type Inner = Token;
-    fn value(&self) -> Option<&Self::Inner> {
-        match self {
-            Opt7::Alt0 { lit_0, .. } => Some(lit_0),
-            Opt7::Alt1 { .. } => None,
-            Opt7::Amb(_) => panic!("unexpected ambiguity in optional node"),
         }
     }
 }
@@ -4750,23 +4851,24 @@ impl<'a> IggyParseTreeBuilder<'a> {
             grammar::PLUS_1 => ParseTree::Plus1(self.arena.alloc(Plus1::Amb(alternatives))),
             grammar::OPT_2 => ParseTree::Opt2(self.arena.alloc(Opt2::Amb(alternatives))),
             grammar::OPT_3 => ParseTree::Opt3(self.arena.alloc(Opt3::Amb(alternatives))),
-            grammar::OPT_4 => ParseTree::Opt4(self.arena.alloc(Opt4::Amb(alternatives))),
-            grammar::PLUS_3 => ParseTree::Plus3(self.arena.alloc(Plus3::Amb(alternatives))),
             grammar::PLUS_2 => ParseTree::Plus2(self.arena.alloc(Plus2::Amb(alternatives))),
-            grammar::PLUS_4 => ParseTree::Plus4(self.arena.alloc(Plus4::Amb(alternatives))),
             grammar::STAR_1 => ParseTree::Star1(self.arena.alloc(Star1::Amb(alternatives))),
-            grammar::OPT_5 => ParseTree::Opt5(self.arena.alloc(Opt5::Amb(alternatives))),
+            grammar::PLUS_4 => ParseTree::Plus4(self.arena.alloc(Plus4::Amb(alternatives))),
+            grammar::PLUS_3 => ParseTree::Plus3(self.arena.alloc(Plus3::Amb(alternatives))),
             grammar::PLUS_5 => ParseTree::Plus5(self.arena.alloc(Plus5::Amb(alternatives))),
+            grammar::STAR_2 => ParseTree::Star2(self.arena.alloc(Star2::Amb(alternatives))),
+            grammar::OPT_4 => ParseTree::Opt4(self.arena.alloc(Opt4::Amb(alternatives))),
             grammar::PLUS_6 => ParseTree::Plus6(self.arena.alloc(Plus6::Amb(alternatives))),
-            grammar::OPT_6 => ParseTree::Opt6(self.arena.alloc(Opt6::Amb(alternatives))),
             grammar::PLUS_7 => ParseTree::Plus7(self.arena.alloc(Plus7::Amb(alternatives))),
+            grammar::OPT_5 => ParseTree::Opt5(self.arena.alloc(Opt5::Amb(alternatives))),
             grammar::PLUS_8 => ParseTree::Plus8(self.arena.alloc(Plus8::Amb(alternatives))),
             grammar::PLUS_9 => ParseTree::Plus9(self.arena.alloc(Plus9::Amb(alternatives))),
-            grammar::OPT_7 => ParseTree::Opt7(self.arena.alloc(Opt7::Amb(alternatives))),
             grammar::PLUS_10 => ParseTree::Plus10(self.arena.alloc(Plus10::Amb(alternatives))),
-            grammar::ALT_0 => ParseTree::Alt0(self.arena.alloc(Alt0::Amb(alternatives))),
+            grammar::OPT_6 => ParseTree::Opt6(self.arena.alloc(Opt6::Amb(alternatives))),
             grammar::PLUS_11 => ParseTree::Plus11(self.arena.alloc(Plus11::Amb(alternatives))),
-            grammar::STAR_2 => ParseTree::Star2(self.arena.alloc(Star2::Amb(alternatives))),
+            grammar::ALT_0 => ParseTree::Alt0(self.arena.alloc(Alt0::Amb(alternatives))),
+            grammar::PLUS_12 => ParseTree::Plus12(self.arena.alloc(Plus12::Amb(alternatives))),
+            grammar::STAR_3 => ParseTree::Star3(self.arena.alloc(Star3::Amb(alternatives))),
             grammar::START_GRAMMAR => self.start_ambiguity_node(grammar::GRAMMAR, alternatives),
             grammar::START_RULE => self.start_ambiguity_node(grammar::RULE, alternatives),
             grammar::START_SYNTAX_RULE => {
@@ -4939,7 +5041,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // RegexRule = layout:"@Layout"? Layout id_annot:"@Identifier"? Layout "@Regex" Layout
-            // Identifier Layout "=" Layout RegexPreCondition? Layout body:{Regex+ "|"}+ Layout
+            // Identifier Layout "=" Layout RegexPreCondition* Layout body:{Regex+ "|"}+ Layout
             // RegexPostCondition*
             SlotId(39) => {
                 let &[
@@ -4947,7 +5049,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                     layout_13,
                     body,
                     layout_11,
-                    regex_pre_condition,
+                    regex_pre_conditions,
                     layout_9,
                     lit_8,
                     layout_7,
@@ -4973,11 +5075,11 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                     layout_7: layout_7.unwrap_layout(),
                     lit_8: lit_8.unwrap_token(),
                     layout_9: layout_9.unwrap_layout(),
-                    regex_pre_condition: regex_pre_condition.unwrap_opt_4(),
+                    regex_pre_conditions: regex_pre_conditions.unwrap_star_1(),
                     layout_11: layout_11.unwrap_layout(),
-                    body: body.unwrap_plus_2(),
+                    body: body.unwrap_plus_3(),
                     layout_13: layout_13.unwrap_layout(),
-                    regex_post_conditions: regex_post_conditions.unwrap_star_1(),
+                    regex_post_conditions: regex_post_conditions.unwrap_star_2(),
                     span,
                 }))
             }
@@ -5065,9 +5167,9 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                     ParseTree::unexpected_node()
                 };
                 ParseTree::PriorityLevel(self.arena.alloc(PriorityLevel::Alt0 {
-                    associativity: associativity.unwrap_opt_5(),
+                    associativity: associativity.unwrap_opt_4(),
                     layout: layout.unwrap_layout(),
-                    alternatives: alternatives.unwrap_plus_5(),
+                    alternatives: alternatives.unwrap_plus_6(),
                     span,
                 }))
             }
@@ -5107,9 +5209,9 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                     ParseTree::unexpected_node()
                 };
                 ParseTree::Alternative(self.arena.alloc(Alternative::Symbols {
-                    symbols: symbols.unwrap_plus_6(),
+                    symbols: symbols.unwrap_plus_7(),
                     layout: layout.unwrap_layout(),
-                    label: label.unwrap_opt_6(),
+                    label: label.unwrap_opt_5(),
                     span,
                 }))
             }
@@ -5123,7 +5225,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                     layout_1: layout_1.unwrap_layout(),
                     lit_2: lit_2.unwrap_token(),
                     layout_3: layout_3.unwrap_layout(),
-                    label: label.unwrap_opt_6(),
+                    label: label.unwrap_opt_5(),
                     span,
                 }))
             }
@@ -5265,7 +5367,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 ParseTree::Regex(self.arena.alloc(Regex::Paren {
                     lit_0: lit_0.unwrap_token(),
                     layout_1: layout_1.unwrap_layout(),
-                    seqs: seqs.unwrap_plus_2(),
+                    seqs: seqs.unwrap_plus_3(),
                     layout_3: layout_3.unwrap_layout(),
                     lit_4: lit_4.unwrap_token(),
                     span,
@@ -5378,11 +5480,11 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                     ParseTree::unexpected_node()
                 };
                 ParseTree::CharClass(self.arena.alloc(CharClass::Alt0 {
-                    neg: neg.unwrap_opt_7(),
+                    neg: neg.unwrap_opt_6(),
                     layout_1: layout_1.unwrap_layout(),
                     lit_2: lit_2.unwrap_token(),
                     layout_3: layout_3.unwrap_layout(),
-                    range_elements: range_elements.unwrap_plus_10(),
+                    range_elements: range_elements.unwrap_plus_11(),
                     layout_5: layout_5.unwrap_layout(),
                     lit_6: lit_6.unwrap_token(),
                     span,
@@ -5424,11 +5526,11 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
             }
             // Layout = (WS | LineComment)*
             SlotId(165) => {
-                let &[star_2] = children else {
+                let &[star_3] = children else {
                     ParseTree::unexpected_node()
                 };
                 ParseTree::Layout(self.arena.alloc(Layout::Alt0 {
-                    star_2: star_2.unwrap_star_2(),
+                    star_3: star_3.unwrap_star_3(),
                     span,
                 }))
             }
@@ -5570,132 +5672,154 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 };
                 ParseTree::Opt3(self.arena.alloc(Opt3::Alt1 { span }))
             }
-            // Opt_4 = RegexPreCondition
-            SlotId(196) => {
+            // Plus_2 = RegexPreCondition+ Layout RegexPreCondition
+            SlotId(198) => {
+                let &[regex_pre_condition_2, layout, regex_pre_conditions_0] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus2(self.arena.alloc(Plus2::Alt0 {
+                    regex_pre_conditions_0: regex_pre_conditions_0.unwrap_plus_2(),
+                    layout: layout.unwrap_layout(),
+                    regex_pre_condition_2: regex_pre_condition_2.unwrap_regex_pre_condition(),
+                    span,
+                }))
+            }
+            // Plus_2 = RegexPreCondition
+            SlotId(200) => {
                 let &[regex_pre_condition] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Opt4(self.arena.alloc(Opt4::Alt0 {
+                ParseTree::Plus2(self.arena.alloc(Plus2::Alt1 {
                     regex_pre_condition: regex_pre_condition.unwrap_regex_pre_condition(),
                     span,
                 }))
             }
-            // Opt_4 =
-            SlotId(197) => {
-                let &[] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Opt4(self.arena.alloc(Opt4::Alt1 { span }))
-            }
-            // Plus_3 = Regex+ Layout Regex
-            SlotId(201) => {
-                let &[regex_2, layout, regexes_0] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Plus3(self.arena.alloc(Plus3::Alt0 {
-                    regexes_0: regexes_0.unwrap_plus_3(),
-                    layout: layout.unwrap_layout(),
-                    regex_2: regex_2.unwrap_regex(),
-                    span,
-                }))
-            }
-            // Plus_3 = Regex
-            SlotId(203) => {
-                let &[regex] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Plus3(self.arena.alloc(Plus3::Alt1 {
-                    regex: regex.unwrap_regex(),
-                    span,
-                }))
-            }
-            // Plus_2 = {Regex+ "|"}+ Layout "|" Layout Regex+
-            SlotId(209) => {
-                let &[regexes, layout_3, lit_2, layout_1, plus_2] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Plus2(self.arena.alloc(Plus2::Alt0 {
-                    plus_2: plus_2.unwrap_plus_2(),
-                    layout_1: layout_1.unwrap_layout(),
-                    lit_2: lit_2.unwrap_token(),
-                    layout_3: layout_3.unwrap_layout(),
-                    regexes: regexes.unwrap_plus_3(),
-                    span,
-                }))
-            }
-            // Plus_2 = Regex+
-            SlotId(211) => {
-                let &[regexes] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Plus2(self.arena.alloc(Plus2::Alt1 {
-                    regexes: regexes.unwrap_plus_3(),
-                    span,
-                }))
-            }
-            // Plus_4 = RegexPostCondition+ Layout RegexPostCondition
-            SlotId(215) => {
-                let &[regex_post_condition_2, layout, regex_post_conditions_0] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Plus4(self.arena.alloc(Plus4::Alt0 {
-                    regex_post_conditions_0: regex_post_conditions_0.unwrap_plus_4(),
-                    layout: layout.unwrap_layout(),
-                    regex_post_condition_2: regex_post_condition_2.unwrap_regex_post_condition(),
-                    span,
-                }))
-            }
-            // Plus_4 = RegexPostCondition
-            SlotId(217) => {
-                let &[regex_post_condition] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Plus4(self.arena.alloc(Plus4::Alt1 {
-                    regex_post_condition: regex_post_condition.unwrap_regex_post_condition(),
-                    span,
-                }))
-            }
-            // Star_1 = RegexPostCondition+
-            SlotId(219) => {
-                let &[regex_post_conditions] = children else {
+            // Star_1 = RegexPreCondition+
+            SlotId(202) => {
+                let &[regex_pre_conditions] = children else {
                     ParseTree::unexpected_node()
                 };
                 ParseTree::Star1(self.arena.alloc(Star1::Alt0 {
-                    regex_post_conditions: regex_post_conditions.unwrap_plus_4(),
+                    regex_pre_conditions: regex_pre_conditions.unwrap_plus_2(),
                     span,
                 }))
             }
             // Star_1 =
-            SlotId(220) => {
+            SlotId(203) => {
                 let &[] = children else {
                     ParseTree::unexpected_node()
                 };
                 ParseTree::Star1(self.arena.alloc(Star1::Alt1 { span }))
             }
-            // Opt_5 = Associativity
-            SlotId(222) => {
+            // Plus_4 = Regex+ Layout Regex
+            SlotId(207) => {
+                let &[regex_2, layout, regexes_0] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus4(self.arena.alloc(Plus4::Alt0 {
+                    regexes_0: regexes_0.unwrap_plus_4(),
+                    layout: layout.unwrap_layout(),
+                    regex_2: regex_2.unwrap_regex(),
+                    span,
+                }))
+            }
+            // Plus_4 = Regex
+            SlotId(209) => {
+                let &[regex] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus4(self.arena.alloc(Plus4::Alt1 {
+                    regex: regex.unwrap_regex(),
+                    span,
+                }))
+            }
+            // Plus_3 = {Regex+ "|"}+ Layout "|" Layout Regex+
+            SlotId(215) => {
+                let &[regexes, layout_3, lit_2, layout_1, plus_3] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus3(self.arena.alloc(Plus3::Alt0 {
+                    plus_3: plus_3.unwrap_plus_3(),
+                    layout_1: layout_1.unwrap_layout(),
+                    lit_2: lit_2.unwrap_token(),
+                    layout_3: layout_3.unwrap_layout(),
+                    regexes: regexes.unwrap_plus_4(),
+                    span,
+                }))
+            }
+            // Plus_3 = Regex+
+            SlotId(217) => {
+                let &[regexes] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus3(self.arena.alloc(Plus3::Alt1 {
+                    regexes: regexes.unwrap_plus_4(),
+                    span,
+                }))
+            }
+            // Plus_5 = RegexPostCondition+ Layout RegexPostCondition
+            SlotId(221) => {
+                let &[regex_post_condition_2, layout, regex_post_conditions_0] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus5(self.arena.alloc(Plus5::Alt0 {
+                    regex_post_conditions_0: regex_post_conditions_0.unwrap_plus_5(),
+                    layout: layout.unwrap_layout(),
+                    regex_post_condition_2: regex_post_condition_2.unwrap_regex_post_condition(),
+                    span,
+                }))
+            }
+            // Plus_5 = RegexPostCondition
+            SlotId(223) => {
+                let &[regex_post_condition] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus5(self.arena.alloc(Plus5::Alt1 {
+                    regex_post_condition: regex_post_condition.unwrap_regex_post_condition(),
+                    span,
+                }))
+            }
+            // Star_2 = RegexPostCondition+
+            SlotId(225) => {
+                let &[regex_post_conditions] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Star2(self.arena.alloc(Star2::Alt0 {
+                    regex_post_conditions: regex_post_conditions.unwrap_plus_5(),
+                    span,
+                }))
+            }
+            // Star_2 =
+            SlotId(226) => {
+                let &[] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Star2(self.arena.alloc(Star2::Alt1 { span }))
+            }
+            // Opt_4 = Associativity
+            SlotId(228) => {
                 let &[associativity] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Opt5(self.arena.alloc(Opt5::Alt0 {
+                ParseTree::Opt4(self.arena.alloc(Opt4::Alt0 {
                     associativity: associativity.unwrap_associativity(),
                     span,
                 }))
             }
-            // Opt_5 =
-            SlotId(223) => {
+            // Opt_4 =
+            SlotId(229) => {
                 let &[] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Opt5(self.arena.alloc(Opt5::Alt1 { span }))
+                ParseTree::Opt4(self.arena.alloc(Opt4::Alt1 { span }))
             }
-            // Plus_5 = {Alternative "|"}+ Layout "|" Layout Alternative
-            SlotId(229) => {
+            // Plus_6 = {Alternative "|"}+ Layout "|" Layout Alternative
+            SlotId(235) => {
                 let &[alternative_4, layout_3, lit_2, layout_1, alternatives_0] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus5(self.arena.alloc(Plus5::Alt0 {
-                    alternatives_0: alternatives_0.unwrap_plus_5(),
+                ParseTree::Plus6(self.arena.alloc(Plus6::Alt0 {
+                    alternatives_0: alternatives_0.unwrap_plus_6(),
                     layout_1: layout_1.unwrap_layout(),
                     lit_2: lit_2.unwrap_token(),
                     layout_3: layout_3.unwrap_layout(),
@@ -5703,164 +5827,164 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                     span,
                 }))
             }
-            // Plus_5 = Alternative
-            SlotId(231) => {
+            // Plus_6 = Alternative
+            SlotId(237) => {
                 let &[alternative] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus5(self.arena.alloc(Plus5::Alt1 {
+                ParseTree::Plus6(self.arena.alloc(Plus6::Alt1 {
                     alternative: alternative.unwrap_alternative(),
                     span,
                 }))
             }
-            // Plus_6 = Symbol+ Layout Symbol
-            SlotId(235) => {
+            // Plus_7 = Symbol+ Layout Symbol
+            SlotId(241) => {
                 let &[symbol_2, layout, symbols_0] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus6(self.arena.alloc(Plus6::Alt0 {
-                    symbols_0: symbols_0.unwrap_plus_6(),
+                ParseTree::Plus7(self.arena.alloc(Plus7::Alt0 {
+                    symbols_0: symbols_0.unwrap_plus_7(),
                     layout: layout.unwrap_layout(),
                     symbol_2: symbol_2.unwrap_symbol(),
                     span,
                 }))
             }
-            // Plus_6 = Symbol
-            SlotId(237) => {
+            // Plus_7 = Symbol
+            SlotId(243) => {
                 let &[symbol] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus6(self.arena.alloc(Plus6::Alt1 {
+                ParseTree::Plus7(self.arena.alloc(Plus7::Alt1 {
                     symbol: symbol.unwrap_symbol(),
                     span,
                 }))
             }
-            // Opt_6 = Label
-            SlotId(239) => {
+            // Opt_5 = Label
+            SlotId(245) => {
                 let &[label] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Opt6(self.arena.alloc(Opt6::Alt0 {
+                ParseTree::Opt5(self.arena.alloc(Opt5::Alt0 {
                     label: label.unwrap_token(),
                     span,
                 }))
             }
-            // Opt_6 =
-            SlotId(240) => {
+            // Opt_5 =
+            SlotId(246) => {
                 let &[] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Opt6(self.arena.alloc(Opt6::Alt1 { span }))
+                ParseTree::Opt5(self.arena.alloc(Opt5::Alt1 { span }))
             }
-            // Plus_7 = {Symbol+ "|"}+ Layout "|" Layout Symbol+
-            SlotId(246) => {
-                let &[symbols, layout_3, lit_2, layout_1, plus_7] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Plus7(self.arena.alloc(Plus7::Alt0 {
-                    plus_7: plus_7.unwrap_plus_7(),
-                    layout_1: layout_1.unwrap_layout(),
-                    lit_2: lit_2.unwrap_token(),
-                    layout_3: layout_3.unwrap_layout(),
-                    symbols: symbols.unwrap_plus_6(),
-                    span,
-                }))
-            }
-            // Plus_7 = Symbol+
-            SlotId(248) => {
-                let &[symbols] = children else {
-                    ParseTree::unexpected_node()
-                };
-                ParseTree::Plus7(self.arena.alloc(Plus7::Alt1 {
-                    symbols: symbols.unwrap_plus_6(),
-                    span,
-                }))
-            }
-            // Plus_8 = PostCondition+ Layout PostCondition
+            // Plus_8 = {Symbol+ "|"}+ Layout "|" Layout Symbol+
             SlotId(252) => {
-                let &[post_condition_2, layout, post_conditions_0] = children else {
+                let &[symbols, layout_3, lit_2, layout_1, plus_8] = children else {
                     ParseTree::unexpected_node()
                 };
                 ParseTree::Plus8(self.arena.alloc(Plus8::Alt0 {
-                    post_conditions_0: post_conditions_0.unwrap_plus_8(),
+                    plus_8: plus_8.unwrap_plus_8(),
+                    layout_1: layout_1.unwrap_layout(),
+                    lit_2: lit_2.unwrap_token(),
+                    layout_3: layout_3.unwrap_layout(),
+                    symbols: symbols.unwrap_plus_7(),
+                    span,
+                }))
+            }
+            // Plus_8 = Symbol+
+            SlotId(254) => {
+                let &[symbols] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus8(self.arena.alloc(Plus8::Alt1 {
+                    symbols: symbols.unwrap_plus_7(),
+                    span,
+                }))
+            }
+            // Plus_9 = PostCondition+ Layout PostCondition
+            SlotId(258) => {
+                let &[post_condition_2, layout, post_conditions_0] = children else {
+                    ParseTree::unexpected_node()
+                };
+                ParseTree::Plus9(self.arena.alloc(Plus9::Alt0 {
+                    post_conditions_0: post_conditions_0.unwrap_plus_9(),
                     layout: layout.unwrap_layout(),
                     post_condition_2: post_condition_2.unwrap_post_condition(),
                     span,
                 }))
             }
-            // Plus_8 = PostCondition
-            SlotId(254) => {
+            // Plus_9 = PostCondition
+            SlotId(260) => {
                 let &[post_condition] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus8(self.arena.alloc(Plus8::Alt1 {
+                ParseTree::Plus9(self.arena.alloc(Plus9::Alt1 {
                     post_condition: post_condition.unwrap_post_condition(),
                     span,
                 }))
             }
-            // Plus_9 = PreCondition+ Layout PreCondition
-            SlotId(258) => {
+            // Plus_10 = PreCondition+ Layout PreCondition
+            SlotId(264) => {
                 let &[pre_condition_2, layout, pre_conditions_0] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus9(self.arena.alloc(Plus9::Alt0 {
-                    pre_conditions_0: pre_conditions_0.unwrap_plus_9(),
+                ParseTree::Plus10(self.arena.alloc(Plus10::Alt0 {
+                    pre_conditions_0: pre_conditions_0.unwrap_plus_10(),
                     layout: layout.unwrap_layout(),
                     pre_condition_2: pre_condition_2.unwrap_pre_condition(),
                     span,
                 }))
             }
-            // Plus_9 = PreCondition
-            SlotId(260) => {
+            // Plus_10 = PreCondition
+            SlotId(266) => {
                 let &[pre_condition] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus9(self.arena.alloc(Plus9::Alt1 {
+                ParseTree::Plus10(self.arena.alloc(Plus10::Alt1 {
                     pre_condition: pre_condition.unwrap_pre_condition(),
                     span,
                 }))
             }
-            // Opt_7 = "!"
-            SlotId(262) => {
+            // Opt_6 = "!"
+            SlotId(268) => {
                 let &[lit_0] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Opt7(self.arena.alloc(Opt7::Alt0 {
+                ParseTree::Opt6(self.arena.alloc(Opt6::Alt0 {
                     lit_0: lit_0.unwrap_token(),
                     span,
                 }))
             }
-            // Opt_7 =
-            SlotId(263) => {
+            // Opt_6 =
+            SlotId(269) => {
                 let &[] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Opt7(self.arena.alloc(Opt7::Alt1 { span }))
+                ParseTree::Opt6(self.arena.alloc(Opt6::Alt1 { span }))
             }
-            // Plus_10 = RangeElement+ Layout RangeElement
-            SlotId(267) => {
+            // Plus_11 = RangeElement+ Layout RangeElement
+            SlotId(273) => {
                 let &[range_element_2, layout, range_elements_0] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus10(self.arena.alloc(Plus10::Alt0 {
-                    range_elements_0: range_elements_0.unwrap_plus_10(),
+                ParseTree::Plus11(self.arena.alloc(Plus11::Alt0 {
+                    range_elements_0: range_elements_0.unwrap_plus_11(),
                     layout: layout.unwrap_layout(),
                     range_element_2: range_element_2.unwrap_range_element(),
                     span,
                 }))
             }
-            // Plus_10 = RangeElement
-            SlotId(269) => {
+            // Plus_11 = RangeElement
+            SlotId(275) => {
                 let &[range_element] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus10(self.arena.alloc(Plus10::Alt1 {
+                ParseTree::Plus11(self.arena.alloc(Plus11::Alt1 {
                     range_element: range_element.unwrap_range_element(),
                     span,
                 }))
             }
             // Alt_0 = WS
-            SlotId(271) => {
+            SlotId(277) => {
                 let &[ws] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -5870,7 +5994,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // Alt_0 = LineComment
-            SlotId(273) => {
+            SlotId(279) => {
                 let &[line_comment] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -5879,46 +6003,46 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                     span,
                 }))
             }
-            // Plus_11 = (WS | LineComment)+ (WS | LineComment)
-            SlotId(276) => {
-                let &[alt_0, plus_11] = children else {
+            // Plus_12 = (WS | LineComment)+ (WS | LineComment)
+            SlotId(282) => {
+                let &[alt_0, plus_12] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus11(self.arena.alloc(Plus11::Alt0 {
-                    plus_11: plus_11.unwrap_plus_11(),
+                ParseTree::Plus12(self.arena.alloc(Plus12::Alt0 {
+                    plus_12: plus_12.unwrap_plus_12(),
                     alt_0: alt_0.unwrap_alt_0(),
                     span,
                 }))
             }
-            // Plus_11 = (WS | LineComment)
-            SlotId(278) => {
+            // Plus_12 = (WS | LineComment)
+            SlotId(284) => {
                 let &[alt_0] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Plus11(self.arena.alloc(Plus11::Alt1 {
+                ParseTree::Plus12(self.arena.alloc(Plus12::Alt1 {
                     alt_0: alt_0.unwrap_alt_0(),
                     span,
                 }))
             }
-            // Star_2 = (WS | LineComment)+
-            SlotId(280) => {
-                let &[plus_11] = children else {
+            // Star_3 = (WS | LineComment)+
+            SlotId(286) => {
+                let &[plus_12] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Star2(self.arena.alloc(Star2::Alt0 {
-                    plus_11: plus_11.unwrap_plus_11(),
+                ParseTree::Star3(self.arena.alloc(Star3::Alt0 {
+                    plus_12: plus_12.unwrap_plus_12(),
                     span,
                 }))
             }
-            // Star_2 =
-            SlotId(281) => {
+            // Star_3 =
+            SlotId(287) => {
                 let &[] = children else {
                     ParseTree::unexpected_node()
                 };
-                ParseTree::Star2(self.arena.alloc(Star2::Alt1 { span }))
+                ParseTree::Star3(self.arena.alloc(Star3::Alt1 { span }))
             }
             // Symbol = Identifier #Identifier
-            SlotId(374) => {
+            SlotId(380) => {
                 let &[identifier] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -5928,21 +6052,21 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // Symbol = "(" Layout seqs:{Symbol+ "|"}+ Layout ")" #Paren
-            SlotId(381) => {
+            SlotId(387) => {
                 let &[lit_4, layout_3, seqs, layout_1, lit_0] = children else {
                     ParseTree::unexpected_node()
                 };
                 ParseTree::Symbol(self.arena.alloc(Symbol::Paren {
                     lit_0: lit_0.unwrap_token(),
                     layout_1: layout_1.unwrap_layout(),
-                    seqs: seqs.unwrap_plus_7(),
+                    seqs: seqs.unwrap_plus_8(),
                     layout_3: layout_3.unwrap_layout(),
                     lit_4: lit_4.unwrap_token(),
                     span,
                 }))
             }
             // Symbol = Literal #Literal
-            SlotId(384) => {
+            SlotId(390) => {
                 let &[literal] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -5952,7 +6076,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // Symbol = "{" Layout symbol:Symbol Layout sep:Symbol Layout "}" Layout "*" #StarSep
-            SlotId(395) => {
+            SlotId(401) => {
                 let &[
                     lit_8,
                     layout_7,
@@ -5981,7 +6105,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // Symbol = "{" Layout symbol:Symbol Layout sep:Symbol Layout "}" Layout "+" #PlusSep
-            SlotId(406) => {
+            SlotId(412) => {
                 let &[
                     lit_8,
                     layout_7,
@@ -6010,7 +6134,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // Symbol = Symbol Layout "*" #Star
-            SlotId(413) => {
+            SlotId(419) => {
                 let &[lit_2, layout, symbol] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -6022,7 +6146,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // Symbol = Symbol Layout "+" #Plus
-            SlotId(420) => {
+            SlotId(426) => {
                 let &[lit_2, layout, symbol] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -6034,7 +6158,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // Symbol = Symbol Layout "?" #Opt
-            SlotId(427) => {
+            SlotId(433) => {
                 let &[lit_2, layout, symbol] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -6046,31 +6170,31 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // Symbol = Symbol Layout conditions:PostCondition+ #PostCondition
-            SlotId(435) => {
+            SlotId(441) => {
                 let &[conditions, layout, symbol] = children else {
                     ParseTree::unexpected_node()
                 };
                 ParseTree::Symbol(self.arena.alloc(Symbol::PostCondition {
                     symbol: symbol.unwrap_symbol(),
                     layout: layout.unwrap_layout(),
-                    conditions: conditions.unwrap_plus_8(),
+                    conditions: conditions.unwrap_plus_9(),
                     span,
                 }))
             }
             // Symbol = conditions:PreCondition+ Layout Symbol #PreCondition
-            SlotId(441) => {
+            SlotId(447) => {
                 let &[symbol, layout, conditions] = children else {
                     ParseTree::unexpected_node()
                 };
                 ParseTree::Symbol(self.arena.alloc(Symbol::PreCondition {
-                    conditions: conditions.unwrap_plus_9(),
+                    conditions: conditions.unwrap_plus_10(),
                     layout: layout.unwrap_layout(),
                     symbol: symbol.unwrap_symbol(),
                     span,
                 }))
             }
             // Symbol = label:Identifier Layout ":" Layout Symbol #Labeled
-            SlotId(448) => {
+            SlotId(454) => {
                 let &[symbol, layout_3, lit_2, layout_1, label] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -6084,10 +6208,10 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // The start nonterminals with layout
-            SlotId(285) | SlotId(289) | SlotId(293) | SlotId(297) | SlotId(301) | SlotId(305)
-            | SlotId(309) | SlotId(313) | SlotId(317) | SlotId(321) | SlotId(325) | SlotId(329)
-            | SlotId(333) | SlotId(337) | SlotId(341) | SlotId(345) | SlotId(349) | SlotId(353)
-            | SlotId(357) | SlotId(361) | SlotId(365) | SlotId(369) => {
+            SlotId(291) | SlotId(295) | SlotId(299) | SlotId(303) | SlotId(307) | SlotId(311)
+            | SlotId(315) | SlotId(319) | SlotId(323) | SlotId(327) | SlotId(331) | SlotId(335)
+            | SlotId(339) | SlotId(343) | SlotId(347) | SlotId(351) | SlotId(355) | SlotId(359)
+            | SlotId(363) | SlotId(367) | SlotId(371) | SlotId(375) => {
                 let &[after, node, before] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -6099,7 +6223,7 @@ impl<'a> parse_tree::ParseTreeBuilder<ParseTree<'a>> for IggyParseTreeBuilder<'a
                 }))
             }
             // The start nonterminals without layout
-            SlotId(371) => {
+            SlotId(377) => {
                 let &[node] = children else {
                     ParseTree::unexpected_node()
                 };
@@ -6202,27 +6326,30 @@ pub fn create_parse_tree<'a>(
         grammar::PLUS_1 => ParseTree::Plus1(visit_sppf(root_id, parser, builder).unwrap_plus_1()),
         grammar::OPT_2 => ParseTree::Opt2(visit_sppf(root_id, parser, builder).unwrap_opt_2()),
         grammar::OPT_3 => ParseTree::Opt3(visit_sppf(root_id, parser, builder).unwrap_opt_3()),
-        grammar::OPT_4 => ParseTree::Opt4(visit_sppf(root_id, parser, builder).unwrap_opt_4()),
-        grammar::PLUS_3 => ParseTree::Plus3(visit_sppf(root_id, parser, builder).unwrap_plus_3()),
         grammar::PLUS_2 => ParseTree::Plus2(visit_sppf(root_id, parser, builder).unwrap_plus_2()),
-        grammar::PLUS_4 => ParseTree::Plus4(visit_sppf(root_id, parser, builder).unwrap_plus_4()),
         grammar::STAR_1 => ParseTree::Star1(visit_sppf(root_id, parser, builder).unwrap_star_1()),
-        grammar::OPT_5 => ParseTree::Opt5(visit_sppf(root_id, parser, builder).unwrap_opt_5()),
+        grammar::PLUS_4 => ParseTree::Plus4(visit_sppf(root_id, parser, builder).unwrap_plus_4()),
+        grammar::PLUS_3 => ParseTree::Plus3(visit_sppf(root_id, parser, builder).unwrap_plus_3()),
         grammar::PLUS_5 => ParseTree::Plus5(visit_sppf(root_id, parser, builder).unwrap_plus_5()),
+        grammar::STAR_2 => ParseTree::Star2(visit_sppf(root_id, parser, builder).unwrap_star_2()),
+        grammar::OPT_4 => ParseTree::Opt4(visit_sppf(root_id, parser, builder).unwrap_opt_4()),
         grammar::PLUS_6 => ParseTree::Plus6(visit_sppf(root_id, parser, builder).unwrap_plus_6()),
-        grammar::OPT_6 => ParseTree::Opt6(visit_sppf(root_id, parser, builder).unwrap_opt_6()),
         grammar::PLUS_7 => ParseTree::Plus7(visit_sppf(root_id, parser, builder).unwrap_plus_7()),
+        grammar::OPT_5 => ParseTree::Opt5(visit_sppf(root_id, parser, builder).unwrap_opt_5()),
         grammar::PLUS_8 => ParseTree::Plus8(visit_sppf(root_id, parser, builder).unwrap_plus_8()),
         grammar::PLUS_9 => ParseTree::Plus9(visit_sppf(root_id, parser, builder).unwrap_plus_9()),
-        grammar::OPT_7 => ParseTree::Opt7(visit_sppf(root_id, parser, builder).unwrap_opt_7()),
         grammar::PLUS_10 => {
             ParseTree::Plus10(visit_sppf(root_id, parser, builder).unwrap_plus_10())
         }
-        grammar::ALT_0 => ParseTree::Alt0(visit_sppf(root_id, parser, builder).unwrap_alt_0()),
+        grammar::OPT_6 => ParseTree::Opt6(visit_sppf(root_id, parser, builder).unwrap_opt_6()),
         grammar::PLUS_11 => {
             ParseTree::Plus11(visit_sppf(root_id, parser, builder).unwrap_plus_11())
         }
-        grammar::STAR_2 => ParseTree::Star2(visit_sppf(root_id, parser, builder).unwrap_star_2()),
+        grammar::ALT_0 => ParseTree::Alt0(visit_sppf(root_id, parser, builder).unwrap_alt_0()),
+        grammar::PLUS_12 => {
+            ParseTree::Plus12(visit_sppf(root_id, parser, builder).unwrap_plus_12())
+        }
+        grammar::STAR_3 => ParseTree::Star3(visit_sppf(root_id, parser, builder).unwrap_star_3()),
         grammar::START_GRAMMAR
         | grammar::START_RULE
         | grammar::START_SYNTAX_RULE

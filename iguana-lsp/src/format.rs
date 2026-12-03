@@ -737,13 +737,12 @@ impl<'a> Formatter<'a> {
             .map(|group| group.collect::<Vec<_>>())
             .collect();
 
-        let pre_prefix = rule.regex_pre_condition().value().map(|pre| {
-            let mut s = String::new();
-            self.format_regex_operand(&mut s, pre.regex_operand());
-            s.push_str(" !<< ");
-            s
-        });
-        let pre_str = pre_prefix.as_deref().unwrap_or("");
+        let mut pre_prefix = String::new();
+        for pre in rule.regex_pre_conditions().regex_pre_conditions() {
+            self.format_regex_operand(&mut pre_prefix, pre.regex_operand());
+            pre_prefix.push_str(" !<< ");
+        }
+        let pre_str = pre_prefix.as_str();
         let postcond = self.postconditions_to_string(rule);
         let name_span = rule.identifier().span();
         let name = self.input.text(name_span);
@@ -947,15 +946,15 @@ fn collect_priority_level_separators(priority_levels: &Plus1<'_>, separators: &m
     }
 }
 
-fn alternative_separators(alternatives: &Plus5<'_>) -> Vec<Span> {
+fn alternative_separators(alternatives: &Plus6<'_>) -> Vec<Span> {
     let mut separators = Vec::new();
     collect_alternative_separators(alternatives, &mut separators);
     separators
 }
 
-fn collect_alternative_separators(alternatives: &Plus5<'_>, separators: &mut Vec<Span>) {
+fn collect_alternative_separators(alternatives: &Plus6<'_>, separators: &mut Vec<Span>) {
     match alternatives {
-        Plus5::Alt0 {
+        Plus6::Alt0 {
             alternatives_0,
             lit_2,
             ..
@@ -963,8 +962,8 @@ fn collect_alternative_separators(alternatives: &Plus5<'_>, separators: &mut Vec
             collect_alternative_separators(alternatives_0, separators);
             separators.push(lit_2.span());
         }
-        Plus5::Alt1 { .. } => {}
-        Plus5::Amb(_) => unreachable!("ambiguous trees are rejected before this point"),
+        Plus6::Alt1 { .. } => {}
+        Plus6::Amb(_) => unreachable!("ambiguous trees are rejected before this point"),
     }
 }
 
@@ -1113,6 +1112,16 @@ S
         assert_eq!(
             formatted,
             "grammar T\n\nS\n  = \"+\" !<< A \\ s\"Do\" !>> \"+\" !>>> i\"else\"\n\n@Regex\nA = \"a\"\n"
+        );
+    }
+
+    #[test]
+    fn test_lexical_precede_restriction_list() {
+        let input = "grammar T\n\nS\n  = A\n\n@Regex\nA = 'x'  !<<  [ 0-9 ]  !<<  \"a\"\n";
+        let formatted = format_source(input).unwrap();
+        assert_eq!(
+            formatted,
+            "grammar T\n\nS\n  = A\n\n@Regex\nA = 'x' !<< [0-9] !<< \"a\"\n"
         );
     }
 

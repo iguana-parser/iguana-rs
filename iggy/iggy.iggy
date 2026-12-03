@@ -16,7 +16,7 @@ Annotation
 
 RegexRule
   = layout:"@Layout"? id_annot:"@Identifier"? "@Regex" Identifier "="
-      RegexPreCondition? body:{ Regex+ "|" }+ RegexPostCondition*
+      RegexPreCondition* body:{ Regex+ "|" }+ RegexPostCondition*
 
 RegexPreCondition
   = RegexOperand "!<<"

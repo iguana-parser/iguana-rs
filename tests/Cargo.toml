@@ -5,6 +5,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "lexical_precede_list",
     "ll1_list_follow_restriction",
     "ll1_list_no_layout_caller",
     "ll1_list_nullable_element",

@@ -312,7 +312,7 @@ fn lexical_restrictions(rule: &LexicalRule) -> Vec<(RestrictionKind, &Regex)> {
     for operand in &rule.follow_restriction {
         restrictions.push((RestrictionKind::Follow, operand));
     }
-    if let Some(operand) = &rule.precede_restriction {
+    for operand in &rule.precede_restriction {
         restrictions.push((RestrictionKind::Precede, operand));
     }
     restrictions
@@ -616,13 +616,13 @@ fn check_precede_operands_are_single_characters<'a>(
         }
     });
     for rule in &grammar_def.lexical_rules {
-        if let Some(operand) = &rule.precede_restriction
-            && !matches_single_characters(operand, grammar_def, &mut FxHashSet::default())
-        {
-            errors.push(GrammarError {
-                message: MESSAGE.to_string(),
-                span: spans.restriction_regex(operand).span,
-            });
+        for operand in &rule.precede_restriction {
+            if !matches_single_characters(operand, grammar_def, &mut FxHashSet::default()) {
+                errors.push(GrammarError {
+                    message: MESSAGE.to_string(),
+                    span: spans.restriction_regex(operand).span,
+                });
+            }
         }
     }
 }

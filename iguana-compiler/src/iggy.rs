@@ -416,8 +416,8 @@ fn convert_regex_rule(
         };
         list.push(convert_regex_operand(operand, input, ignore_case));
     }
-    if let Some(condition) = rule.regex_pre_condition().value() {
-        lexical_rule.precede_restriction = Some(convert_regex_operand(
+    for condition in rule.regex_pre_conditions().regex_pre_conditions() {
+        lexical_rule.precede_restriction.push(convert_regex_operand(
             condition.regex_operand(),
             input,
             ignore_case,
@@ -1156,11 +1156,17 @@ S = "a"
             @Regex Id = L !<< [a-z]+
             @Regex L = [a-z]+
             "#;
+        let lexical_second_operand = r#"
+            grammar g
+            S = Id
+            @Regex Id = 'x' !<< "ab" !<< [a-z]+
+            "#;
         for (source, operand) in [
             (syntax_literal, r#""ab""#),
             (syntax_rule_name, "Ab"),
             (lexical_literal, r#""ab""#),
             (lexical_rule_name, "L"),
+            (lexical_second_operand, r#""ab""#),
         ] {
             let errors = parse_grammar(source).expect_err(source);
             assert_eq!(
@@ -1249,12 +1255,31 @@ S = "a"
     }
 
     #[test]
+    fn test_a_lexical_rule_has_several_precede_restrictions() {
+        let grammar = parse_unvalidated(r#"grammar g S = Kw @Regex Kw = 'a' !<< [0-9] !<< "if""#);
+        let rule = &grammar.lexical_rules[0];
+        assert_eq!(
+            rule.precede_restriction,
+            [
+                Regex::Char('a'),
+                Regex::char_class(
+                    vec![CharRange {
+                        start: '0',
+                        end: '9'
+                    }],
+                    false
+                ),
+            ]
+        );
+    }
+
+    #[test]
     fn test_lexical_operands_convert_like_regexes() {
         let grammar = parse_unvalidated(
             r#"@IgnoreCase grammar g S = Kw @Regex Kw = 'a' !<< "if" \ s"If" !>> [0-9] !>> 'x'"#,
         );
         let rule = &grammar.lexical_rules[0];
-        assert_eq!(rule.precede_restriction, Some(Regex::ignore_case_char('a')));
+        assert_eq!(rule.precede_restriction, [Regex::ignore_case_char('a')]);
         assert_eq!(rule.except, [Regex::exact_literal("If")]);
         assert_eq!(
             rule.follow_restriction,

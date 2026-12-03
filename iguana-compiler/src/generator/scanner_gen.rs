@@ -820,14 +820,18 @@ impl<'a> ScannerGen<'a> {
             })
             .collect();
 
-        let precede_restriction_check = rule.precede_restriction.as_ref().map(|restriction| {
-            let restriction_fn = self.restriction_fn(restriction.identifier(), "Precede");
-            quote! {
-                if input_index > 0 && self.#restriction_fn(input_index - 1).is_some() {
-                    return None;
+        let precede_restriction_checks: Vec<_> = rule
+            .precede_restriction
+            .iter()
+            .map(|restriction| {
+                let restriction_fn = self.restriction_fn(restriction.identifier(), "Precede");
+                quote! {
+                    if input_index > 0 && self.#restriction_fn(input_index - 1).is_some() {
+                        return None;
+                    }
                 }
-            }
-        });
+            })
+            .collect();
 
         let comment = rule.to_string();
         let body = if except_checks.is_empty() && follow_restriction_checks.is_empty() {
@@ -843,7 +847,7 @@ impl<'a> ScannerGen<'a> {
         quote! {
             #[comment = #comment]
             pub fn #fn_name(&self, input_index: u32) -> Option<u32> {
-                #precede_restriction_check
+                #(#precede_restriction_checks)*
                 #body
             }
         }

@@ -1,0 +1,16 @@
+grammar LexicalPrecedeList
+
+S = Prefix? Go
+  | Prefix? Stop
+
+@Regex
+Prefix = [0-9+\-]
+
+@Regex
+Go = '-' !<< [0-9] !<< "go"
+
+@Regex
+Stop = '+' !<< Halt
+
+@Regex
+Halt = [0-9] !<< "stop"

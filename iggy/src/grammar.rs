@@ -36,47 +36,48 @@ pub const OPT_1: NonterminalId = NonterminalId(25);
 pub const PLUS_1: NonterminalId = NonterminalId(26);
 pub const OPT_2: NonterminalId = NonterminalId(27);
 pub const OPT_3: NonterminalId = NonterminalId(28);
-pub const OPT_4: NonterminalId = NonterminalId(29);
-pub const PLUS_3: NonterminalId = NonterminalId(30);
-pub const PLUS_2: NonterminalId = NonterminalId(31);
-pub const PLUS_4: NonterminalId = NonterminalId(32);
-pub const STAR_1: NonterminalId = NonterminalId(33);
-pub const OPT_5: NonterminalId = NonterminalId(34);
-pub const PLUS_5: NonterminalId = NonterminalId(35);
+pub const PLUS_2: NonterminalId = NonterminalId(29);
+pub const STAR_1: NonterminalId = NonterminalId(30);
+pub const PLUS_4: NonterminalId = NonterminalId(31);
+pub const PLUS_3: NonterminalId = NonterminalId(32);
+pub const PLUS_5: NonterminalId = NonterminalId(33);
+pub const STAR_2: NonterminalId = NonterminalId(34);
+pub const OPT_4: NonterminalId = NonterminalId(35);
 pub const PLUS_6: NonterminalId = NonterminalId(36);
-pub const OPT_6: NonterminalId = NonterminalId(37);
-pub const PLUS_7: NonterminalId = NonterminalId(38);
+pub const PLUS_7: NonterminalId = NonterminalId(37);
+pub const OPT_5: NonterminalId = NonterminalId(38);
 pub const PLUS_8: NonterminalId = NonterminalId(39);
 pub const PLUS_9: NonterminalId = NonterminalId(40);
-pub const OPT_7: NonterminalId = NonterminalId(41);
-pub const PLUS_10: NonterminalId = NonterminalId(42);
-pub const ALT_0: NonterminalId = NonterminalId(43);
-pub const PLUS_11: NonterminalId = NonterminalId(44);
-pub const STAR_2: NonterminalId = NonterminalId(45);
-pub const START_GRAMMAR: NonterminalId = NonterminalId(46);
-pub const START_RULE: NonterminalId = NonterminalId(47);
-pub const START_SYNTAX_RULE: NonterminalId = NonterminalId(48);
-pub const START_ANNOTATION: NonterminalId = NonterminalId(49);
-pub const START_REGEX_RULE: NonterminalId = NonterminalId(50);
-pub const START_REGEX_PRE_CONDITION: NonterminalId = NonterminalId(51);
-pub const START_REGEX_POST_CONDITION: NonterminalId = NonterminalId(52);
-pub const START_REGEX_OPERAND: NonterminalId = NonterminalId(53);
-pub const START_PRIORITY_LEVEL: NonterminalId = NonterminalId(54);
-pub const START_ASSOCIATIVITY: NonterminalId = NonterminalId(55);
-pub const START_ALTERNATIVE: NonterminalId = NonterminalId(56);
-pub const START_SYMBOL: NonterminalId = NonterminalId(57);
-pub const START_PRE_CONDITION: NonterminalId = NonterminalId(58);
-pub const START_POST_CONDITION: NonterminalId = NonterminalId(59);
-pub const START_OPERAND: NonterminalId = NonterminalId(60);
-pub const START_REGEX: NonterminalId = NonterminalId(61);
-pub const START_LITERAL: NonterminalId = NonterminalId(62);
-pub const START_IGNORE_CASE_STRING: NonterminalId = NonterminalId(63);
-pub const START_EXACT_STRING: NonterminalId = NonterminalId(64);
-pub const START_CHAR_CLASS: NonterminalId = NonterminalId(65);
-pub const START_RANGE_ELEMENT: NonterminalId = NonterminalId(66);
-pub const START_RANGE: NonterminalId = NonterminalId(67);
-pub const START_LAYOUT: NonterminalId = NonterminalId(68);
-pub const SYMBOL: NonterminalId = NonterminalId(69);
+pub const PLUS_10: NonterminalId = NonterminalId(41);
+pub const OPT_6: NonterminalId = NonterminalId(42);
+pub const PLUS_11: NonterminalId = NonterminalId(43);
+pub const ALT_0: NonterminalId = NonterminalId(44);
+pub const PLUS_12: NonterminalId = NonterminalId(45);
+pub const STAR_3: NonterminalId = NonterminalId(46);
+pub const START_GRAMMAR: NonterminalId = NonterminalId(47);
+pub const START_RULE: NonterminalId = NonterminalId(48);
+pub const START_SYNTAX_RULE: NonterminalId = NonterminalId(49);
+pub const START_ANNOTATION: NonterminalId = NonterminalId(50);
+pub const START_REGEX_RULE: NonterminalId = NonterminalId(51);
+pub const START_REGEX_PRE_CONDITION: NonterminalId = NonterminalId(52);
+pub const START_REGEX_POST_CONDITION: NonterminalId = NonterminalId(53);
+pub const START_REGEX_OPERAND: NonterminalId = NonterminalId(54);
+pub const START_PRIORITY_LEVEL: NonterminalId = NonterminalId(55);
+pub const START_ASSOCIATIVITY: NonterminalId = NonterminalId(56);
+pub const START_ALTERNATIVE: NonterminalId = NonterminalId(57);
+pub const START_SYMBOL: NonterminalId = NonterminalId(58);
+pub const START_PRE_CONDITION: NonterminalId = NonterminalId(59);
+pub const START_POST_CONDITION: NonterminalId = NonterminalId(60);
+pub const START_OPERAND: NonterminalId = NonterminalId(61);
+pub const START_REGEX: NonterminalId = NonterminalId(62);
+pub const START_LITERAL: NonterminalId = NonterminalId(63);
+pub const START_IGNORE_CASE_STRING: NonterminalId = NonterminalId(64);
+pub const START_EXACT_STRING: NonterminalId = NonterminalId(65);
+pub const START_CHAR_CLASS: NonterminalId = NonterminalId(66);
+pub const START_RANGE_ELEMENT: NonterminalId = NonterminalId(67);
+pub const START_RANGE: NonterminalId = NonterminalId(68);
+pub const START_LAYOUT: NonterminalId = NonterminalId(69);
+pub const SYMBOL: NonterminalId = NonterminalId(70);
 pub struct IggyGrammar;
 impl Grammar for IggyGrammar {
     type Alternatives = BitSet<1>;
@@ -121,23 +122,24 @@ impl Grammar for IggyGrammar {
             "Plus_1" => Some(PLUS_1),
             "Opt_2" => Some(OPT_2),
             "Opt_3" => Some(OPT_3),
-            "Opt_4" => Some(OPT_4),
-            "Plus_3" => Some(PLUS_3),
             "Plus_2" => Some(PLUS_2),
-            "Plus_4" => Some(PLUS_4),
             "Star_1" => Some(STAR_1),
-            "Opt_5" => Some(OPT_5),
+            "Plus_4" => Some(PLUS_4),
+            "Plus_3" => Some(PLUS_3),
             "Plus_5" => Some(PLUS_5),
+            "Star_2" => Some(STAR_2),
+            "Opt_4" => Some(OPT_4),
             "Plus_6" => Some(PLUS_6),
-            "Opt_6" => Some(OPT_6),
             "Plus_7" => Some(PLUS_7),
+            "Opt_5" => Some(OPT_5),
             "Plus_8" => Some(PLUS_8),
             "Plus_9" => Some(PLUS_9),
-            "Opt_7" => Some(OPT_7),
             "Plus_10" => Some(PLUS_10),
-            "Alt_0" => Some(ALT_0),
+            "Opt_6" => Some(OPT_6),
             "Plus_11" => Some(PLUS_11),
-            "Star_2" => Some(STAR_2),
+            "Alt_0" => Some(ALT_0),
+            "Plus_12" => Some(PLUS_12),
+            "Star_3" => Some(STAR_3),
             "StartGrammar" => Some(START_GRAMMAR),
             "StartRule" => Some(START_RULE),
             "StartSyntaxRule" => Some(START_SYNTAX_RULE),
@@ -175,7 +177,7 @@ pub mod data {
         prediction::Prediction,
         scanner::TerminalSet,
     };
-    pub(super) static NONTERMINALS: [Nonterminal; 70] = [
+    pub(super) static NONTERMINALS: [Nonterminal; 71] = [
         Nonterminal::new("Grammar", "Grammar"),
         Nonterminal::new("Rule", "Rule"),
         Nonterminal::new("SyntaxRule", "SyntaxRule"),
@@ -205,23 +207,24 @@ pub mod data {
         Nonterminal::new("Plus_1", "{PriorityLevel \">\"}+"),
         Nonterminal::new("Opt_2", "\"@Layout\"?"),
         Nonterminal::new("Opt_3", "\"@Identifier\"?"),
-        Nonterminal::new("Opt_4", "RegexPreCondition?"),
-        Nonterminal::new("Plus_3", "Regex+"),
-        Nonterminal::new("Plus_2", "{Regex+ \"|\"}+"),
-        Nonterminal::new("Plus_4", "RegexPostCondition+"),
-        Nonterminal::new("Star_1", "RegexPostCondition*"),
-        Nonterminal::new("Opt_5", "Associativity?"),
-        Nonterminal::new("Plus_5", "{Alternative \"|\"}+"),
-        Nonterminal::new("Plus_6", "Symbol+"),
-        Nonterminal::new("Opt_6", "Label?"),
-        Nonterminal::new("Plus_7", "{Symbol+ \"|\"}+"),
-        Nonterminal::new("Plus_8", "PostCondition+"),
-        Nonterminal::new("Plus_9", "PreCondition+"),
-        Nonterminal::new("Opt_7", "\"!\"?"),
-        Nonterminal::new("Plus_10", "RangeElement+"),
+        Nonterminal::new("Plus_2", "RegexPreCondition+"),
+        Nonterminal::new("Star_1", "RegexPreCondition*"),
+        Nonterminal::new("Plus_4", "Regex+"),
+        Nonterminal::new("Plus_3", "{Regex+ \"|\"}+"),
+        Nonterminal::new("Plus_5", "RegexPostCondition+"),
+        Nonterminal::new("Star_2", "RegexPostCondition*"),
+        Nonterminal::new("Opt_4", "Associativity?"),
+        Nonterminal::new("Plus_6", "{Alternative \"|\"}+"),
+        Nonterminal::new("Plus_7", "Symbol+"),
+        Nonterminal::new("Opt_5", "Label?"),
+        Nonterminal::new("Plus_8", "{Symbol+ \"|\"}+"),
+        Nonterminal::new("Plus_9", "PostCondition+"),
+        Nonterminal::new("Plus_10", "PreCondition+"),
+        Nonterminal::new("Opt_6", "\"!\"?"),
+        Nonterminal::new("Plus_11", "RangeElement+"),
         Nonterminal::new("Alt_0", "(WS | LineComment)"),
-        Nonterminal::new("Plus_11", "(WS | LineComment)+"),
-        Nonterminal::new("Star_2", "(WS | LineComment)*"),
+        Nonterminal::new("Plus_12", "(WS | LineComment)+"),
+        Nonterminal::new("Star_3", "(WS | LineComment)*"),
         Nonterminal::new("StartGrammar", "Grammar"),
         Nonterminal::new("StartRule", "Rule"),
         Nonterminal::new("StartSyntaxRule", "SyntaxRule"),
@@ -318,7 +321,7 @@ pub mod data {
         Terminal::new("Epsilon", false, false),
         Terminal::new("EOF", false, false),
     ];
-    pub(super) static SLOTS: [Slot; 449] = [
+    pub(super) static SLOTS: [Slot; 455] = [
         Slot::new(&ALT_0, 0, SlotKind::Nonterminal(NonterminalId(22))),
         Slot::new(&ALT_0, 1, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_0, 2, SlotKind::Terminal(TerminalId(12))),
@@ -353,11 +356,11 @@ pub mod data {
         Slot::new(&ALT_6, 7, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_6, 8, SlotKind::Terminal(TerminalId(13))),
         Slot::new(&ALT_6, 9, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_6, 10, SlotKind::Nonterminal(NonterminalId(29))),
+        Slot::new(&ALT_6, 10, SlotKind::Nonterminal(NonterminalId(30))),
         Slot::new(&ALT_6, 11, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_6, 12, SlotKind::Nonterminal(NonterminalId(31))),
+        Slot::new(&ALT_6, 12, SlotKind::Nonterminal(NonterminalId(32))),
         Slot::new(&ALT_6, 13, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_6, 14, SlotKind::Nonterminal(NonterminalId(33))),
+        Slot::new(&ALT_6, 14, SlotKind::Nonterminal(NonterminalId(34))),
         Slot::new(&ALT_6, 15, SlotKind::End),
         Slot::new(&ALT_7, 0, SlotKind::Nonterminal(NonterminalId(7))),
         Slot::new(&ALT_7, 1, SlotKind::Nonterminal(NonterminalId(21))),
@@ -379,9 +382,9 @@ pub mod data {
         Slot::new(&ALT_12, 1, SlotKind::End),
         Slot::new(&ALT_13, 0, SlotKind::Terminal(TerminalId(2))),
         Slot::new(&ALT_13, 1, SlotKind::End),
-        Slot::new(&ALT_14, 0, SlotKind::Nonterminal(NonterminalId(34))),
+        Slot::new(&ALT_14, 0, SlotKind::Nonterminal(NonterminalId(35))),
         Slot::new(&ALT_14, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_14, 2, SlotKind::Nonterminal(NonterminalId(35))),
+        Slot::new(&ALT_14, 2, SlotKind::Nonterminal(NonterminalId(36))),
         Slot::new(&ALT_14, 3, SlotKind::End),
         Slot::new(&ALT_15, 0, SlotKind::Terminal(TerminalId(23))),
         Slot::new(&ALT_15, 1, SlotKind::End),
@@ -389,15 +392,15 @@ pub mod data {
         Slot::new(&ALT_16, 1, SlotKind::End),
         Slot::new(&ALT_17, 0, SlotKind::Terminal(TerminalId(25))),
         Slot::new(&ALT_17, 1, SlotKind::End),
-        Slot::new(&ALT_18, 0, SlotKind::Nonterminal(NonterminalId(36))),
+        Slot::new(&ALT_18, 0, SlotKind::Nonterminal(NonterminalId(37))),
         Slot::new(&ALT_18, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_18, 2, SlotKind::Nonterminal(NonterminalId(37))),
+        Slot::new(&ALT_18, 2, SlotKind::Nonterminal(NonterminalId(38))),
         Slot::new(&ALT_18, 3, SlotKind::End),
         Slot::new(&ALT_19, 0, SlotKind::Terminal(TerminalId(26))),
         Slot::new(&ALT_19, 1, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_19, 2, SlotKind::Terminal(TerminalId(27))),
         Slot::new(&ALT_19, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_19, 4, SlotKind::Nonterminal(NonterminalId(37))),
+        Slot::new(&ALT_19, 4, SlotKind::Nonterminal(NonterminalId(38))),
         Slot::new(&ALT_19, 5, SlotKind::End),
         Slot::new(&ALT_20, 0, SlotKind::Nonterminal(NonterminalId(13))),
         Slot::new(&ALT_20, 1, SlotKind::Nonterminal(NonterminalId(21))),
@@ -441,7 +444,7 @@ pub mod data {
         Slot::new(&ALT_30, 3, SlotKind::End),
         Slot::new(&ALT_31, 0, SlotKind::Terminal(TerminalId(26))),
         Slot::new(&ALT_31, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_31, 2, SlotKind::Nonterminal(NonterminalId(31))),
+        Slot::new(&ALT_31, 2, SlotKind::Nonterminal(NonterminalId(32))),
         Slot::new(&ALT_31, 3, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_31, 4, SlotKind::Terminal(TerminalId(27))),
         Slot::new(&ALT_31, 5, SlotKind::End),
@@ -465,11 +468,11 @@ pub mod data {
         Slot::new(&ALT_40, 0, SlotKind::Terminal(TerminalId(38))),
         Slot::new(&ALT_40, 1, SlotKind::Terminal(TerminalId(3))),
         Slot::new(&ALT_40, 2, SlotKind::End),
-        Slot::new(&ALT_41, 0, SlotKind::Nonterminal(NonterminalId(41))),
+        Slot::new(&ALT_41, 0, SlotKind::Nonterminal(NonterminalId(42))),
         Slot::new(&ALT_41, 1, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_41, 2, SlotKind::Terminal(TerminalId(39))),
         Slot::new(&ALT_41, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_41, 4, SlotKind::Nonterminal(NonterminalId(42))),
+        Slot::new(&ALT_41, 4, SlotKind::Nonterminal(NonterminalId(43))),
         Slot::new(&ALT_41, 5, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_41, 6, SlotKind::Terminal(TerminalId(40))),
         Slot::new(&ALT_41, 7, SlotKind::End),
@@ -483,7 +486,7 @@ pub mod data {
         Slot::new(&ALT_44, 3, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_44, 4, SlotKind::Terminal(TerminalId(6))),
         Slot::new(&ALT_44, 5, SlotKind::End),
-        Slot::new(&ALT_45, 0, SlotKind::Nonterminal(NonterminalId(45))),
+        Slot::new(&ALT_45, 0, SlotKind::Nonterminal(NonterminalId(46))),
         Slot::new(&ALT_45, 1, SlotKind::End),
         Slot::new(&ALT_46, 0, SlotKind::Terminal(TerminalId(11))),
         Slot::new(&ALT_46, 1, SlotKind::End),
@@ -514,260 +517,266 @@ pub mod data {
         Slot::new(&ALT_58, 0, SlotKind::Terminal(TerminalId(17))),
         Slot::new(&ALT_58, 1, SlotKind::End),
         Slot::new(&ALT_59, 0, SlotKind::End),
-        Slot::new(&ALT_60, 0, SlotKind::Nonterminal(NonterminalId(5))),
-        Slot::new(&ALT_60, 1, SlotKind::End),
-        Slot::new(&ALT_61, 0, SlotKind::End),
-        Slot::new(&ALT_62, 0, SlotKind::Nonterminal(NonterminalId(30))),
-        Slot::new(&ALT_62, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_62, 2, SlotKind::Nonterminal(NonterminalId(14))),
-        Slot::new(&ALT_62, 3, SlotKind::End),
-        Slot::new(&ALT_63, 0, SlotKind::Nonterminal(NonterminalId(14))),
-        Slot::new(&ALT_63, 1, SlotKind::End),
+        Slot::new(&ALT_60, 0, SlotKind::Nonterminal(NonterminalId(29))),
+        Slot::new(&ALT_60, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_60, 2, SlotKind::Nonterminal(NonterminalId(5))),
+        Slot::new(&ALT_60, 3, SlotKind::End),
+        Slot::new(&ALT_61, 0, SlotKind::Nonterminal(NonterminalId(5))),
+        Slot::new(&ALT_61, 1, SlotKind::End),
+        Slot::new(&ALT_62, 0, SlotKind::Nonterminal(NonterminalId(29))),
+        Slot::new(&ALT_62, 1, SlotKind::End),
+        Slot::new(&ALT_63, 0, SlotKind::End),
         Slot::new(&ALT_64, 0, SlotKind::Nonterminal(NonterminalId(31))),
         Slot::new(&ALT_64, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_64, 2, SlotKind::Terminal(TerminalId(19))),
-        Slot::new(&ALT_64, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_64, 4, SlotKind::Nonterminal(NonterminalId(30))),
-        Slot::new(&ALT_64, 5, SlotKind::End),
-        Slot::new(&ALT_65, 0, SlotKind::Nonterminal(NonterminalId(30))),
+        Slot::new(&ALT_64, 2, SlotKind::Nonterminal(NonterminalId(14))),
+        Slot::new(&ALT_64, 3, SlotKind::End),
+        Slot::new(&ALT_65, 0, SlotKind::Nonterminal(NonterminalId(14))),
         Slot::new(&ALT_65, 1, SlotKind::End),
         Slot::new(&ALT_66, 0, SlotKind::Nonterminal(NonterminalId(32))),
         Slot::new(&ALT_66, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_66, 2, SlotKind::Nonterminal(NonterminalId(6))),
-        Slot::new(&ALT_66, 3, SlotKind::End),
-        Slot::new(&ALT_67, 0, SlotKind::Nonterminal(NonterminalId(6))),
+        Slot::new(&ALT_66, 2, SlotKind::Terminal(TerminalId(19))),
+        Slot::new(&ALT_66, 3, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_66, 4, SlotKind::Nonterminal(NonterminalId(31))),
+        Slot::new(&ALT_66, 5, SlotKind::End),
+        Slot::new(&ALT_67, 0, SlotKind::Nonterminal(NonterminalId(31))),
         Slot::new(&ALT_67, 1, SlotKind::End),
-        Slot::new(&ALT_68, 0, SlotKind::Nonterminal(NonterminalId(32))),
-        Slot::new(&ALT_68, 1, SlotKind::End),
-        Slot::new(&ALT_69, 0, SlotKind::End),
-        Slot::new(&ALT_70, 0, SlotKind::Nonterminal(NonterminalId(9))),
+        Slot::new(&ALT_68, 0, SlotKind::Nonterminal(NonterminalId(33))),
+        Slot::new(&ALT_68, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_68, 2, SlotKind::Nonterminal(NonterminalId(6))),
+        Slot::new(&ALT_68, 3, SlotKind::End),
+        Slot::new(&ALT_69, 0, SlotKind::Nonterminal(NonterminalId(6))),
+        Slot::new(&ALT_69, 1, SlotKind::End),
+        Slot::new(&ALT_70, 0, SlotKind::Nonterminal(NonterminalId(33))),
         Slot::new(&ALT_70, 1, SlotKind::End),
         Slot::new(&ALT_71, 0, SlotKind::End),
-        Slot::new(&ALT_72, 0, SlotKind::Nonterminal(NonterminalId(35))),
-        Slot::new(&ALT_72, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_72, 2, SlotKind::Terminal(TerminalId(19))),
-        Slot::new(&ALT_72, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_72, 4, SlotKind::Nonterminal(NonterminalId(10))),
-        Slot::new(&ALT_72, 5, SlotKind::End),
-        Slot::new(&ALT_73, 0, SlotKind::Nonterminal(NonterminalId(10))),
-        Slot::new(&ALT_73, 1, SlotKind::End),
+        Slot::new(&ALT_72, 0, SlotKind::Nonterminal(NonterminalId(9))),
+        Slot::new(&ALT_72, 1, SlotKind::End),
+        Slot::new(&ALT_73, 0, SlotKind::End),
         Slot::new(&ALT_74, 0, SlotKind::Nonterminal(NonterminalId(36))),
         Slot::new(&ALT_74, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_74, 2, SlotKind::Nonterminal(NonterminalId(69))),
-        Slot::new(&ALT_74, 3, SlotKind::End),
-        Slot::new(&ALT_75, 0, SlotKind::Nonterminal(NonterminalId(69))),
+        Slot::new(&ALT_74, 2, SlotKind::Terminal(TerminalId(19))),
+        Slot::new(&ALT_74, 3, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_74, 4, SlotKind::Nonterminal(NonterminalId(10))),
+        Slot::new(&ALT_74, 5, SlotKind::End),
+        Slot::new(&ALT_75, 0, SlotKind::Nonterminal(NonterminalId(10))),
         Slot::new(&ALT_75, 1, SlotKind::End),
-        Slot::new(&ALT_76, 0, SlotKind::Terminal(TerminalId(7))),
-        Slot::new(&ALT_76, 1, SlotKind::End),
-        Slot::new(&ALT_77, 0, SlotKind::End),
-        Slot::new(&ALT_78, 0, SlotKind::Nonterminal(NonterminalId(38))),
-        Slot::new(&ALT_78, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_78, 2, SlotKind::Terminal(TerminalId(19))),
-        Slot::new(&ALT_78, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_78, 4, SlotKind::Nonterminal(NonterminalId(36))),
-        Slot::new(&ALT_78, 5, SlotKind::End),
-        Slot::new(&ALT_79, 0, SlotKind::Nonterminal(NonterminalId(36))),
-        Slot::new(&ALT_79, 1, SlotKind::End),
+        Slot::new(&ALT_76, 0, SlotKind::Nonterminal(NonterminalId(37))),
+        Slot::new(&ALT_76, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_76, 2, SlotKind::Nonterminal(NonterminalId(70))),
+        Slot::new(&ALT_76, 3, SlotKind::End),
+        Slot::new(&ALT_77, 0, SlotKind::Nonterminal(NonterminalId(70))),
+        Slot::new(&ALT_77, 1, SlotKind::End),
+        Slot::new(&ALT_78, 0, SlotKind::Terminal(TerminalId(7))),
+        Slot::new(&ALT_78, 1, SlotKind::End),
+        Slot::new(&ALT_79, 0, SlotKind::End),
         Slot::new(&ALT_80, 0, SlotKind::Nonterminal(NonterminalId(39))),
         Slot::new(&ALT_80, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_80, 2, SlotKind::Nonterminal(NonterminalId(12))),
-        Slot::new(&ALT_80, 3, SlotKind::End),
-        Slot::new(&ALT_81, 0, SlotKind::Nonterminal(NonterminalId(12))),
+        Slot::new(&ALT_80, 2, SlotKind::Terminal(TerminalId(19))),
+        Slot::new(&ALT_80, 3, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_80, 4, SlotKind::Nonterminal(NonterminalId(37))),
+        Slot::new(&ALT_80, 5, SlotKind::End),
+        Slot::new(&ALT_81, 0, SlotKind::Nonterminal(NonterminalId(37))),
         Slot::new(&ALT_81, 1, SlotKind::End),
         Slot::new(&ALT_82, 0, SlotKind::Nonterminal(NonterminalId(40))),
         Slot::new(&ALT_82, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_82, 2, SlotKind::Nonterminal(NonterminalId(11))),
+        Slot::new(&ALT_82, 2, SlotKind::Nonterminal(NonterminalId(12))),
         Slot::new(&ALT_82, 3, SlotKind::End),
-        Slot::new(&ALT_83, 0, SlotKind::Nonterminal(NonterminalId(11))),
+        Slot::new(&ALT_83, 0, SlotKind::Nonterminal(NonterminalId(12))),
         Slot::new(&ALT_83, 1, SlotKind::End),
-        Slot::new(&ALT_84, 0, SlotKind::Terminal(TerminalId(36))),
-        Slot::new(&ALT_84, 1, SlotKind::End),
-        Slot::new(&ALT_85, 0, SlotKind::End),
-        Slot::new(&ALT_86, 0, SlotKind::Nonterminal(NonterminalId(42))),
-        Slot::new(&ALT_86, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_86, 2, SlotKind::Nonterminal(NonterminalId(19))),
-        Slot::new(&ALT_86, 3, SlotKind::End),
-        Slot::new(&ALT_87, 0, SlotKind::Nonterminal(NonterminalId(19))),
-        Slot::new(&ALT_87, 1, SlotKind::End),
-        Slot::new(&ALT_88, 0, SlotKind::Terminal(TerminalId(8))),
-        Slot::new(&ALT_88, 1, SlotKind::End),
-        Slot::new(&ALT_89, 0, SlotKind::Terminal(TerminalId(10))),
+        Slot::new(&ALT_84, 0, SlotKind::Nonterminal(NonterminalId(41))),
+        Slot::new(&ALT_84, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_84, 2, SlotKind::Nonterminal(NonterminalId(11))),
+        Slot::new(&ALT_84, 3, SlotKind::End),
+        Slot::new(&ALT_85, 0, SlotKind::Nonterminal(NonterminalId(11))),
+        Slot::new(&ALT_85, 1, SlotKind::End),
+        Slot::new(&ALT_86, 0, SlotKind::Terminal(TerminalId(36))),
+        Slot::new(&ALT_86, 1, SlotKind::End),
+        Slot::new(&ALT_87, 0, SlotKind::End),
+        Slot::new(&ALT_88, 0, SlotKind::Nonterminal(NonterminalId(43))),
+        Slot::new(&ALT_88, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_88, 2, SlotKind::Nonterminal(NonterminalId(19))),
+        Slot::new(&ALT_88, 3, SlotKind::End),
+        Slot::new(&ALT_89, 0, SlotKind::Nonterminal(NonterminalId(19))),
         Slot::new(&ALT_89, 1, SlotKind::End),
-        Slot::new(&ALT_90, 0, SlotKind::Nonterminal(NonterminalId(44))),
-        Slot::new(&ALT_90, 1, SlotKind::Nonterminal(NonterminalId(43))),
-        Slot::new(&ALT_90, 2, SlotKind::End),
-        Slot::new(&ALT_91, 0, SlotKind::Nonterminal(NonterminalId(43))),
+        Slot::new(&ALT_90, 0, SlotKind::Terminal(TerminalId(8))),
+        Slot::new(&ALT_90, 1, SlotKind::End),
+        Slot::new(&ALT_91, 0, SlotKind::Terminal(TerminalId(10))),
         Slot::new(&ALT_91, 1, SlotKind::End),
-        Slot::new(&ALT_92, 0, SlotKind::Nonterminal(NonterminalId(44))),
-        Slot::new(&ALT_92, 1, SlotKind::End),
-        Slot::new(&ALT_93, 0, SlotKind::End),
-        Slot::new(&ALT_94, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_94, 1, SlotKind::Nonterminal(NonterminalId(0))),
-        Slot::new(&ALT_94, 2, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_94, 3, SlotKind::End),
-        Slot::new(&ALT_95, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_95, 1, SlotKind::Nonterminal(NonterminalId(1))),
-        Slot::new(&ALT_95, 2, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_95, 3, SlotKind::End),
+        Slot::new(&ALT_92, 0, SlotKind::Nonterminal(NonterminalId(45))),
+        Slot::new(&ALT_92, 1, SlotKind::Nonterminal(NonterminalId(44))),
+        Slot::new(&ALT_92, 2, SlotKind::End),
+        Slot::new(&ALT_93, 0, SlotKind::Nonterminal(NonterminalId(44))),
+        Slot::new(&ALT_93, 1, SlotKind::End),
+        Slot::new(&ALT_94, 0, SlotKind::Nonterminal(NonterminalId(45))),
+        Slot::new(&ALT_94, 1, SlotKind::End),
+        Slot::new(&ALT_95, 0, SlotKind::End),
         Slot::new(&ALT_96, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_96, 1, SlotKind::Nonterminal(NonterminalId(2))),
+        Slot::new(&ALT_96, 1, SlotKind::Nonterminal(NonterminalId(0))),
         Slot::new(&ALT_96, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_96, 3, SlotKind::End),
         Slot::new(&ALT_97, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_97, 1, SlotKind::Nonterminal(NonterminalId(3))),
+        Slot::new(&ALT_97, 1, SlotKind::Nonterminal(NonterminalId(1))),
         Slot::new(&ALT_97, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_97, 3, SlotKind::End),
         Slot::new(&ALT_98, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_98, 1, SlotKind::Nonterminal(NonterminalId(4))),
+        Slot::new(&ALT_98, 1, SlotKind::Nonterminal(NonterminalId(2))),
         Slot::new(&ALT_98, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_98, 3, SlotKind::End),
         Slot::new(&ALT_99, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_99, 1, SlotKind::Nonterminal(NonterminalId(5))),
+        Slot::new(&ALT_99, 1, SlotKind::Nonterminal(NonterminalId(3))),
         Slot::new(&ALT_99, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_99, 3, SlotKind::End),
         Slot::new(&ALT_100, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_100, 1, SlotKind::Nonterminal(NonterminalId(6))),
+        Slot::new(&ALT_100, 1, SlotKind::Nonterminal(NonterminalId(4))),
         Slot::new(&ALT_100, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_100, 3, SlotKind::End),
         Slot::new(&ALT_101, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_101, 1, SlotKind::Nonterminal(NonterminalId(7))),
+        Slot::new(&ALT_101, 1, SlotKind::Nonterminal(NonterminalId(5))),
         Slot::new(&ALT_101, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_101, 3, SlotKind::End),
         Slot::new(&ALT_102, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_102, 1, SlotKind::Nonterminal(NonterminalId(8))),
+        Slot::new(&ALT_102, 1, SlotKind::Nonterminal(NonterminalId(6))),
         Slot::new(&ALT_102, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_102, 3, SlotKind::End),
         Slot::new(&ALT_103, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_103, 1, SlotKind::Nonterminal(NonterminalId(9))),
+        Slot::new(&ALT_103, 1, SlotKind::Nonterminal(NonterminalId(7))),
         Slot::new(&ALT_103, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_103, 3, SlotKind::End),
         Slot::new(&ALT_104, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_104, 1, SlotKind::Nonterminal(NonterminalId(10))),
+        Slot::new(&ALT_104, 1, SlotKind::Nonterminal(NonterminalId(8))),
         Slot::new(&ALT_104, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_104, 3, SlotKind::End),
         Slot::new(&ALT_105, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_105, 1, SlotKind::Nonterminal(NonterminalId(69))),
+        Slot::new(&ALT_105, 1, SlotKind::Nonterminal(NonterminalId(9))),
         Slot::new(&ALT_105, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_105, 3, SlotKind::End),
         Slot::new(&ALT_106, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_106, 1, SlotKind::Nonterminal(NonterminalId(11))),
+        Slot::new(&ALT_106, 1, SlotKind::Nonterminal(NonterminalId(10))),
         Slot::new(&ALT_106, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_106, 3, SlotKind::End),
         Slot::new(&ALT_107, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_107, 1, SlotKind::Nonterminal(NonterminalId(12))),
+        Slot::new(&ALT_107, 1, SlotKind::Nonterminal(NonterminalId(70))),
         Slot::new(&ALT_107, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_107, 3, SlotKind::End),
         Slot::new(&ALT_108, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_108, 1, SlotKind::Nonterminal(NonterminalId(13))),
+        Slot::new(&ALT_108, 1, SlotKind::Nonterminal(NonterminalId(11))),
         Slot::new(&ALT_108, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_108, 3, SlotKind::End),
         Slot::new(&ALT_109, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_109, 1, SlotKind::Nonterminal(NonterminalId(14))),
+        Slot::new(&ALT_109, 1, SlotKind::Nonterminal(NonterminalId(12))),
         Slot::new(&ALT_109, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_109, 3, SlotKind::End),
         Slot::new(&ALT_110, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_110, 1, SlotKind::Nonterminal(NonterminalId(15))),
+        Slot::new(&ALT_110, 1, SlotKind::Nonterminal(NonterminalId(13))),
         Slot::new(&ALT_110, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_110, 3, SlotKind::End),
         Slot::new(&ALT_111, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_111, 1, SlotKind::Nonterminal(NonterminalId(16))),
+        Slot::new(&ALT_111, 1, SlotKind::Nonterminal(NonterminalId(14))),
         Slot::new(&ALT_111, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_111, 3, SlotKind::End),
         Slot::new(&ALT_112, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_112, 1, SlotKind::Nonterminal(NonterminalId(17))),
+        Slot::new(&ALT_112, 1, SlotKind::Nonterminal(NonterminalId(15))),
         Slot::new(&ALT_112, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_112, 3, SlotKind::End),
         Slot::new(&ALT_113, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_113, 1, SlotKind::Nonterminal(NonterminalId(18))),
+        Slot::new(&ALT_113, 1, SlotKind::Nonterminal(NonterminalId(16))),
         Slot::new(&ALT_113, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_113, 3, SlotKind::End),
         Slot::new(&ALT_114, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_114, 1, SlotKind::Nonterminal(NonterminalId(19))),
+        Slot::new(&ALT_114, 1, SlotKind::Nonterminal(NonterminalId(17))),
         Slot::new(&ALT_114, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_114, 3, SlotKind::End),
         Slot::new(&ALT_115, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_115, 1, SlotKind::Nonterminal(NonterminalId(20))),
+        Slot::new(&ALT_115, 1, SlotKind::Nonterminal(NonterminalId(18))),
         Slot::new(&ALT_115, 2, SlotKind::Nonterminal(NonterminalId(21))),
         Slot::new(&ALT_115, 3, SlotKind::End),
         Slot::new(&ALT_116, 0, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_116, 1, SlotKind::End),
-        Slot::new(&ALT_117, 0, SlotKind::Terminal(TerminalId(2))),
-        Slot::new(&ALT_117, 1, SlotKind::Return),
-        Slot::new(&ALT_117, 2, SlotKind::End),
-        Slot::new(&ALT_118, 0, SlotKind::Terminal(TerminalId(26))),
-        Slot::new(&ALT_118, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_118, 2, SlotKind::Nonterminal(NonterminalId(38))),
-        Slot::new(&ALT_118, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_118, 4, SlotKind::Terminal(TerminalId(27))),
-        Slot::new(&ALT_118, 5, SlotKind::Return),
-        Slot::new(&ALT_118, 6, SlotKind::End),
-        Slot::new(&ALT_119, 0, SlotKind::Nonterminal(NonterminalId(15))),
+        Slot::new(&ALT_116, 1, SlotKind::Nonterminal(NonterminalId(19))),
+        Slot::new(&ALT_116, 2, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_116, 3, SlotKind::End),
+        Slot::new(&ALT_117, 0, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_117, 1, SlotKind::Nonterminal(NonterminalId(20))),
+        Slot::new(&ALT_117, 2, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_117, 3, SlotKind::End),
+        Slot::new(&ALT_118, 0, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_118, 1, SlotKind::End),
+        Slot::new(&ALT_119, 0, SlotKind::Terminal(TerminalId(2))),
         Slot::new(&ALT_119, 1, SlotKind::Return),
         Slot::new(&ALT_119, 2, SlotKind::End),
-        Slot::new(&ALT_120, 0, SlotKind::Terminal(TerminalId(28))),
+        Slot::new(&ALT_120, 0, SlotKind::Terminal(TerminalId(26))),
         Slot::new(&ALT_120, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_120, 2, SlotKind::Nonterminal(NonterminalId(69))),
+        Slot::new(&ALT_120, 2, SlotKind::Nonterminal(NonterminalId(39))),
         Slot::new(&ALT_120, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_120, 4, SlotKind::Nonterminal(NonterminalId(69))),
-        Slot::new(&ALT_120, 5, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_120, 6, SlotKind::Terminal(TerminalId(29))),
-        Slot::new(&ALT_120, 7, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_120, 8, SlotKind::Terminal(TerminalId(30))),
-        Slot::new(&ALT_120, 9, SlotKind::Return),
-        Slot::new(&ALT_120, 10, SlotKind::End),
-        Slot::new(&ALT_121, 0, SlotKind::Terminal(TerminalId(28))),
-        Slot::new(&ALT_121, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_121, 2, SlotKind::Nonterminal(NonterminalId(69))),
-        Slot::new(&ALT_121, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_121, 4, SlotKind::Nonterminal(NonterminalId(69))),
-        Slot::new(&ALT_121, 5, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_121, 6, SlotKind::Terminal(TerminalId(29))),
-        Slot::new(&ALT_121, 7, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_121, 8, SlotKind::Terminal(TerminalId(31))),
-        Slot::new(&ALT_121, 9, SlotKind::Return),
-        Slot::new(&ALT_121, 10, SlotKind::End),
-        Slot::new(&ALT_122, 0, SlotKind::Condition),
-        Slot::new(&ALT_122, 1, SlotKind::Nonterminal(NonterminalId(69))),
-        Slot::new(&ALT_122, 2, SlotKind::Condition),
+        Slot::new(&ALT_120, 4, SlotKind::Terminal(TerminalId(27))),
+        Slot::new(&ALT_120, 5, SlotKind::Return),
+        Slot::new(&ALT_120, 6, SlotKind::End),
+        Slot::new(&ALT_121, 0, SlotKind::Nonterminal(NonterminalId(15))),
+        Slot::new(&ALT_121, 1, SlotKind::Return),
+        Slot::new(&ALT_121, 2, SlotKind::End),
+        Slot::new(&ALT_122, 0, SlotKind::Terminal(TerminalId(28))),
+        Slot::new(&ALT_122, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_122, 2, SlotKind::Nonterminal(NonterminalId(70))),
         Slot::new(&ALT_122, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_122, 4, SlotKind::Terminal(TerminalId(30))),
-        Slot::new(&ALT_122, 5, SlotKind::Return),
-        Slot::new(&ALT_122, 6, SlotKind::End),
-        Slot::new(&ALT_123, 0, SlotKind::Condition),
-        Slot::new(&ALT_123, 1, SlotKind::Nonterminal(NonterminalId(69))),
-        Slot::new(&ALT_123, 2, SlotKind::Condition),
+        Slot::new(&ALT_122, 4, SlotKind::Nonterminal(NonterminalId(70))),
+        Slot::new(&ALT_122, 5, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_122, 6, SlotKind::Terminal(TerminalId(29))),
+        Slot::new(&ALT_122, 7, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_122, 8, SlotKind::Terminal(TerminalId(30))),
+        Slot::new(&ALT_122, 9, SlotKind::Return),
+        Slot::new(&ALT_122, 10, SlotKind::End),
+        Slot::new(&ALT_123, 0, SlotKind::Terminal(TerminalId(28))),
+        Slot::new(&ALT_123, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_123, 2, SlotKind::Nonterminal(NonterminalId(70))),
         Slot::new(&ALT_123, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_123, 4, SlotKind::Terminal(TerminalId(31))),
-        Slot::new(&ALT_123, 5, SlotKind::Return),
-        Slot::new(&ALT_123, 6, SlotKind::End),
+        Slot::new(&ALT_123, 4, SlotKind::Nonterminal(NonterminalId(70))),
+        Slot::new(&ALT_123, 5, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_123, 6, SlotKind::Terminal(TerminalId(29))),
+        Slot::new(&ALT_123, 7, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_123, 8, SlotKind::Terminal(TerminalId(31))),
+        Slot::new(&ALT_123, 9, SlotKind::Return),
+        Slot::new(&ALT_123, 10, SlotKind::End),
         Slot::new(&ALT_124, 0, SlotKind::Condition),
-        Slot::new(&ALT_124, 1, SlotKind::Nonterminal(NonterminalId(69))),
+        Slot::new(&ALT_124, 1, SlotKind::Nonterminal(NonterminalId(70))),
         Slot::new(&ALT_124, 2, SlotKind::Condition),
         Slot::new(&ALT_124, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_124, 4, SlotKind::Terminal(TerminalId(32))),
+        Slot::new(&ALT_124, 4, SlotKind::Terminal(TerminalId(30))),
         Slot::new(&ALT_124, 5, SlotKind::Return),
         Slot::new(&ALT_124, 6, SlotKind::End),
         Slot::new(&ALT_125, 0, SlotKind::Condition),
-        Slot::new(&ALT_125, 1, SlotKind::Nonterminal(NonterminalId(69))),
+        Slot::new(&ALT_125, 1, SlotKind::Nonterminal(NonterminalId(70))),
         Slot::new(&ALT_125, 2, SlotKind::Condition),
-        Slot::new(&ALT_125, 3, SlotKind::Condition),
-        Slot::new(&ALT_125, 4, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_125, 5, SlotKind::Nonterminal(NonterminalId(39))),
-        Slot::new(&ALT_125, 6, SlotKind::Return),
-        Slot::new(&ALT_125, 7, SlotKind::End),
-        Slot::new(&ALT_126, 0, SlotKind::Nonterminal(NonterminalId(40))),
-        Slot::new(&ALT_126, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_126, 2, SlotKind::Nonterminal(NonterminalId(69))),
-        Slot::new(&ALT_126, 3, SlotKind::Condition),
-        Slot::new(&ALT_126, 4, SlotKind::Return),
-        Slot::new(&ALT_126, 5, SlotKind::End),
-        Slot::new(&ALT_127, 0, SlotKind::Terminal(TerminalId(2))),
-        Slot::new(&ALT_127, 1, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_127, 2, SlotKind::Terminal(TerminalId(33))),
-        Slot::new(&ALT_127, 3, SlotKind::Nonterminal(NonterminalId(21))),
-        Slot::new(&ALT_127, 4, SlotKind::Nonterminal(NonterminalId(69))),
-        Slot::new(&ALT_127, 5, SlotKind::Return),
-        Slot::new(&ALT_127, 6, SlotKind::End),
+        Slot::new(&ALT_125, 3, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_125, 4, SlotKind::Terminal(TerminalId(31))),
+        Slot::new(&ALT_125, 5, SlotKind::Return),
+        Slot::new(&ALT_125, 6, SlotKind::End),
+        Slot::new(&ALT_126, 0, SlotKind::Condition),
+        Slot::new(&ALT_126, 1, SlotKind::Nonterminal(NonterminalId(70))),
+        Slot::new(&ALT_126, 2, SlotKind::Condition),
+        Slot::new(&ALT_126, 3, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_126, 4, SlotKind::Terminal(TerminalId(32))),
+        Slot::new(&ALT_126, 5, SlotKind::Return),
+        Slot::new(&ALT_126, 6, SlotKind::End),
+        Slot::new(&ALT_127, 0, SlotKind::Condition),
+        Slot::new(&ALT_127, 1, SlotKind::Nonterminal(NonterminalId(70))),
+        Slot::new(&ALT_127, 2, SlotKind::Condition),
+        Slot::new(&ALT_127, 3, SlotKind::Condition),
+        Slot::new(&ALT_127, 4, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_127, 5, SlotKind::Nonterminal(NonterminalId(40))),
+        Slot::new(&ALT_127, 6, SlotKind::Return),
+        Slot::new(&ALT_127, 7, SlotKind::End),
+        Slot::new(&ALT_128, 0, SlotKind::Nonterminal(NonterminalId(41))),
+        Slot::new(&ALT_128, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_128, 2, SlotKind::Nonterminal(NonterminalId(70))),
+        Slot::new(&ALT_128, 3, SlotKind::Condition),
+        Slot::new(&ALT_128, 4, SlotKind::Return),
+        Slot::new(&ALT_128, 5, SlotKind::End),
+        Slot::new(&ALT_129, 0, SlotKind::Terminal(TerminalId(2))),
+        Slot::new(&ALT_129, 1, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_129, 2, SlotKind::Terminal(TerminalId(33))),
+        Slot::new(&ALT_129, 3, SlotKind::Nonterminal(NonterminalId(21))),
+        Slot::new(&ALT_129, 4, SlotKind::Nonterminal(NonterminalId(70))),
+        Slot::new(&ALT_129, 5, SlotKind::Return),
+        Slot::new(&ALT_129, 6, SlotKind::End),
     ];
     static ALT_0: Alternative = Alternative::new(
         NonterminalId(0),
@@ -810,7 +819,7 @@ pub mod data {
             "Layout",
             "\"=\"",
             "Layout",
-            "RegexPreCondition?",
+            "RegexPreCondition*",
             "Layout",
             "body:{Regex+ \"|\"}+",
             "Layout",
@@ -921,27 +930,32 @@ pub mod data {
     static ALT_57: Alternative = Alternative::new(NonterminalId(27), &[]);
     static ALT_58: Alternative = Alternative::new(NonterminalId(28), &["\"@Identifier\""]);
     static ALT_59: Alternative = Alternative::new(NonterminalId(28), &[]);
-    static ALT_60: Alternative = Alternative::new(NonterminalId(29), &["RegexPreCondition"]);
-    static ALT_61: Alternative = Alternative::new(NonterminalId(29), &[]);
-    static ALT_62: Alternative =
-        Alternative::new(NonterminalId(30), &["Regex+", "Layout", "Regex"]);
-    static ALT_63: Alternative = Alternative::new(NonterminalId(30), &["Regex"]);
-    static ALT_64: Alternative = Alternative::new(
-        NonterminalId(31),
-        &["{Regex+ \"|\"}+", "Layout", "\"|\"", "Layout", "Regex+"],
+    static ALT_60: Alternative = Alternative::new(
+        NonterminalId(29),
+        &["RegexPreCondition+", "Layout", "RegexPreCondition"],
     );
-    static ALT_65: Alternative = Alternative::new(NonterminalId(31), &["Regex+"]);
+    static ALT_61: Alternative = Alternative::new(NonterminalId(29), &["RegexPreCondition"]);
+    static ALT_62: Alternative = Alternative::new(NonterminalId(30), &["RegexPreCondition+"]);
+    static ALT_63: Alternative = Alternative::new(NonterminalId(30), &[]);
+    static ALT_64: Alternative =
+        Alternative::new(NonterminalId(31), &["Regex+", "Layout", "Regex"]);
+    static ALT_65: Alternative = Alternative::new(NonterminalId(31), &["Regex"]);
     static ALT_66: Alternative = Alternative::new(
         NonterminalId(32),
+        &["{Regex+ \"|\"}+", "Layout", "\"|\"", "Layout", "Regex+"],
+    );
+    static ALT_67: Alternative = Alternative::new(NonterminalId(32), &["Regex+"]);
+    static ALT_68: Alternative = Alternative::new(
+        NonterminalId(33),
         &["RegexPostCondition+", "Layout", "RegexPostCondition"],
     );
-    static ALT_67: Alternative = Alternative::new(NonterminalId(32), &["RegexPostCondition"]);
-    static ALT_68: Alternative = Alternative::new(NonterminalId(33), &["RegexPostCondition+"]);
-    static ALT_69: Alternative = Alternative::new(NonterminalId(33), &[]);
-    static ALT_70: Alternative = Alternative::new(NonterminalId(34), &["Associativity"]);
+    static ALT_69: Alternative = Alternative::new(NonterminalId(33), &["RegexPostCondition"]);
+    static ALT_70: Alternative = Alternative::new(NonterminalId(34), &["RegexPostCondition+"]);
     static ALT_71: Alternative = Alternative::new(NonterminalId(34), &[]);
-    static ALT_72: Alternative = Alternative::new(
-        NonterminalId(35),
+    static ALT_72: Alternative = Alternative::new(NonterminalId(35), &["Associativity"]);
+    static ALT_73: Alternative = Alternative::new(NonterminalId(35), &[]);
+    static ALT_74: Alternative = Alternative::new(
+        NonterminalId(36),
         &[
             "{Alternative \"|\"}+",
             "Layout",
@@ -950,114 +964,114 @@ pub mod data {
             "Alternative",
         ],
     );
-    static ALT_73: Alternative = Alternative::new(NonterminalId(35), &["Alternative"]);
-    static ALT_74: Alternative =
-        Alternative::new(NonterminalId(36), &["Symbol+", "Layout", "Symbol(0)"]);
-    static ALT_75: Alternative = Alternative::new(NonterminalId(36), &["Symbol(0)"]);
-    static ALT_76: Alternative = Alternative::new(NonterminalId(37), &["Label"]);
-    static ALT_77: Alternative = Alternative::new(NonterminalId(37), &[]);
-    static ALT_78: Alternative = Alternative::new(
-        NonterminalId(38),
-        &["{Symbol+ \"|\"}+", "Layout", "\"|\"", "Layout", "Symbol+"],
-    );
-    static ALT_79: Alternative = Alternative::new(NonterminalId(38), &["Symbol+"]);
+    static ALT_75: Alternative = Alternative::new(NonterminalId(36), &["Alternative"]);
+    static ALT_76: Alternative =
+        Alternative::new(NonterminalId(37), &["Symbol+", "Layout", "Symbol(0)"]);
+    static ALT_77: Alternative = Alternative::new(NonterminalId(37), &["Symbol(0)"]);
+    static ALT_78: Alternative = Alternative::new(NonterminalId(38), &["Label"]);
+    static ALT_79: Alternative = Alternative::new(NonterminalId(38), &[]);
     static ALT_80: Alternative = Alternative::new(
         NonterminalId(39),
-        &["PostCondition+", "Layout", "PostCondition"],
+        &["{Symbol+ \"|\"}+", "Layout", "\"|\"", "Layout", "Symbol+"],
     );
-    static ALT_81: Alternative = Alternative::new(NonterminalId(39), &["PostCondition"]);
+    static ALT_81: Alternative = Alternative::new(NonterminalId(39), &["Symbol+"]);
     static ALT_82: Alternative = Alternative::new(
         NonterminalId(40),
+        &["PostCondition+", "Layout", "PostCondition"],
+    );
+    static ALT_83: Alternative = Alternative::new(NonterminalId(40), &["PostCondition"]);
+    static ALT_84: Alternative = Alternative::new(
+        NonterminalId(41),
         &["PreCondition+", "Layout", "PreCondition"],
     );
-    static ALT_83: Alternative = Alternative::new(NonterminalId(40), &["PreCondition"]);
-    static ALT_84: Alternative = Alternative::new(NonterminalId(41), &["\"!\""]);
-    static ALT_85: Alternative = Alternative::new(NonterminalId(41), &[]);
-    static ALT_86: Alternative = Alternative::new(
-        NonterminalId(42),
+    static ALT_85: Alternative = Alternative::new(NonterminalId(41), &["PreCondition"]);
+    static ALT_86: Alternative = Alternative::new(NonterminalId(42), &["\"!\""]);
+    static ALT_87: Alternative = Alternative::new(NonterminalId(42), &[]);
+    static ALT_88: Alternative = Alternative::new(
+        NonterminalId(43),
         &["RangeElement+", "Layout", "RangeElement"],
     );
-    static ALT_87: Alternative = Alternative::new(NonterminalId(42), &["RangeElement"]);
-    static ALT_88: Alternative = Alternative::new(NonterminalId(43), &["WS"]);
-    static ALT_89: Alternative = Alternative::new(NonterminalId(43), &["LineComment"]);
-    static ALT_90: Alternative = Alternative::new(
-        NonterminalId(44),
+    static ALT_89: Alternative = Alternative::new(NonterminalId(43), &["RangeElement"]);
+    static ALT_90: Alternative = Alternative::new(NonterminalId(44), &["WS"]);
+    static ALT_91: Alternative = Alternative::new(NonterminalId(44), &["LineComment"]);
+    static ALT_92: Alternative = Alternative::new(
+        NonterminalId(45),
         &["(WS | LineComment)+", "(WS | LineComment)"],
     );
-    static ALT_91: Alternative = Alternative::new(NonterminalId(44), &["(WS | LineComment)"]);
-    static ALT_92: Alternative = Alternative::new(NonterminalId(45), &["(WS | LineComment)+"]);
-    static ALT_93: Alternative = Alternative::new(NonterminalId(45), &[]);
-    static ALT_94: Alternative =
-        Alternative::new(NonterminalId(46), &["Layout", "start:Grammar", "Layout"]);
-    static ALT_95: Alternative =
-        Alternative::new(NonterminalId(47), &["Layout", "start:Rule", "Layout"]);
+    static ALT_93: Alternative = Alternative::new(NonterminalId(45), &["(WS | LineComment)"]);
+    static ALT_94: Alternative = Alternative::new(NonterminalId(46), &["(WS | LineComment)+"]);
+    static ALT_95: Alternative = Alternative::new(NonterminalId(46), &[]);
     static ALT_96: Alternative =
-        Alternative::new(NonterminalId(48), &["Layout", "start:SyntaxRule", "Layout"]);
+        Alternative::new(NonterminalId(47), &["Layout", "start:Grammar", "Layout"]);
     static ALT_97: Alternative =
-        Alternative::new(NonterminalId(49), &["Layout", "start:Annotation", "Layout"]);
+        Alternative::new(NonterminalId(48), &["Layout", "start:Rule", "Layout"]);
     static ALT_98: Alternative =
-        Alternative::new(NonterminalId(50), &["Layout", "start:RegexRule", "Layout"]);
-    static ALT_99: Alternative = Alternative::new(
-        NonterminalId(51),
+        Alternative::new(NonterminalId(49), &["Layout", "start:SyntaxRule", "Layout"]);
+    static ALT_99: Alternative =
+        Alternative::new(NonterminalId(50), &["Layout", "start:Annotation", "Layout"]);
+    static ALT_100: Alternative =
+        Alternative::new(NonterminalId(51), &["Layout", "start:RegexRule", "Layout"]);
+    static ALT_101: Alternative = Alternative::new(
+        NonterminalId(52),
         &["Layout", "start:RegexPreCondition", "Layout"],
     );
-    static ALT_100: Alternative = Alternative::new(
-        NonterminalId(52),
+    static ALT_102: Alternative = Alternative::new(
+        NonterminalId(53),
         &["Layout", "start:RegexPostCondition", "Layout"],
     );
-    static ALT_101: Alternative = Alternative::new(
-        NonterminalId(53),
+    static ALT_103: Alternative = Alternative::new(
+        NonterminalId(54),
         &["Layout", "start:RegexOperand", "Layout"],
     );
-    static ALT_102: Alternative = Alternative::new(
-        NonterminalId(54),
+    static ALT_104: Alternative = Alternative::new(
+        NonterminalId(55),
         &["Layout", "start:PriorityLevel", "Layout"],
     );
-    static ALT_103: Alternative = Alternative::new(
-        NonterminalId(55),
+    static ALT_105: Alternative = Alternative::new(
+        NonterminalId(56),
         &["Layout", "start:Associativity", "Layout"],
     );
-    static ALT_104: Alternative = Alternative::new(
-        NonterminalId(56),
+    static ALT_106: Alternative = Alternative::new(
+        NonterminalId(57),
         &["Layout", "start:Alternative", "Layout"],
     );
-    static ALT_105: Alternative =
-        Alternative::new(NonterminalId(57), &["Layout", "start:Symbol(0)", "Layout"]);
-    static ALT_106: Alternative = Alternative::new(
-        NonterminalId(58),
+    static ALT_107: Alternative =
+        Alternative::new(NonterminalId(58), &["Layout", "start:Symbol(0)", "Layout"]);
+    static ALT_108: Alternative = Alternative::new(
+        NonterminalId(59),
         &["Layout", "start:PreCondition", "Layout"],
     );
-    static ALT_107: Alternative = Alternative::new(
-        NonterminalId(59),
+    static ALT_109: Alternative = Alternative::new(
+        NonterminalId(60),
         &["Layout", "start:PostCondition", "Layout"],
     );
-    static ALT_108: Alternative =
-        Alternative::new(NonterminalId(60), &["Layout", "start:Operand", "Layout"]);
-    static ALT_109: Alternative =
-        Alternative::new(NonterminalId(61), &["Layout", "start:Regex", "Layout"]);
     static ALT_110: Alternative =
-        Alternative::new(NonterminalId(62), &["Layout", "start:Literal", "Layout"]);
-    static ALT_111: Alternative = Alternative::new(
-        NonterminalId(63),
+        Alternative::new(NonterminalId(61), &["Layout", "start:Operand", "Layout"]);
+    static ALT_111: Alternative =
+        Alternative::new(NonterminalId(62), &["Layout", "start:Regex", "Layout"]);
+    static ALT_112: Alternative =
+        Alternative::new(NonterminalId(63), &["Layout", "start:Literal", "Layout"]);
+    static ALT_113: Alternative = Alternative::new(
+        NonterminalId(64),
         &["Layout", "start:IgnoreCaseString", "Layout"],
     );
-    static ALT_112: Alternative = Alternative::new(
-        NonterminalId(64),
+    static ALT_114: Alternative = Alternative::new(
+        NonterminalId(65),
         &["Layout", "start:ExactString", "Layout"],
     );
-    static ALT_113: Alternative =
-        Alternative::new(NonterminalId(65), &["Layout", "start:CharClass", "Layout"]);
-    static ALT_114: Alternative = Alternative::new(
-        NonterminalId(66),
+    static ALT_115: Alternative =
+        Alternative::new(NonterminalId(66), &["Layout", "start:CharClass", "Layout"]);
+    static ALT_116: Alternative = Alternative::new(
+        NonterminalId(67),
         &["Layout", "start:RangeElement", "Layout"],
     );
-    static ALT_115: Alternative =
-        Alternative::new(NonterminalId(67), &["Layout", "start:Range", "Layout"]);
-    static ALT_116: Alternative = Alternative::new(NonterminalId(68), &["start:Layout"]);
     static ALT_117: Alternative =
-        Alternative::new(NonterminalId(69), &["Identifier", "return (0, 0)"]);
-    static ALT_118: Alternative = Alternative::new(
-        NonterminalId(69),
+        Alternative::new(NonterminalId(68), &["Layout", "start:Range", "Layout"]);
+    static ALT_118: Alternative = Alternative::new(NonterminalId(69), &["start:Layout"]);
+    static ALT_119: Alternative =
+        Alternative::new(NonterminalId(70), &["Identifier", "return (0, 0)"]);
+    static ALT_120: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "\"(\"",
             "Layout",
@@ -1067,10 +1081,10 @@ pub mod data {
             "return (0, 1)",
         ],
     );
-    static ALT_119: Alternative =
-        Alternative::new(NonterminalId(69), &["Literal", "return (0, 2)"]);
-    static ALT_120: Alternative = Alternative::new(
-        NonterminalId(69),
+    static ALT_121: Alternative =
+        Alternative::new(NonterminalId(70), &["Literal", "return (0, 2)"]);
+    static ALT_122: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "\"{\"",
             "Layout",
@@ -1084,8 +1098,8 @@ pub mod data {
             "return (0, 3)",
         ],
     );
-    static ALT_121: Alternative = Alternative::new(
-        NonterminalId(69),
+    static ALT_123: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "\"{\"",
             "Layout",
@@ -1099,8 +1113,8 @@ pub mod data {
             "return (0, 4)",
         ],
     );
-    static ALT_122: Alternative = Alternative::new(
-        NonterminalId(69),
+    static ALT_124: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "[3 >= p]",
             "(l_pr, l_label)=Symbol(p)",
@@ -1110,8 +1124,8 @@ pub mod data {
             "return (0, 5)",
         ],
     );
-    static ALT_123: Alternative = Alternative::new(
-        NonterminalId(69),
+    static ALT_125: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "[3 >= p]",
             "(l_pr, l_label)=Symbol(p)",
@@ -1121,8 +1135,8 @@ pub mod data {
             "return (0, 6)",
         ],
     );
-    static ALT_124: Alternative = Alternative::new(
-        NonterminalId(69),
+    static ALT_126: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "[3 >= p]",
             "(l_pr, l_label)=Symbol(p)",
@@ -1132,8 +1146,8 @@ pub mod data {
             "return (0, 7)",
         ],
     );
-    static ALT_125: Alternative = Alternative::new(
-        NonterminalId(69),
+    static ALT_127: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "[3 >= p]",
             "(l_pr, l_label)=Symbol(p)",
@@ -1144,8 +1158,8 @@ pub mod data {
             "return (0, 8)",
         ],
     );
-    static ALT_126: Alternative = Alternative::new(
-        NonterminalId(69),
+    static ALT_128: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "conditions:PreCondition+",
             "Layout",
@@ -1154,8 +1168,8 @@ pub mod data {
             "return ((r_pr == 0) ? 2 : min(r_pr, 2), 9)",
         ],
     );
-    static ALT_127: Alternative = Alternative::new(
-        NonterminalId(69),
+    static ALT_129: Alternative = Alternative::new(
+        NonterminalId(70),
         &[
             "label:Identifier",
             "Layout",
@@ -1165,7 +1179,7 @@ pub mod data {
             "return (1, 10)",
         ],
     );
-    pub(super) static FIRST_SLOTS: [&[SlotId]; 70] = [
+    pub(super) static FIRST_SLOTS: [&[SlotId]; 71] = [
         &[SlotId(0)],
         &[SlotId(8), SlotId(10)],
         &[SlotId(12)],
@@ -1204,108 +1218,109 @@ pub mod data {
         &[SlotId(181), SlotId(187)],
         &[SlotId(189), SlotId(191)],
         &[SlotId(192), SlotId(194)],
-        &[SlotId(195), SlotId(197)],
-        &[SlotId(198), SlotId(202)],
-        &[SlotId(204), SlotId(210)],
-        &[SlotId(212), SlotId(216)],
-        &[SlotId(218), SlotId(220)],
-        &[SlotId(221), SlotId(223)],
-        &[SlotId(224), SlotId(230)],
-        &[SlotId(232), SlotId(236)],
-        &[SlotId(238), SlotId(240)],
-        &[SlotId(241), SlotId(247)],
-        &[SlotId(249), SlotId(253)],
+        &[SlotId(195), SlotId(199)],
+        &[SlotId(201), SlotId(203)],
+        &[SlotId(204), SlotId(208)],
+        &[SlotId(210), SlotId(216)],
+        &[SlotId(218), SlotId(222)],
+        &[SlotId(224), SlotId(226)],
+        &[SlotId(227), SlotId(229)],
+        &[SlotId(230), SlotId(236)],
+        &[SlotId(238), SlotId(242)],
+        &[SlotId(244), SlotId(246)],
+        &[SlotId(247), SlotId(253)],
         &[SlotId(255), SlotId(259)],
-        &[SlotId(261), SlotId(263)],
-        &[SlotId(264), SlotId(268)],
-        &[SlotId(270), SlotId(272)],
-        &[SlotId(274), SlotId(277)],
-        &[SlotId(279), SlotId(281)],
-        &[SlotId(282)],
-        &[SlotId(286)],
-        &[SlotId(290)],
-        &[SlotId(294)],
-        &[SlotId(298)],
-        &[SlotId(302)],
-        &[SlotId(306)],
-        &[SlotId(310)],
-        &[SlotId(314)],
-        &[SlotId(318)],
-        &[SlotId(322)],
-        &[SlotId(326)],
-        &[SlotId(330)],
-        &[SlotId(334)],
-        &[SlotId(338)],
-        &[SlotId(342)],
-        &[SlotId(346)],
-        &[SlotId(350)],
-        &[SlotId(354)],
-        &[SlotId(358)],
-        &[SlotId(362)],
-        &[SlotId(366)],
-        &[SlotId(370)],
+        &[SlotId(261), SlotId(265)],
+        &[SlotId(267), SlotId(269)],
+        &[SlotId(270), SlotId(274)],
+        &[SlotId(276), SlotId(278)],
+        &[SlotId(280), SlotId(283)],
+        &[SlotId(285), SlotId(287)],
+        &[SlotId(288)],
+        &[SlotId(292)],
+        &[SlotId(296)],
+        &[SlotId(300)],
+        &[SlotId(304)],
+        &[SlotId(308)],
+        &[SlotId(312)],
+        &[SlotId(316)],
+        &[SlotId(320)],
+        &[SlotId(324)],
+        &[SlotId(328)],
+        &[SlotId(332)],
+        &[SlotId(336)],
+        &[SlotId(340)],
+        &[SlotId(344)],
+        &[SlotId(348)],
+        &[SlotId(352)],
+        &[SlotId(356)],
+        &[SlotId(360)],
+        &[SlotId(364)],
+        &[SlotId(368)],
+        &[SlotId(372)],
+        &[SlotId(376)],
         &[
-            SlotId(372),
-            SlotId(375),
-            SlotId(382),
-            SlotId(385),
-            SlotId(396),
-            SlotId(407),
-            SlotId(414),
-            SlotId(421),
-            SlotId(428),
-            SlotId(436),
+            SlotId(378),
+            SlotId(381),
+            SlotId(388),
+            SlotId(391),
+            SlotId(402),
+            SlotId(413),
+            SlotId(420),
+            SlotId(427),
+            SlotId(434),
             SlotId(442),
+            SlotId(448),
         ],
     ];
     // A failed terminal match refers to a static terminal set like every other failure, so the
     // error reporting path needs to reach a terminal set from a terminal id. This table, indexed
     // by terminal id, serves only that.
     pub(super) static SINGLE_TERMINAL_SETS: [TerminalSet; 44] = [
-        TerminalSet::new(61, &[TerminalId(0)]),
-        TerminalSet::new(62, &[TerminalId(1)]),
-        TerminalSet::new(63, &[TerminalId(2)]),
-        TerminalSet::new(64, &[TerminalId(3)]),
-        TerminalSet::new(65, &[TerminalId(4)]),
-        TerminalSet::new(66, &[TerminalId(5)]),
-        TerminalSet::new(67, &[TerminalId(6)]),
-        TerminalSet::new(68, &[TerminalId(7)]),
-        TerminalSet::new(69, &[TerminalId(8)]),
-        TerminalSet::new(70, &[TerminalId(9)]),
-        TerminalSet::new(71, &[TerminalId(10)]),
-        TerminalSet::new(72, &[TerminalId(11)]),
-        TerminalSet::new(73, &[TerminalId(12)]),
-        TerminalSet::new(74, &[TerminalId(13)]),
-        TerminalSet::new(75, &[TerminalId(14)]),
-        TerminalSet::new(76, &[TerminalId(15)]),
-        TerminalSet::new(77, &[TerminalId(16)]),
-        TerminalSet::new(78, &[TerminalId(17)]),
-        TerminalSet::new(79, &[TerminalId(18)]),
-        TerminalSet::new(80, &[TerminalId(19)]),
-        TerminalSet::new(81, &[TerminalId(20)]),
-        TerminalSet::new(82, &[TerminalId(21)]),
-        TerminalSet::new(83, &[TerminalId(22)]),
-        TerminalSet::new(84, &[TerminalId(23)]),
-        TerminalSet::new(85, &[TerminalId(24)]),
-        TerminalSet::new(86, &[TerminalId(25)]),
-        TerminalSet::new(87, &[TerminalId(26)]),
-        TerminalSet::new(88, &[TerminalId(27)]),
-        TerminalSet::new(89, &[TerminalId(28)]),
-        TerminalSet::new(90, &[TerminalId(29)]),
-        TerminalSet::new(91, &[TerminalId(30)]),
-        TerminalSet::new(92, &[TerminalId(31)]),
-        TerminalSet::new(93, &[TerminalId(32)]),
-        TerminalSet::new(94, &[TerminalId(33)]),
-        TerminalSet::new(95, &[TerminalId(34)]),
-        TerminalSet::new(96, &[TerminalId(35)]),
-        TerminalSet::new(97, &[TerminalId(36)]),
-        TerminalSet::new(98, &[TerminalId(37)]),
-        TerminalSet::new(99, &[TerminalId(38)]),
-        TerminalSet::new(100, &[TerminalId(39)]),
-        TerminalSet::new(101, &[TerminalId(40)]),
-        TerminalSet::new(102, &[TerminalId(41)]),
-        TerminalSet::new(103, &[TerminalId(42)]),
-        TerminalSet::new(104, &[TerminalId(43)]),
+        TerminalSet::new(62, &[TerminalId(0)]),
+        TerminalSet::new(63, &[TerminalId(1)]),
+        TerminalSet::new(64, &[TerminalId(2)]),
+        TerminalSet::new(65, &[TerminalId(3)]),
+        TerminalSet::new(66, &[TerminalId(4)]),
+        TerminalSet::new(67, &[TerminalId(5)]),
+        TerminalSet::new(68, &[TerminalId(6)]),
+        TerminalSet::new(69, &[TerminalId(7)]),
+        TerminalSet::new(70, &[TerminalId(8)]),
+        TerminalSet::new(71, &[TerminalId(9)]),
+        TerminalSet::new(72, &[TerminalId(10)]),
+        TerminalSet::new(73, &[TerminalId(11)]),
+        TerminalSet::new(74, &[TerminalId(12)]),
+        TerminalSet::new(75, &[TerminalId(13)]),
+        TerminalSet::new(76, &[TerminalId(14)]),
+        TerminalSet::new(77, &[TerminalId(15)]),
+        TerminalSet::new(78, &[TerminalId(16)]),
+        TerminalSet::new(79, &[TerminalId(17)]),
+        TerminalSet::new(80, &[TerminalId(18)]),
+        TerminalSet::new(81, &[TerminalId(19)]),
+        TerminalSet::new(82, &[TerminalId(20)]),
+        TerminalSet::new(83, &[TerminalId(21)]),
+        TerminalSet::new(84, &[TerminalId(22)]),
+        TerminalSet::new(85, &[TerminalId(23)]),
+        TerminalSet::new(86, &[TerminalId(24)]),
+        TerminalSet::new(87, &[TerminalId(25)]),
+        TerminalSet::new(88, &[TerminalId(26)]),
+        TerminalSet::new(89, &[TerminalId(27)]),
+        TerminalSet::new(90, &[TerminalId(28)]),
+        TerminalSet::new(91, &[TerminalId(29)]),
+        TerminalSet::new(92, &[TerminalId(30)]),
+        TerminalSet::new(93, &[TerminalId(31)]),
+        TerminalSet::new(94, &[TerminalId(32)]),
+        TerminalSet::new(95, &[TerminalId(33)]),
+        TerminalSet::new(96, &[TerminalId(34)]),
+        TerminalSet::new(97, &[TerminalId(35)]),
+        TerminalSet::new(98, &[TerminalId(36)]),
+        TerminalSet::new(99, &[TerminalId(37)]),
+        TerminalSet::new(100, &[TerminalId(38)]),
+        TerminalSet::new(101, &[TerminalId(39)]),
+        TerminalSet::new(102, &[TerminalId(40)]),
+        TerminalSet::new(103, &[TerminalId(41)]),
+        TerminalSet::new(104, &[TerminalId(42)]),
+        TerminalSet::new(105, &[TerminalId(43)]),
     ];
     // Indexed by terminal id. `TERMINAL_FIRST_CHARS[t]` holds the characters that can begin a
     // match of the terminal `t`. A nullable terminal can match at every position, so its entry
@@ -1887,7 +1902,7 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Layout : . Star_2 !>> WS !>> LineComment !>> { WS, LineComment }
+    // Layout : . Star_3 !>> WS !>> LineComment !>> { WS, LineComment }
     pub static FOLLOW_RESTRICTION_LAYOUT_ALT0_POS0: TerminalSet =
         TerminalSet::new(16, &[TerminalId(8), TerminalId(10)]);
     // Opt_0 { WS, LineComment, "grammar", EOF }
@@ -1960,8 +1975,8 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Opt_4 { Identifier, String, Char, WS, LineComment, "(", "!", "i", "s", "[", EOF }
-    pub static FOLLOW_SET_OPT_4: TerminalSet = TerminalSet::new(
+    // Plus_2 { Identifier, String, Char, WS, LineComment, "(", "!", "i", "s", "[", EOF }
+    pub static FOLLOW_SET_PLUS_2: TerminalSet = TerminalSet::new(
         3,
         &[
             TerminalId(2),
@@ -1977,9 +1992,26 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_3 { Identifier, String, Char, WS, LineComment, "@NoLayout", "@Layout", "@Identifier",
+    // Star_1 { Identifier, String, Char, WS, LineComment, "(", "!", "i", "s", "[", EOF }
+    pub static FOLLOW_SET_STAR_1: TerminalSet = TerminalSet::new(
+        3,
+        &[
+            TerminalId(2),
+            TerminalId(3),
+            TerminalId(4),
+            TerminalId(8),
+            TerminalId(10),
+            TerminalId(26),
+            TerminalId(36),
+            TerminalId(37),
+            TerminalId(38),
+            TerminalId(39),
+            TerminalId(43),
+        ],
+    );
+    // Plus_4 { Identifier, String, Char, WS, LineComment, "@NoLayout", "@Layout", "@Identifier",
     // "@Regex", "|", "\\", "!>>", "(", ")", "!", "i", "s", "[", EOF }
-    pub static FOLLOW_SET_PLUS_3: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_PLUS_4: TerminalSet = TerminalSet::new(
         20,
         &[
             TerminalId(2),
@@ -2003,9 +2035,9 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_2 { Identifier, WS, LineComment, "@NoLayout", "@Layout", "@Identifier", "@Regex",
+    // Plus_3 { Identifier, WS, LineComment, "@NoLayout", "@Layout", "@Identifier", "@Regex",
     // "|", "\\", "!>>", ")", EOF }
-    pub static FOLLOW_SET_PLUS_2: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_PLUS_3: TerminalSet = TerminalSet::new(
         21,
         &[
             TerminalId(2),
@@ -2022,9 +2054,9 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_4 { Identifier, WS, LineComment, "@NoLayout", "@Layout", "@Identifier", "@Regex",
+    // Plus_5 { Identifier, WS, LineComment, "@NoLayout", "@Layout", "@Identifier", "@Regex",
     // "\\", "!>>", EOF }
-    pub static FOLLOW_SET_PLUS_4: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_PLUS_5: TerminalSet = TerminalSet::new(
         4,
         &[
             TerminalId(2),
@@ -2039,9 +2071,9 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Star_1 { Identifier, WS, LineComment, "@NoLayout", "@Layout", "@Identifier", "@Regex", EOF
+    // Star_2 { Identifier, WS, LineComment, "@NoLayout", "@Layout", "@Identifier", "@Regex", EOF
     // }
-    pub static FOLLOW_SET_STAR_1: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_STAR_2: TerminalSet = TerminalSet::new(
         1,
         &[
             TerminalId(2),
@@ -2054,8 +2086,8 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Opt_5 { Identifier, String, WS, LineComment, "(", "{", "i", "s", EOF }
-    pub static FOLLOW_SET_OPT_5: TerminalSet = TerminalSet::new(
+    // Opt_4 { Identifier, String, WS, LineComment, "(", "{", "i", "s", EOF }
+    pub static FOLLOW_SET_OPT_4: TerminalSet = TerminalSet::new(
         7,
         &[
             TerminalId(2),
@@ -2069,9 +2101,9 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_5 { Identifier, WS, LineComment, ">", "@NoLayout", "@Layout", "@Identifier",
+    // Plus_6 { Identifier, WS, LineComment, ">", "@NoLayout", "@Layout", "@Identifier",
     // "@Regex", "|", EOF }
-    pub static FOLLOW_SET_PLUS_5: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_PLUS_6: TerminalSet = TerminalSet::new(
         8,
         &[
             TerminalId(2),
@@ -2086,9 +2118,9 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_6 { Identifier, String, Label, WS, LineComment, ">", "@NoLayout", "@Layout",
+    // Plus_7 { Identifier, String, Label, WS, LineComment, ">", "@NoLayout", "@Layout",
     // "@Identifier", "@Regex", "|", "(", ")", "{", "i", "s", EOF }
-    pub static FOLLOW_SET_PLUS_6: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_PLUS_7: TerminalSet = TerminalSet::new(
         22,
         &[
             TerminalId(2),
@@ -2110,9 +2142,9 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Opt_6 { Identifier, WS, LineComment, ">", "@NoLayout", "@Layout", "@Identifier", "@Regex",
+    // Opt_5 { Identifier, WS, LineComment, ">", "@NoLayout", "@Layout", "@Identifier", "@Regex",
     // "|", EOF }
-    pub static FOLLOW_SET_OPT_6: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_OPT_5: TerminalSet = TerminalSet::new(
         8,
         &[
             TerminalId(2),
@@ -2127,8 +2159,8 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_7 { WS, LineComment, "|", ")", EOF }
-    pub static FOLLOW_SET_PLUS_7: TerminalSet = TerminalSet::new(
+    // Plus_8 { WS, LineComment, "|", ")", EOF }
+    pub static FOLLOW_SET_PLUS_8: TerminalSet = TerminalSet::new(
         23,
         &[
             TerminalId(8),
@@ -2138,10 +2170,10 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_8 { Identifier, String, Label, WS, LineComment, ">", "@NoLayout", "@Layout",
+    // Plus_9 { Identifier, String, Label, WS, LineComment, ">", "@NoLayout", "@Layout",
     // "@Identifier", "@Regex", "|", "\\", "!>>", "(", ")", "{", "}", "*", "+", "?", "&", "!>>>",
     // "!", "i", "s", EOF }
-    pub static FOLLOW_SET_PLUS_8: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_PLUS_9: TerminalSet = TerminalSet::new(
         9,
         &[
             TerminalId(2),
@@ -2172,8 +2204,8 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_9 { Identifier, String, WS, LineComment, "(", "{", "i", "s", EOF }
-    pub static FOLLOW_SET_PLUS_9: TerminalSet = TerminalSet::new(
+    // Plus_10 { Identifier, String, WS, LineComment, "(", "{", "i", "s", EOF }
+    pub static FOLLOW_SET_PLUS_10: TerminalSet = TerminalSet::new(
         7,
         &[
             TerminalId(2),
@@ -2187,8 +2219,8 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Opt_7 { WS, LineComment, "[", EOF }
-    pub static FOLLOW_SET_OPT_7: TerminalSet = TerminalSet::new(
+    // Opt_6 { WS, LineComment, "[", EOF }
+    pub static FOLLOW_SET_OPT_6: TerminalSet = TerminalSet::new(
         24,
         &[
             TerminalId(8),
@@ -2197,8 +2229,8 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_10 { RangeChar, WS, LineComment, "]", EOF }
-    pub static FOLLOW_SET_PLUS_10: TerminalSet = TerminalSet::new(
+    // Plus_11 { RangeChar, WS, LineComment, "]", EOF }
+    pub static FOLLOW_SET_PLUS_11: TerminalSet = TerminalSet::new(
         14,
         &[
             TerminalId(6),
@@ -2256,11 +2288,11 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Plus_11 { Identifier, String, Char, RangeChar, Label, WS, LineComment, "@IgnoreCase",
+    // Plus_12 { Identifier, String, Char, RangeChar, Label, WS, LineComment, "@IgnoreCase",
     // "grammar", "=", ">", "@NoLayout", "@Layout", "@Identifier", "@Regex", "|", "!<<", "\\",
     // "!>>", "left", "right", "none", "(", ")", "{", "}", "*", "+", "?", ":", "&", "!>>>", "!",
     // "i", "s", "[", "]", "-", EOF }
-    pub static FOLLOW_SET_PLUS_11: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_PLUS_12: TerminalSet = TerminalSet::new(
         15,
         &[
             TerminalId(2),
@@ -2304,11 +2336,11 @@ pub mod data {
             TerminalId(43),
         ],
     );
-    // Star_2 { Identifier, String, Char, RangeChar, Label, "@IgnoreCase", "grammar", "=", ">",
+    // Star_3 { Identifier, String, Char, RangeChar, Label, "@IgnoreCase", "grammar", "=", ">",
     // "@NoLayout", "@Layout", "@Identifier", "@Regex", "|", "!<<", "\\", "!>>", "left", "right",
     // "none", "(", ")", "{", "}", "*", "+", "?", ":", "&", "!>>>", "!", "i", "s", "[", "]", "-",
     // EOF }
-    pub static FOLLOW_SET_STAR_2: TerminalSet = TerminalSet::new(
+    pub static FOLLOW_SET_STAR_3: TerminalSet = TerminalSet::new(
         25,
         &[
             TerminalId(2),
@@ -2406,7 +2438,7 @@ pub mod data {
     // StartLayout { EOF }
     pub static FOLLOW_SET_START_LAYOUT: TerminalSet = TerminalSet::new(26, &[TerminalId(43)]);
     // RegexRule : layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout
-    // "=" Layout Opt_4 . Layout body:Plus_2 Layout Star_1 lookahead { Identifier, String, Char,
+    // "=" Layout Star_1 . Layout body:Plus_3 Layout Star_2 lookahead { Identifier, String, Char,
     // WS, LineComment, "(", "!", "i", "s", "[" }
     pub static RETURN_SLOT_LOOKAHEAD_REGEX_RULE_ALT0_POS11: TerminalSet = TerminalSet::new(
         27,
@@ -2426,7 +2458,7 @@ pub mod data {
     // RegexPreCondition : RegexOperand . Layout "!<<" lookahead { "!<<" }
     pub static RETURN_SLOT_LOOKAHEAD_REGEX_PRE_CONDITION_ALT0_POS1: TerminalSet =
         TerminalSet::new(28, &[TerminalId(20)]);
-    // PriorityLevel : Opt_5 . Layout Plus_5 lookahead { Identifier, String, "(", "{", "i", "s" }
+    // PriorityLevel : Opt_4 . Layout Plus_6 lookahead { Identifier, String, "(", "{", "i", "s" }
     pub static RETURN_SLOT_LOOKAHEAD_PRIORITY_LEVEL_ALT0_POS1: TerminalSet = TerminalSet::new(
         29,
         &[
@@ -2438,7 +2470,7 @@ pub mod data {
             TerminalId(38),
         ],
     );
-    // Symbol(p: i32) : "(" Layout seqs:Plus_7 . Layout ")" return (0, 1) lookahead { ")" }
+    // Symbol(p: i32) : "(" Layout seqs:Plus_8 . Layout ")" return (0, 1) lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT1_POS3: TerminalSet =
         TerminalSet::new(30, &[TerminalId(27)]);
     // Symbol(p: i32) : "{" Layout symbol:Symbol(0) . Layout sep:Symbol(0) Layout "}" Layout "*"
@@ -2488,7 +2520,7 @@ pub mod data {
     pub static RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT7_POS2: TerminalSet =
         TerminalSet::new(34, &[TerminalId(32)]);
     // Symbol(p: i32) : [3 >= p] (l_pr, l_label)=Symbol(p) . [(l_label == NO_LABEL) || ((256 >>
-    // l_label) & 1 == 0)] [(l_pr == 0) || (l_pr >= 3)] Layout conditions:Plus_8 return (0, 8)
+    // l_label) & 1 == 0)] [(l_pr == 0) || (l_pr >= 3)] Layout conditions:Plus_9 return (0, 8)
     // lookahead { "\\", "!>>", "&", "!>>>", "!" }
     pub static RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT8_POS2: TerminalSet = TerminalSet::new(
         35,
@@ -2500,7 +2532,7 @@ pub mod data {
             TerminalId(36),
         ],
     );
-    // Symbol(p: i32) : conditions:Plus_9 . Layout (r_pr, r_label)=Symbol(2) [(r_label ==
+    // Symbol(p: i32) : conditions:Plus_10 . Layout (r_pr, r_label)=Symbol(2) [(r_label ==
     // NO_LABEL) || ((512 >> r_label) & 1 == 0)] return ((r_pr == 0) ? 2 : min(r_pr, 2), 9)
     // lookahead { Identifier, String, "(", "{", "i", "s" }
     pub static RETURN_SLOT_LOOKAHEAD_SYMBOL_ALT9_POS1: TerminalSet = TerminalSet::new(
@@ -2526,10 +2558,10 @@ pub mod data {
     // Regex : Regex . Layout "?" lookahead { "?" }
     pub static RETURN_SLOT_LOOKAHEAD_REGEX_ALT2_POS1: TerminalSet =
         TerminalSet::new(34, &[TerminalId(32)]);
-    // Regex : "(" Layout seqs:Plus_2 . Layout ")" lookahead { ")" }
+    // Regex : "(" Layout seqs:Plus_3 . Layout ")" lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_REGEX_ALT3_POS3: TerminalSet =
         TerminalSet::new(30, &[TerminalId(27)]);
-    // CharClass : neg:Opt_7 Layout "[" Layout Plus_10 . Layout "]" lookahead { "]" }
+    // CharClass : neg:Opt_6 Layout "[" Layout Plus_11 . Layout "]" lookahead { "]" }
     pub static RETURN_SLOT_LOOKAHEAD_CHAR_CLASS_ALT0_POS5: TerminalSet =
         TerminalSet::new(36, &[TerminalId(40)]);
     // Plus_0 : Plus_0 . Layout Rule lookahead { Identifier, WS, LineComment, "@NoLayout",
@@ -2549,9 +2581,25 @@ pub mod data {
     // Plus_1 : Plus_1 . Layout ">" Layout PriorityLevel lookahead { ">" }
     pub static RETURN_SLOT_LOOKAHEAD_PLUS_1_ALT0_POS1: TerminalSet =
         TerminalSet::new(38, &[TerminalId(14)]);
-    // Plus_3 : Plus_3 . Layout Regex lookahead { Identifier, String, Char, WS, LineComment, "(",
+    // Plus_2 : Plus_2 . Layout RegexPreCondition lookahead { Identifier, String, Char, WS,
+    // LineComment, "!", "i", "s", "[" }
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_2_ALT0_POS1: TerminalSet = TerminalSet::new(
+        39,
+        &[
+            TerminalId(2),
+            TerminalId(3),
+            TerminalId(4),
+            TerminalId(8),
+            TerminalId(10),
+            TerminalId(36),
+            TerminalId(37),
+            TerminalId(38),
+            TerminalId(39),
+        ],
+    );
+    // Plus_4 : Plus_4 . Layout Regex lookahead { Identifier, String, Char, WS, LineComment, "(",
     // "!", "i", "s", "[" }
-    pub static RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1: TerminalSet = TerminalSet::new(
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_4_ALT0_POS1: TerminalSet = TerminalSet::new(
         27,
         &[
             TerminalId(2),
@@ -2566,17 +2614,17 @@ pub mod data {
             TerminalId(39),
         ],
     );
-    // Plus_2 : Plus_2 . Layout "|" Layout Plus_3 lookahead { "|" }
-    pub static RETURN_SLOT_LOOKAHEAD_PLUS_2_ALT0_POS1: TerminalSet =
-        TerminalSet::new(39, &[TerminalId(19)]);
-    // Plus_4 : Plus_4 . Layout RegexPostCondition lookahead { "\\", "!>>" }
-    pub static RETURN_SLOT_LOOKAHEAD_PLUS_4_ALT0_POS1: TerminalSet =
-        TerminalSet::new(40, &[TerminalId(21), TerminalId(22)]);
-    // Plus_5 : Plus_5 . Layout "|" Layout Alternative lookahead { "|" }
+    // Plus_3 : Plus_3 . Layout "|" Layout Plus_4 lookahead { "|" }
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1: TerminalSet =
+        TerminalSet::new(40, &[TerminalId(19)]);
+    // Plus_5 : Plus_5 . Layout RegexPostCondition lookahead { "\\", "!>>" }
     pub static RETURN_SLOT_LOOKAHEAD_PLUS_5_ALT0_POS1: TerminalSet =
-        TerminalSet::new(39, &[TerminalId(19)]);
-    // Plus_6 : Plus_6 . Layout Symbol(0) lookahead { Identifier, String, "(", "{", "i", "s" }
-    pub static RETURN_SLOT_LOOKAHEAD_PLUS_6_ALT0_POS1: TerminalSet = TerminalSet::new(
+        TerminalSet::new(41, &[TerminalId(21), TerminalId(22)]);
+    // Plus_6 : Plus_6 . Layout "|" Layout Alternative lookahead { "|" }
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_6_ALT0_POS1: TerminalSet =
+        TerminalSet::new(40, &[TerminalId(19)]);
+    // Plus_7 : Plus_7 . Layout Symbol(0) lookahead { Identifier, String, "(", "{", "i", "s" }
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_7_ALT0_POS1: TerminalSet = TerminalSet::new(
         29,
         &[
             TerminalId(2),
@@ -2587,11 +2635,11 @@ pub mod data {
             TerminalId(38),
         ],
     );
-    // Plus_7 : Plus_7 . Layout "|" Layout Plus_6 lookahead { "|" }
-    pub static RETURN_SLOT_LOOKAHEAD_PLUS_7_ALT0_POS1: TerminalSet =
-        TerminalSet::new(39, &[TerminalId(19)]);
-    // Plus_8 : Plus_8 . Layout PostCondition lookahead { "\\", "!>>", "&", "!>>>", "!" }
-    pub static RETURN_SLOT_LOOKAHEAD_PLUS_8_ALT0_POS1: TerminalSet = TerminalSet::new(
+    // Plus_8 : Plus_8 . Layout "|" Layout Plus_7 lookahead { "|" }
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_8_ALT0_POS1: TerminalSet =
+        TerminalSet::new(40, &[TerminalId(19)]);
+    // Plus_9 : Plus_9 . Layout PostCondition lookahead { "\\", "!>>", "&", "!>>>", "!" }
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_9_ALT0_POS1: TerminalSet = TerminalSet::new(
         35,
         &[
             TerminalId(21),
@@ -2601,57 +2649,57 @@ pub mod data {
             TerminalId(36),
         ],
     );
-    // Plus_9 : Plus_9 . Layout PreCondition lookahead { Identifier, String, "i", "s" }
-    pub static RETURN_SLOT_LOOKAHEAD_PLUS_9_ALT0_POS1: TerminalSet = TerminalSet::new(
-        41,
+    // Plus_10 : Plus_10 . Layout PreCondition lookahead { Identifier, String, "i", "s" }
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_10_ALT0_POS1: TerminalSet = TerminalSet::new(
+        42,
         &[TerminalId(2), TerminalId(3), TerminalId(37), TerminalId(38)],
     );
-    // Plus_10 : Plus_10 . Layout RangeElement lookahead { RangeChar }
-    pub static RETURN_SLOT_LOOKAHEAD_PLUS_10_ALT0_POS1: TerminalSet =
-        TerminalSet::new(42, &[TerminalId(6)]);
+    // Plus_11 : Plus_11 . Layout RangeElement lookahead { RangeChar }
+    pub static RETURN_SLOT_LOOKAHEAD_PLUS_11_ALT0_POS1: TerminalSet =
+        TerminalSet::new(43, &[TerminalId(6)]);
     // Annotation { "@NoLayout", "@Layout" }
     pub static FIRST_SET_ANNOTATION: TerminalSet =
-        TerminalSet::new(43, &[TerminalId(15), TerminalId(16)]);
+        TerminalSet::new(44, &[TerminalId(15), TerminalId(16)]);
     // Associativity { "left", "right", "none" }
     pub static FIRST_SET_ASSOCIATIVITY: TerminalSet =
-        TerminalSet::new(44, &[TerminalId(23), TerminalId(24), TerminalId(25)]);
+        TerminalSet::new(45, &[TerminalId(23), TerminalId(24), TerminalId(25)]);
     // Literal { String, "i", "s" }
     pub static FIRST_SET_LITERAL: TerminalSet =
-        TerminalSet::new(45, &[TerminalId(3), TerminalId(37), TerminalId(38)]);
+        TerminalSet::new(46, &[TerminalId(3), TerminalId(37), TerminalId(38)]);
     // IgnoreCaseString { "i" }
-    pub static FIRST_SET_IGNORE_CASE_STRING: TerminalSet = TerminalSet::new(46, &[TerminalId(37)]);
+    pub static FIRST_SET_IGNORE_CASE_STRING: TerminalSet = TerminalSet::new(47, &[TerminalId(37)]);
     // ExactString { "s" }
-    pub static FIRST_SET_EXACT_STRING: TerminalSet = TerminalSet::new(47, &[TerminalId(38)]);
+    pub static FIRST_SET_EXACT_STRING: TerminalSet = TerminalSet::new(48, &[TerminalId(38)]);
     // Range { RangeChar }
-    pub static FIRST_SET_RANGE: TerminalSet = TerminalSet::new(48, &[TerminalId(6)]);
+    pub static FIRST_SET_RANGE: TerminalSet = TerminalSet::new(49, &[TerminalId(6)]);
     // Layout { WS, LineComment }
     pub static FIRST_SET_LAYOUT: TerminalSet =
-        TerminalSet::new(49, &[TerminalId(8), TerminalId(10)]);
+        TerminalSet::new(50, &[TerminalId(8), TerminalId(10)]);
     // Opt_0 { "@IgnoreCase" }
-    pub static FIRST_SET_OPT_0: TerminalSet = TerminalSet::new(50, &[TerminalId(11)]);
+    pub static FIRST_SET_OPT_0: TerminalSet = TerminalSet::new(51, &[TerminalId(11)]);
     // Opt_1 { "@NoLayout", "@Layout" }
     pub static FIRST_SET_OPT_1: TerminalSet =
-        TerminalSet::new(43, &[TerminalId(15), TerminalId(16)]);
+        TerminalSet::new(44, &[TerminalId(15), TerminalId(16)]);
     // Opt_2 { "@Layout" }
-    pub static FIRST_SET_OPT_2: TerminalSet = TerminalSet::new(51, &[TerminalId(16)]);
+    pub static FIRST_SET_OPT_2: TerminalSet = TerminalSet::new(52, &[TerminalId(16)]);
     // Opt_3 { "@Identifier" }
-    pub static FIRST_SET_OPT_3: TerminalSet = TerminalSet::new(52, &[TerminalId(17)]);
-    // Opt_6 { Label }
-    pub static FIRST_SET_OPT_6: TerminalSet = TerminalSet::new(53, &[TerminalId(7)]);
-    // Opt_7 { "!" }
-    pub static FIRST_SET_OPT_7: TerminalSet = TerminalSet::new(54, &[TerminalId(36)]);
+    pub static FIRST_SET_OPT_3: TerminalSet = TerminalSet::new(53, &[TerminalId(17)]);
+    // Opt_5 { Label }
+    pub static FIRST_SET_OPT_5: TerminalSet = TerminalSet::new(54, &[TerminalId(7)]);
+    // Opt_6 { "!" }
+    pub static FIRST_SET_OPT_6: TerminalSet = TerminalSet::new(55, &[TerminalId(36)]);
     // Alt_0 { WS, LineComment }
     pub static FIRST_SET_ALT_0: TerminalSet =
-        TerminalSet::new(49, &[TerminalId(8), TerminalId(10)]);
-    // Plus_11 { WS, LineComment }
-    pub static FIRST_SET_PLUS_11: TerminalSet =
-        TerminalSet::new(49, &[TerminalId(8), TerminalId(10)]);
-    // Star_2 { WS, LineComment }
-    pub static FIRST_SET_STAR_2: TerminalSet =
-        TerminalSet::new(49, &[TerminalId(8), TerminalId(10)]);
+        TerminalSet::new(50, &[TerminalId(8), TerminalId(10)]);
+    // Plus_12 { WS, LineComment }
+    pub static FIRST_SET_PLUS_12: TerminalSet =
+        TerminalSet::new(50, &[TerminalId(8), TerminalId(10)]);
+    // Star_3 { WS, LineComment }
+    pub static FIRST_SET_STAR_3: TerminalSet =
+        TerminalSet::new(50, &[TerminalId(8), TerminalId(10)]);
     // StartAnnotation { WS, LineComment, "@NoLayout", "@Layout" }
     pub static FIRST_SET_START_ANNOTATION: TerminalSet = TerminalSet::new(
-        55,
+        56,
         &[
             TerminalId(8),
             TerminalId(10),
@@ -2661,7 +2709,7 @@ pub mod data {
     );
     // StartAssociativity { WS, LineComment, "left", "right", "none" }
     pub static FIRST_SET_START_ASSOCIATIVITY: TerminalSet = TerminalSet::new(
-        56,
+        57,
         &[
             TerminalId(8),
             TerminalId(10),
@@ -2672,7 +2720,7 @@ pub mod data {
     );
     // StartLiteral { String, WS, LineComment, "i", "s" }
     pub static FIRST_SET_START_LITERAL: TerminalSet = TerminalSet::new(
-        57,
+        58,
         &[
             TerminalId(3),
             TerminalId(8),
@@ -2683,16 +2731,16 @@ pub mod data {
     );
     // StartIgnoreCaseString { WS, LineComment, "i" }
     pub static FIRST_SET_START_IGNORE_CASE_STRING: TerminalSet =
-        TerminalSet::new(58, &[TerminalId(8), TerminalId(10), TerminalId(37)]);
+        TerminalSet::new(59, &[TerminalId(8), TerminalId(10), TerminalId(37)]);
     // StartExactString { WS, LineComment, "s" }
     pub static FIRST_SET_START_EXACT_STRING: TerminalSet =
-        TerminalSet::new(59, &[TerminalId(8), TerminalId(10), TerminalId(38)]);
+        TerminalSet::new(60, &[TerminalId(8), TerminalId(10), TerminalId(38)]);
     // StartRange { RangeChar, WS, LineComment }
     pub static FIRST_SET_START_RANGE: TerminalSet =
-        TerminalSet::new(60, &[TerminalId(6), TerminalId(8), TerminalId(10)]);
+        TerminalSet::new(61, &[TerminalId(6), TerminalId(8), TerminalId(10)]);
     // StartLayout { WS, LineComment }
     pub static FIRST_SET_START_LAYOUT: TerminalSet =
-        TerminalSet::new(49, &[TerminalId(8), TerminalId(10)]);
+        TerminalSet::new(50, &[TerminalId(8), TerminalId(10)]);
     // Grammar
     // 0: ignore_case:Opt_0 Layout "grammar" Layout name:Identifier Layout Star_0
     pub static PREDICTION_GRAMMAR: Prediction = {
@@ -3140,7 +3188,7 @@ pub mod data {
     };
     // RegexRule
     // 0: layout:Opt_2 Layout id_annot:Opt_3 Layout "@Regex" Layout Identifier Layout "=" Layout
-    // Opt_4 Layout body:Plus_2 Layout Star_1
+    // Star_1 Layout body:Plus_3 Layout Star_2
     pub static PREDICTION_REGEX_RULE: Prediction = {
         // WS
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0)];
@@ -3746,7 +3794,7 @@ pub mod data {
         }
     };
     // PriorityLevel
-    // 0: Opt_5 Layout Plus_5
+    // 0: Opt_4 Layout Plus_6
     pub static PREDICTION_PRIORITY_LEVEL: Prediction = {
         // WS
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0)];
@@ -3906,8 +3954,8 @@ pub mod data {
         }
     };
     // Alternative
-    // 0: Plus_6 Layout Opt_6 #Symbols
-    // 1: "(" Layout ")" Layout Opt_6 #Empty
+    // 0: Plus_7 Layout Opt_5 #Symbols
+    // 1: "(" Layout ")" Layout Opt_5 #Empty
     pub static PREDICTION_ALTERNATIVE: Prediction = {
         // String
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(3), 0)];
@@ -4058,7 +4106,7 @@ pub mod data {
     };
     // Symbol
     // 0: Identifier return (0, 0) #Identifier
-    // 1: "(" Layout seqs:Plus_7 Layout ")" return (0, 1) #Paren
+    // 1: "(" Layout seqs:Plus_8 Layout ")" return (0, 1) #Paren
     // 2: Literal return (0, 2) #Literal
     // 3: "{" Layout symbol:Symbol(0) Layout sep:Symbol(0) Layout "}" Layout "*" return (0, 3)
     // #StarSep
@@ -4071,8 +4119,8 @@ pub mod data {
     // 7: [3 >= p] (l_pr, l_label)=Symbol(p) [(l_pr == 0) || (l_pr >= 3)] Layout "?" return (0,
     // 7) #Opt
     // 8: [3 >= p] (l_pr, l_label)=Symbol(p) [(l_label == NO_LABEL) || ((256 >> l_label) & 1 ==
-    // 0)] [(l_pr == 0) || (l_pr >= 3)] Layout conditions:Plus_8 return (0, 8) #PostCondition
-    // 9: conditions:Plus_9 Layout (r_pr, r_label)=Symbol(2) [(r_label == NO_LABEL) || ((512 >>
+    // 0)] [(l_pr == 0) || (l_pr >= 3)] Layout conditions:Plus_9 return (0, 8) #PostCondition
+    // 9: conditions:Plus_10 Layout (r_pr, r_label)=Symbol(2) [(r_label == NO_LABEL) || ((512 >>
     // r_label) & 1 == 0)] return ((r_pr == 0) ? 2 : min(r_pr, 2), 9) #PreCondition
     // 10: label:Identifier Layout ":" Layout Symbol(1) return (1, 10) #Labeled
     pub static PREDICTION_SYMBOL: Prediction = {
@@ -4728,7 +4776,7 @@ pub mod data {
     // 0: Regex Layout "+" #Plus
     // 1: Regex Layout "*" #Star
     // 2: Regex Layout "?" #Opt
-    // 3: "(" Layout seqs:Plus_2 Layout ")" #Paren
+    // 3: "(" Layout seqs:Plus_3 Layout ")" #Paren
     // 4: CharClass #CharClass
     // 5: Char #Char
     // 6: Literal #Literal
@@ -4948,7 +4996,7 @@ pub mod data {
         }
     };
     // CharClass
-    // 0: neg:Opt_7 Layout "[" Layout Plus_10 Layout "]"
+    // 0: neg:Opt_6 Layout "[" Layout Plus_11 Layout "]"
     pub static PREDICTION_CHAR_CLASS: Prediction = {
         // WS
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0)];
@@ -5730,10 +5778,177 @@ pub mod data {
             end_of_input: &[],
         }
     };
-    // Opt_4
-    // 0: RegexPreCondition
+    // Plus_2
+    // 0: Plus_2 Layout RegexPreCondition
+    // 1: RegexPreCondition
+    pub static PREDICTION_PLUS_2: Prediction = {
+        // WS
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0), (TerminalId(8), 1)];
+        // "!"
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(36), 0), (TerminalId(36), 1)];
+        // String
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
+        // Char
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(4), 1)];
+        // LineComment
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(10), 0), (TerminalId(10), 1)];
+        // Identifier
+        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(2), 1)];
+        // "["
+        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(39), 0), (TerminalId(39), 1)];
+        // Identifier, "i"
+        const TERMINALS_8: &[(TerminalId, u16)] = &[
+            (TerminalId(2), 0),
+            (TerminalId(2), 1),
+            (TerminalId(37), 0),
+            (TerminalId(37), 1),
+        ];
+        // Identifier, "s"
+        const TERMINALS_9: &[(TerminalId, u16)] = &[
+            (TerminalId(2), 0),
+            (TerminalId(2), 1),
+            (TerminalId(38), 0),
+            (TerminalId(38), 1),
+        ];
+        Prediction {
+            ascii: [
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_1,
+                TERMINALS_1,
+                &[],
+                &[],
+                TERMINALS_1,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_1,
+                TERMINALS_2,
+                TERMINALS_3,
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_4,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_5,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_7,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_8,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_9,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                TERMINALS_6,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+            ],
+            non_ascii: &[],
+            end_of_input: &[],
+        }
+    };
+    // Star_1
+    // 0: Plus_2
     // 1: ()
-    pub static PREDICTION_OPT_4: Prediction = {
+    pub static PREDICTION_STAR_1: Prediction = {
         // WS
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0), (TerminalId(8), 1)];
         // "!"
@@ -5901,9 +6116,178 @@ pub mod data {
             end_of_input: TERMINALS_11,
         }
     };
-    // Plus_3
-    // 0: Plus_3 Layout Regex
+    // Plus_4
+    // 0: Plus_4 Layout Regex
     // 1: Regex
+    pub static PREDICTION_PLUS_4: Prediction = {
+        // WS
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0), (TerminalId(8), 1)];
+        // "!"
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(36), 0), (TerminalId(36), 1)];
+        // String
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
+        // Char
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(4), 1)];
+        // "("
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(26), 0), (TerminalId(26), 1)];
+        // LineComment
+        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(10), 0), (TerminalId(10), 1)];
+        // Identifier
+        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(2), 1)];
+        // "["
+        const TERMINALS_8: &[(TerminalId, u16)] = &[(TerminalId(39), 0), (TerminalId(39), 1)];
+        // Identifier, "i"
+        const TERMINALS_9: &[(TerminalId, u16)] = &[
+            (TerminalId(2), 0),
+            (TerminalId(2), 1),
+            (TerminalId(37), 0),
+            (TerminalId(37), 1),
+        ];
+        // Identifier, "s"
+        const TERMINALS_10: &[(TerminalId, u16)] = &[
+            (TerminalId(2), 0),
+            (TerminalId(2), 1),
+            (TerminalId(38), 0),
+            (TerminalId(38), 1),
+        ];
+        Prediction {
+            ascii: [
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_1,
+                TERMINALS_1,
+                &[],
+                &[],
+                TERMINALS_1,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_1,
+                TERMINALS_2,
+                TERMINALS_3,
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_4,
+                TERMINALS_5,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_6,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_8,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_9,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_10,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                TERMINALS_7,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+            ],
+            non_ascii: &[],
+            end_of_input: &[],
+        }
+    };
+    // Plus_3
+    // 0: Plus_3 Layout "|" Layout Plus_4
+    // 1: Plus_4
     pub static PREDICTION_PLUS_3: Prediction = {
         // WS
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0), (TerminalId(8), 1)];
@@ -6070,179 +6454,10 @@ pub mod data {
             end_of_input: &[],
         }
     };
-    // Plus_2
-    // 0: Plus_2 Layout "|" Layout Plus_3
-    // 1: Plus_3
-    pub static PREDICTION_PLUS_2: Prediction = {
-        // WS
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0), (TerminalId(8), 1)];
-        // "!"
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(36), 0), (TerminalId(36), 1)];
-        // String
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
-        // Char
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(4), 1)];
-        // "("
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(26), 0), (TerminalId(26), 1)];
-        // LineComment
-        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(10), 0), (TerminalId(10), 1)];
-        // Identifier
-        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(2), 1)];
-        // "["
-        const TERMINALS_8: &[(TerminalId, u16)] = &[(TerminalId(39), 0), (TerminalId(39), 1)];
-        // Identifier, "i"
-        const TERMINALS_9: &[(TerminalId, u16)] = &[
-            (TerminalId(2), 0),
-            (TerminalId(2), 1),
-            (TerminalId(37), 0),
-            (TerminalId(37), 1),
-        ];
-        // Identifier, "s"
-        const TERMINALS_10: &[(TerminalId, u16)] = &[
-            (TerminalId(2), 0),
-            (TerminalId(2), 1),
-            (TerminalId(38), 0),
-            (TerminalId(38), 1),
-        ];
-        Prediction {
-            ascii: [
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_1,
-                TERMINALS_1,
-                &[],
-                &[],
-                TERMINALS_1,
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_1,
-                TERMINALS_2,
-                TERMINALS_3,
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_4,
-                TERMINALS_5,
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_6,
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_8,
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_9,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_10,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                TERMINALS_7,
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-            ],
-            non_ascii: &[],
-            end_of_input: &[],
-        }
-    };
-    // Plus_4
-    // 0: Plus_4 Layout RegexPostCondition
+    // Plus_5
+    // 0: Plus_5 Layout RegexPostCondition
     // 1: RegexPostCondition
-    pub static PREDICTION_PLUS_4: Prediction = {
+    pub static PREDICTION_PLUS_5: Prediction = {
         // "!>>"
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(22), 0), (TerminalId(22), 1)];
         // "\\"
@@ -6382,10 +6597,10 @@ pub mod data {
             end_of_input: &[],
         }
     };
-    // Star_1
-    // 0: Plus_4
+    // Star_2
+    // 0: Plus_5
     // 1: ()
-    pub static PREDICTION_STAR_1: Prediction = {
+    pub static PREDICTION_STAR_2: Prediction = {
         // WS
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 1)];
         // "!>>"
@@ -6540,10 +6755,10 @@ pub mod data {
             end_of_input: TERMINALS_7,
         }
     };
-    // Opt_5
+    // Opt_4
     // 0: Associativity
     // 1: ()
-    pub static PREDICTION_OPT_5: Prediction = {
+    pub static PREDICTION_OPT_4: Prediction = {
         // WS
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 1)];
         // String
@@ -6703,170 +6918,9 @@ pub mod data {
             end_of_input: TERMINALS_12,
         }
     };
-    // Plus_5
-    // 0: Plus_5 Layout "|" Layout Alternative
-    // 1: Alternative
-    pub static PREDICTION_PLUS_5: Prediction = {
-        // String
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
-        // "("
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(26), 0), (TerminalId(26), 1)];
-        // Identifier
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(2), 1)];
-        // Identifier, "i"
-        const TERMINALS_4: &[(TerminalId, u16)] = &[
-            (TerminalId(2), 0),
-            (TerminalId(2), 1),
-            (TerminalId(37), 0),
-            (TerminalId(37), 1),
-        ];
-        // Identifier, "s"
-        const TERMINALS_5: &[(TerminalId, u16)] = &[
-            (TerminalId(2), 0),
-            (TerminalId(2), 1),
-            (TerminalId(38), 0),
-            (TerminalId(38), 1),
-        ];
-        // "{"
-        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(28), 0), (TerminalId(28), 1)];
-        Prediction {
-            ascii: [
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_1,
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_2,
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                &[],
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_4,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_5,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_3,
-                TERMINALS_6,
-                &[],
-                &[],
-                &[],
-                &[],
-            ],
-            non_ascii: &[],
-            end_of_input: &[],
-        }
-    };
     // Plus_6
-    // 0: Plus_6 Layout Symbol(0)
-    // 1: Symbol(0)
+    // 0: Plus_6 Layout "|" Layout Alternative
+    // 1: Alternative
     pub static PREDICTION_PLUS_6: Prediction = {
         // String
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
@@ -7026,8 +7080,8 @@ pub mod data {
         }
     };
     // Plus_7
-    // 0: Plus_7 Layout "|" Layout Plus_6
-    // 1: Plus_6
+    // 0: Plus_7 Layout Symbol(0)
+    // 1: Symbol(0)
     pub static PREDICTION_PLUS_7: Prediction = {
         // String
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
@@ -7187,9 +7241,170 @@ pub mod data {
         }
     };
     // Plus_8
-    // 0: Plus_8 Layout PostCondition
-    // 1: PostCondition
+    // 0: Plus_8 Layout "|" Layout Plus_7
+    // 1: Plus_7
     pub static PREDICTION_PLUS_8: Prediction = {
+        // String
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
+        // "("
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(26), 0), (TerminalId(26), 1)];
+        // Identifier
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(2), 1)];
+        // Identifier, "i"
+        const TERMINALS_4: &[(TerminalId, u16)] = &[
+            (TerminalId(2), 0),
+            (TerminalId(2), 1),
+            (TerminalId(37), 0),
+            (TerminalId(37), 1),
+        ];
+        // Identifier, "s"
+        const TERMINALS_5: &[(TerminalId, u16)] = &[
+            (TerminalId(2), 0),
+            (TerminalId(2), 1),
+            (TerminalId(38), 0),
+            (TerminalId(38), 1),
+        ];
+        // "{"
+        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(28), 0), (TerminalId(28), 1)];
+        Prediction {
+            ascii: [
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_1,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_2,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                &[],
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_4,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_5,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_3,
+                TERMINALS_6,
+                &[],
+                &[],
+                &[],
+                &[],
+            ],
+            non_ascii: &[],
+            end_of_input: &[],
+        }
+    };
+    // Plus_9
+    // 0: Plus_9 Layout PostCondition
+    // 1: PostCondition
+    pub static PREDICTION_PLUS_9: Prediction = {
         // "!>>", "!>>>", "!"
         const TERMINALS_1: &[(TerminalId, u16)] = &[
             (TerminalId(22), 0),
@@ -7338,10 +7553,10 @@ pub mod data {
             end_of_input: &[],
         }
     };
-    // Plus_9
-    // 0: Plus_9 Layout PreCondition
+    // Plus_10
+    // 0: Plus_10 Layout PreCondition
     // 1: PreCondition
-    pub static PREDICTION_PLUS_9: Prediction = {
+    pub static PREDICTION_PLUS_10: Prediction = {
         // String
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
         // Identifier
@@ -7495,10 +7710,10 @@ pub mod data {
             end_of_input: &[],
         }
     };
-    // Plus_10
-    // 0: Plus_10 Layout RangeElement
+    // Plus_11
+    // 0: Plus_11 Layout RangeElement
     // 1: RangeElement
-    pub static PREDICTION_PLUS_10: Prediction = {
+    pub static PREDICTION_PLUS_11: Prediction = {
         // RangeChar
         const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(6), 0), (TerminalId(6), 1)];
         Prediction {

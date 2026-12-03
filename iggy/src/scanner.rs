@@ -11,7 +11,7 @@ use iguana_runtime::{
     utils::bit_set::BitSet,
 };
 const MATCH_MEMO_WORDS: usize = 1;
-static MATCH_ANY_FIRST_CHARS: [CharSet; 43] = [
+static MATCH_ANY_FIRST_CHARS: [CharSet; 44] = [
     CharSet::new(0x800100002600, &[]),
     CharSet::new(0x7fffffe07ffffff0000800100002600, &[]),
     CharSet::new(0x7fffffe07fffffe0000800100002600, &[]),
@@ -87,6 +87,7 @@ static MATCH_ANY_FIRST_CHARS: [CharSet; 43] = [
     CharSet::new(0x200000000000000000000000, &[]),
     CharSet::new(0x7fffffe07ffffff0000800100002600, &[]),
     CharSet::new(0x4000000000000000, &[]),
+    CharSet::new(0x7fffffe0ffffffe0000808700002600, &[]),
     CharSet::new(0x10000000000000000000000000000000, &[]),
     CharSet::new(0x100000000000000200000000, &[]),
     CharSet::new(0x7fffffe07fffffe0000000400000000, &[]),
@@ -104,7 +105,7 @@ static MATCH_ANY_FIRST_CHARS: [CharSet; 43] = [
         ],
     ),
 ];
-static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 43] = [
+static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 44] = [
     BitSet::from_members(&[8, 10, 43]),
     BitSet::from_members(&[2, 8, 10, 15, 16, 17, 18, 43]),
     BitSet::from_members(&[2, 8, 10, 43]),
@@ -167,6 +168,7 @@ static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 43] = [
     BitSet::from_members(&[40]),
     BitSet::from_members(&[2, 8, 10, 15, 16, 17, 18]),
     BitSet::from_members(&[14]),
+    BitSet::from_members(&[2, 3, 4, 8, 10, 36, 37, 38, 39]),
     BitSet::from_members(&[19]),
     BitSet::from_members(&[21, 22]),
     BitSet::from_members(&[2, 3, 37, 38]),
@@ -1291,7 +1293,7 @@ impl<'i, 'arena> IggyScanner<'i, 'arena> {
     #[inline(never)]
     pub fn match_any(&mut self, set: &TerminalSet, input_index: u32) -> bool {
         debug_assert!(
-            set.id < 43,
+            set.id < 44,
             "terminal set {} does not have a match_any id",
             set.id,
         );

@@ -386,9 +386,9 @@ fn collect_regex_rule_spans<'a>(
         };
         assign_regex_operand_span(bucket.next(), operand, spans);
     }
-    if let Some(condition) = pt_rule.regex_pre_condition().value() {
-        let operand = gr_rule.precede_restriction.as_ref();
-        assign_regex_operand_span(operand, condition.regex_operand(), spans);
+    let conditions = pt_rule.regex_pre_conditions().regex_pre_conditions();
+    for (operand, condition) in gr_rule.precede_restriction.iter().zip(conditions) {
+        assign_regex_operand_span(Some(operand), condition.regex_operand(), spans);
     }
 
     let Regex::Alt(alts) = &gr_rule.regex else {
