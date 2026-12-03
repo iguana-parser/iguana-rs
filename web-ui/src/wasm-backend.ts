@@ -1,5 +1,5 @@
 import type { Highlight, ParserBackend, ParseSummary, ParseTreeResult, Span } from "./backend";
-import type { DisplayOptions, ParseTreeData } from "./parse-tree-graph";
+import { buildDisplayGraph, type DisplayOptions, type ParseTreeData } from "./parse-tree-graph";
 
 // The wasm wrapper's exported parse function. It returns the runtime's
 // WasmParseOutput as a JSON string for any parse that ran. With `highlight`,
@@ -35,6 +35,11 @@ const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e)
 
 // Parses `input` with the wasm wrapper's parse function. The wrapper does the
 // parse and writes the tree, so a parse is a single call.
+//
+// The wrapper shows the layout as a whole or hides it. With only one of
+// `showWhitespace` and `showComments`, the wrapper is asked for the layout, and
+// `buildDisplayGraph` takes the other kind out of the tree here, in the worker.
+// The page then reads a tree without the layout nodes that it does not show.
 export function parseWithWasm(
   wasmParse: WasmParse,
   input: string,
@@ -46,11 +51,17 @@ export function parseWithWasm(
       input,
       startNonterminal,
       true,
-      options.showLayout,
+      options.showWhitespace || options.showComments,
       options.showEmpty,
       options.showWrappers,
     );
-    return { json };
+    if (options.showWhitespace === options.showComments) return { json };
+    const output: WasmParseOutput = JSON.parse(json);
+    // The wrapper of another version of Iguana writes the tree as a string,
+    // which the page reports (`treeResult`).
+    if (output.parse_tree === null || typeof output.parse_tree !== "object") return { json };
+    output.parse_tree = buildDisplayGraph(output.parse_tree, options, input, true);
+    return { json: JSON.stringify(output) };
   } catch (e) {
     return { error: errorMessage(e) };
   }

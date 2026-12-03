@@ -225,20 +225,36 @@ export interface ParseTreeNodeData {
 /** The parse-tree shape `to_json` emits, with the root first in `nodes`. */
 export interface ParseTreeData {
   layout_name?: string | null;
+  /** Whether the layout is a lexical rule (`layoutIsLexical`), in a tree of
+   * `buildDisplayGraph`, which can have dropped the layout nodes. */
+  layout_lexical?: boolean;
   nodes: ParseTreeNodeData[];
   edges: { src: number; dest: number }[];
 }
 
-/** The presentation toggles the parse view offers, matching the runtime's
- * `DisplayOptions`. All true is the faithful tree; all false is the simplified
- * view. Each is independent. */
+/** The presentation toggles the parse view offers. All true is the faithful
+ * tree; all false is the simplified view. Each is independent.
+ * `showWhitespace` and `showComments` together are the runtime's
+ * `show_layout`, and `buildDisplayGraph` describes the tree with one of them. */
 export interface DisplayOptions {
-  showLayout: boolean;
+  showWhitespace: boolean;
+  showComments: boolean;
   showEmpty: boolean;
   showWrappers: boolean;
 }
 
 const WRAPPER_ORIGINS = new Set<Origin>(["Start", "Opt", "Group", "Alt"]);
+
+/**
+ * Whether the layout of `tree` is a lexical rule, whose node is one token
+ * without separate whitespace and comments. The result is undefined for a tree
+ * without a layout node.
+ */
+export function layoutIsLexical(tree: ParseTreeData): boolean | undefined {
+  if (tree.layout_lexical !== undefined) return tree.layout_lexical;
+  const layout = tree.layout_name ? tree.nodes.find((n) => n.label === tree.layout_name) : undefined;
+  return layout && layout.kind === "Token";
+}
 
 /**
  * Produces the parse-tree DAG as the parse view shows it under `options`, the
@@ -249,9 +265,45 @@ const WRAPPER_ORIGINS = new Set<Origin>(["Start", "Opt", "Group", "Alt"]);
  * Node ids are preserved so cross-view selection and ambiguity sharing still key
  * on them; a node shared in the ambiguity DAG is emitted once with an extra edge
  * per additional parent.
+ *
+ * With only one of `showWhitespace` and `showComments`, the tree has a part of
+ * the layout, which the runtime's transform does not have:
+ *
+ * - The elements of a layout nonterminal are the nodes under it that are not
+ *   a list or a wrapper: its tokens, and a nonterminal or an ambiguity with
+ *   everything under it. An element is whitespace when its characters in
+ *   `text`, the parsed input, are all whitespace, and a comment otherwise. The
+ *   elements of the shown kind are the children of the layout node, without
+ *   the lists and wrappers between them and the layout node. A layout node
+ *   without such an element is dropped.
+ * - An element without characters is whitespace, and it is an empty node as
+ *   well: it is shown with `showWhitespace` and `showEmpty`.
+ * - A layout that is a lexical rule is one token, without separate whitespace
+ *   and comments. It is shown only with both options.
+ *
+ * `resolved` says that `raw` is a tree of the runtime's transform, which has
+ * resolved the empty nodes and the wrappers. Only the layout is then filtered.
+ * A node that the runtime left without children is not an empty node, and it
+ * is kept. A wrapper root is still unwrapped when it has one child left.
  */
-export function buildDisplayGraph(raw: ParseTreeData, options: DisplayOptions): ParseTreeData {
+export function buildDisplayGraph(
+  raw: ParseTreeData,
+  options: DisplayOptions,
+  text: string,
+  resolved = false,
+): ParseTreeData {
   const layoutName = raw.layout_name ?? null;
+  const allLayout = options.showWhitespace && options.showComments;
+  // Whether the tree has only the whitespace or only the comments of the layout.
+  const partLayout = options.showWhitespace !== options.showComments;
+  // The spans of the nodes are in characters, and a JavaScript string is in
+  // UTF-16 code units, which differ for a text with surrogate pairs.
+  // Only a tree with a part of the layout reads the text.
+  const chars = partLayout && /[\uD800-\uDFFF]/.test(text) ? Array.from(text) : text;
+  const isWhitespace = (n: ParseTreeNodeData) => {
+    for (let i = n.start; i < n.end; i++) if (chars[i]?.trim() !== "") return false;
+    return true;
+  };
   const nodeMap = new Map(raw.nodes.map((n) => [n.id, n]));
   const childrenMap = new Map<number, number[]>();
   for (const edge of raw.edges) {
@@ -259,24 +311,62 @@ export function buildDisplayGraph(raw: ParseTreeData, options: DisplayOptions): 
     childrenMap.get(edge.src)!.push(edge.dest);
   }
 
-  const isWrapper = (n: ParseTreeNodeData) => n.origin != null && WRAPPER_ORIGINS.has(n.origin);
+  const hasWrapperOrigin = (n: ParseTreeNodeData) => n.origin != null && WRAPPER_ORIGINS.has(n.origin);
+  const isWrapper = (n: ParseTreeNodeData) => !resolved && hasWrapperOrigin(n);
   const isEmptyOptOrList = (n: ParseTreeNodeData) =>
-    (n.origin === "Opt" || n.origin === "List") && (childrenMap.get(n.id)?.length ?? 0) === 0;
+    !resolved &&
+    (n.origin === "Opt" || n.origin === "List") &&
+    (childrenMap.get(n.id)?.length ?? 0) === 0;
   // Layout can be a lexical (@Regex) rule, so its nodes are Tokens, not only
   // Nonterminals; a layout node is identified by its label matching the layout name.
-  const isHiddenLayout = (n: ParseTreeNodeData) =>
-    !options.showLayout && layoutName !== null && n.label === layoutName;
+  const isLayout = (n: ParseTreeNodeData) => layoutName !== null && n.label === layoutName;
+
+  // The elements of the shown kind under the layout nonterminal `layoutId`,
+  // for a tree with only whitespace or only comments. The walk is a loop with
+  // a set of the nodes it has seen: a layout can have a cycle, and one layout
+  // node can have more elements than a call can take as arguments.
+  const elementsOfLayout = new Map<number, number[]>();
+  function layoutElements(layoutId: number): number[] {
+    let elements = elementsOfLayout.get(layoutId);
+    if (elements) return elements;
+    elements = [];
+    elementsOfLayout.set(layoutId, elements);
+    const seen = new Set([layoutId]);
+    const stack = [...(childrenMap.get(layoutId) ?? [])].reverse();
+    while (stack.length > 0) {
+      const id = stack.pop()!;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const node = nodeMap.get(id)!;
+      if (node.kind === "Nonterminal" && node.origin != null) {
+        const children = childrenMap.get(id) ?? [];
+        for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+      } else if (node.start === node.end) {
+        if (options.showWhitespace && options.showEmpty) elements.push(id);
+      } else if (isWhitespace(node) ? options.showWhitespace : options.showComments) {
+        elements.push(id);
+      }
+    }
+    return elements;
+  }
 
   // The children of a node that remain after filtering:
-  // - showLayout: false drops layout nodes, with their subtrees.
+  // - Without showWhitespace and showComments, layout nodes are dropped, with
+  //   their subtrees. With one of them, the children of a layout nonterminal
+  //   are its elements of that kind (`layoutElements`).
   // - showEmpty: false drops empty optionals and repetitions.
   // - showWrappers: false replaces a wrapper node with its own display
   //   children. A chain of wrappers collapses in one pass.
   function displayChildren(id: number): number[] {
+    if (partLayout && isLayout(nodeMap.get(id)!)) return layoutElements(id);
     const result: number[] = [];
     for (const childId of childrenMap.get(id) ?? []) {
       const child = nodeMap.get(childId)!;
-      if (isHiddenLayout(child)) continue;
+      if (!allLayout && isLayout(child)) {
+        const shown = partLayout && child.kind !== "Token" && layoutElements(childId).length > 0;
+        if (shown) result.push(childId);
+        continue;
+      }
       // An empty X? is both empty and a wrapper, so showEmpty decides it here,
       // before the wrapper splice below can reach it. Splicing replaces a node
       // with its children, and an empty node has none, so the splice would
@@ -286,7 +376,7 @@ export function buildDisplayGraph(raw: ParseTreeData, options: DisplayOptions): 
         continue;
       }
       if (!options.showWrappers && isWrapper(child)) {
-        result.push(...displayChildren(childId));
+        for (const id of displayChildren(childId)) result.push(id);
       } else {
         result.push(childId);
       }
@@ -298,32 +388,36 @@ export function buildDisplayGraph(raw: ParseTreeData, options: DisplayOptions): 
   const edges: { src: number; dest: number }[] = [];
   const seen = new Set<number>();
 
-  // Emit a node once (a shared node reached again just gets another edge), then
-  // descend into its display children.
-  function emit(id: number, parentId: number | null) {
-    if (seen.has(id)) {
+  // Emits the nodes under `rootId` in preorder. A node is emitted once, and a
+  // shared node that is reached again gets another edge. The walk is a loop,
+  // because a tree can be deeper than the call stack.
+  function emit(rootId: number) {
+    const stack: { id: number; parentId: number | null }[] = [{ id: rootId, parentId: null }];
+    while (stack.length > 0) {
+      const { id, parentId } = stack.pop()!;
       if (parentId !== null) edges.push({ src: parentId, dest: id });
-      return;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      nodes.push({ ...nodeMap.get(id)! });
+      const children = displayChildren(id);
+      for (let i = children.length - 1; i >= 0; i--) stack.push({ id: children[i], parentId: id });
     }
-    seen.add(id);
-    const node = nodeMap.get(id)!;
-    nodes.push({ ...node });
-    if (parentId !== null) edges.push({ src: parentId, dest: id });
-    for (const childId of displayChildren(id)) emit(childId, id);
   }
 
   let rootId = raw.nodes[0]?.id;
-  if (rootId === undefined) return { layout_name: raw.layout_name, nodes, edges };
+  if (rootId === undefined) return { layout_name: raw.layout_name, layout_lexical: layoutIsLexical(raw), nodes, edges };
   // With wrappers spliced, descend through a wrapper root to the single node it
-  // wraps, so the display is not headed by scaffolding.
-  while (!options.showWrappers && isWrapper(nodeMap.get(rootId)!)) {
+  // wraps, so the display is not headed by scaffolding. The root of a resolved
+  // tree is a wrapper when the runtime kept it for the layout around the start
+  // symbol. It is unwrapped as well when the filter leaves it one child.
+  while (!options.showWrappers && hasWrapperOrigin(nodeMap.get(rootId)!)) {
     const children = displayChildren(rootId);
     if (children.length === 1) rootId = children[0];
     else break;
   }
 
-  emit(rootId, null);
-  return { layout_name: raw.layout_name, nodes, edges };
+  emit(rootId);
+  return { layout_name: raw.layout_name, layout_lexical: layoutIsLexical(raw), nodes, edges };
 }
 
 /**

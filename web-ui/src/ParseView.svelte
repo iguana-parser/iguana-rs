@@ -35,6 +35,7 @@
     GraphCollapseManager,
     buildParseTreeElements,
     buildDisplayGraph,
+    layoutIsLexical,
     tokenAt,
     type DisplayOptions,
     type ParseTreeData as ParseTree,
@@ -223,7 +224,7 @@
     function buildSubtree(nodeId: number, parentId: number | null): TreeNode {
       const node = nodeMap.get(nodeId)!;
       // A tree without keys uses the node ids as keys. An id identifies a row
-      // only while the same tree is filtered again (setDisplayOption).
+      // only while the same tree is filtered again (setDisplayOptions).
       const pathKey = node.path_key ?? node.id;
       if (seen.has(nodeId)) {
         return { id: node.id, label: node.label, kind: node.kind, start: node.start, end: node.end, pathKey, children: [], ref: true, key: `ref-${nodeId}-${refCounter++}` };
@@ -288,24 +289,46 @@
   // Whether the Show menu (the parse tree display toggles) is open.
   let viewMenuOpen = $state(false);
 
-  // Presentation toggles, named and defaulted like the runtime's `DisplayOptions`
-  // and the parser's `--show-*` flags. All false is the simplified view: layout
-  // hidden, empties dropped, wrappers spliced.
+  // Presentation toggles. Whitespace, empties, and wrappers are hidden, as
+  // with the runtime's `DisplayOptions::simplified`, and comments are shown.
   let displayOptions = $state<DisplayOptions>({
-    showLayout: false,
+    showWhitespace: false,
+    showComments: true,
     showEmpty: false,
     showWrappers: false,
   });
 
+  // Whether the layout of the grammar is a lexical rule (`layoutIsLexical`),
+  // as the last tree that tells it says. The Show menu then has one Layout
+  // checkbox in place of Whitespace and Comments.
+  let lexicalLayout = $state(false);
+
+  // The display options that the tree is shown with. A lexical layout is
+  // shown only with both of its options, so that a backend is not asked for
+  // layout tokens that are then left out.
+  let shownOptions = $derived.by(() => {
+    if (!lexicalLayout) return displayOptions;
+    const showLayout = displayOptions.showWhitespace && displayOptions.showComments;
+    return { ...displayOptions, showWhitespace: showLayout, showComments: showLayout };
+  });
+
+  // The input of the parse that the views show.
+  let parsedInput = $state<string | null>(null);
+
   // Parse Tree data: the DAG of the backend, and the display DAG the three
   // tabs render (layout/empties/wrappers resolved). A backend gives either the
   // raw DAG from to_json or the display DAG itself (parseTreeIsDisplayTree).
-  // For the raw DAG, displayOptions drives the transform here, and a toggle
+  // For the raw DAG, shownOptions drives the transform here, and a toggle
   // does not parse again. For the display DAG, a toggle parses again.
   let parseTree = $state.raw<ParseTree | null>(null);
+  // The input that parseTree is the tree of. It is not parsedInput, which
+  // changes before the tree does.
+  let parseTreeText = "";
   let parseTreeIsDisplayTree = $state(false);
   let displayTree = $derived(
-    !parseTree || parseTreeIsDisplayTree ? parseTree : buildDisplayGraph(parseTree, displayOptions),
+    !parseTree || parseTreeIsDisplayTree
+      ? parseTree
+      : buildDisplayGraph(parseTree, shownOptions, parseTreeText),
   );
   // The ambiguities of the whole tree from the backend that gave the display
   // DAG. For the raw DAG they are collected here.
@@ -667,8 +690,6 @@
   const parseQueue = new LatestQueue<ParseRequest>(runParse);
 
   let autoParse = $derived(parseTrigger === "auto");
-  // The input of the parse that the views show.
-  let parsedInput = $state<string | null>(null);
 
   // Reported to onReady once.
   let readyReported = false;
@@ -736,7 +757,7 @@
       parseError = null;
       failureText = null;
     }
-    const options = { ...displayOptions };
+    const options = { ...shownOptions };
     lastRequest = { seq: ++parseSeq, backend, text: inputText, startNonterminal, options };
     parseQueue.submit(lastRequest);
   }
@@ -750,7 +771,7 @@
   // without asking for a parse.
   function parseAgainWithDisplayOptions() {
     if (!lastRequest) return;
-    lastRequest = { ...lastRequest, seq: ++parseSeq, options: { ...displayOptions } };
+    lastRequest = { ...lastRequest, seq: ++parseSeq, options: { ...shownOptions } };
     parseQueue.submit(lastRequest);
   }
 
@@ -816,9 +837,9 @@
         if (seq !== parseSeq) return;
         resetParseResult(text, error);
         if (resultDisplayTree) {
-          loadParseTree({ displayTree: resultDisplayTree, ambiguities: ambiguities ?? [] });
+          loadParseTree({ displayTree: resultDisplayTree, ambiguities: ambiguities ?? [] }, text);
         } else if (treeJson != null) {
-          loadParseTree({ treeJson });
+          loadParseTree({ treeJson }, text);
         }
       });
     } else {
@@ -973,13 +994,16 @@
   type TreeSource = { treeJson: string } | { displayTree: ParseTree; ambiguities: Span[] };
 
   // Shows the tree of `source`.
-  function loadParseTree(source: TreeSource) {
+  function loadParseTree(source: TreeSource, text: string) {
     try {
       saveOpenRows();
       const filtered = "displayTree" in source;
       parseTreeIsDisplayTree = filtered;
       parseTreeAmbiguities = filtered ? source.ambiguities : null;
-      parseTree = filtered ? source.displayTree : (JSON.parse(source.treeJson) as ParseTree);
+      const tree = filtered ? source.displayTree : (JSON.parse(source.treeJson) as ParseTree);
+      parseTreeText = text;
+      parseTree = tree;
+      lexicalLayout = layoutIsLexical(parseTree) ?? lexicalLayout;
       // treeRoot / displayTree recompute reactively off parseTree. New tree:
       // drop any stale selection and mark the graph for reload. The graph
       // $effect rebuilds it when the graph tab is (or becomes) active.
@@ -1025,20 +1049,20 @@
     (onExportPng ?? downloadPng)(parseTreeCy, "parse-tree");
   }
 
-  // Flip one presentation toggle. The tree and s-expression recompute reactively
+  // Changes presentation toggles. The tree and s-expression recompute reactively
   // off displayTree; the imperative graph is reloaded here.
-  function setDisplayOption(key: keyof DisplayOptions, show: boolean) {
+  function setDisplayOptions(changes: Partial<DisplayOptions>) {
     // The backend applies the options to the tree, so the input is parsed
     // again, and the result replaces the tree.
     if (parseTreeIsDisplayTree) {
-      displayOptions = { ...displayOptions, [key]: show };
+      displayOptions = { ...displayOptions, ...changes };
       parseAgainWithDisplayOptions();
       return;
     }
     // The tree is filtered here, and both views open the rows that were open,
     // as they do for a new tree.
     const rows = shownOpenRows();
-    displayOptions = { ...displayOptions, [key]: show };
+    displayOptions = { ...displayOptions, ...changes };
     openTreeRows(rows);
     clearParseModeInputSelection();
     // A toggle that changes the node set reframes the graph the same way a fresh
@@ -1663,21 +1687,33 @@
                 <!-- svelte-ignore a11y_click_events_have_key_events -->
                 <!-- svelte-ignore a11y_no_static_element_interactions -->
                 <div class="view-options-menu" onclick={(e) => e.stopPropagation()}>
-                  {#if parseTree.layout_name}
+                  {#if parseTree.layout_name && lexicalLayout}
+                    {@const showLayout = displayOptions.showWhitespace && displayOptions.showComments}
                     <label>
-                      <input type="checkbox" checked={displayOptions.showLayout}
-                        onchange={(e) => setDisplayOption("showLayout", e.currentTarget.checked)} />
+                      <input type="checkbox" checked={showLayout}
+                        onchange={(e) => setDisplayOptions({ showWhitespace: e.currentTarget.checked, showComments: e.currentTarget.checked })} />
                       Layout
+                    </label>
+                  {:else if parseTree.layout_name}
+                    <label>
+                      <input type="checkbox" checked={displayOptions.showWhitespace}
+                        onchange={(e) => setDisplayOptions({ showWhitespace: e.currentTarget.checked })} />
+                      Whitespace
+                    </label>
+                    <label>
+                      <input type="checkbox" checked={displayOptions.showComments}
+                        onchange={(e) => setDisplayOptions({ showComments: e.currentTarget.checked })} />
+                      Comments
                     </label>
                   {/if}
                   <label>
                     <input type="checkbox" checked={displayOptions.showEmpty}
-                      onchange={(e) => setDisplayOption("showEmpty", e.currentTarget.checked)} />
+                      onchange={(e) => setDisplayOptions({ showEmpty: e.currentTarget.checked })} />
                     Empty nodes
                   </label>
                   <label>
                     <input type="checkbox" checked={displayOptions.showWrappers}
-                      onchange={(e) => setDisplayOption("showWrappers", e.currentTarget.checked)} />
+                      onchange={(e) => setDisplayOptions({ showWrappers: e.currentTarget.checked })} />
                     Wrappers
                   </label>
                   <label>

@@ -14,7 +14,7 @@ import {
 
 const highlights = [{ span: { left_extent: 0, right_extent: 1 }, group: "keyword" }];
 const ambiguities = [{ left_extent: 0, right_extent: 1 }];
-const options: DisplayOptions = { showLayout: false, showEmpty: true, showWrappers: false };
+const options: DisplayOptions = { showWhitespace: false, showComments: false, showEmpty: true, showWrappers: false };
 
 // The tree of one token named `a`, which spans the input.
 function tokenTree(end: number) {
@@ -49,6 +49,31 @@ describe("parseWithWasm", () => {
     };
     expect(parseWithWasm(wasmParse, "a", "S", options)).toEqual({ json: JSON.stringify(success) });
     expect(calls).toEqual([["a", "S", true, false, true, false]]);
+  });
+
+  it("asks for the layout and keeps only the comments of it", () => {
+    // `a /*c*/`: the token `a`, and a layout with a space and a comment.
+    const tree = {
+      layout_name: "Layout",
+      nodes: [
+        { id: 0, kind: "Nonterminal" as const, label: "S", start: 0, end: 7 },
+        { id: 1, kind: "Token" as const, label: "a", start: 0, end: 1 },
+        { id: 2, kind: "Nonterminal" as const, label: "Layout", start: 1, end: 7 },
+        { id: 3, kind: "Token" as const, label: "WS", start: 1, end: 2 },
+        { id: 4, kind: "Token" as const, label: "Comment", start: 2, end: 7 },
+      ],
+      edges: [{ src: 0, dest: 1 }, { src: 0, dest: 2 }, { src: 2, dest: 3 }, { src: 2, dest: 4 }],
+    };
+    const calls: unknown[][] = [];
+    const wasmParse: WasmParse = (...args) => {
+      calls.push(args);
+      return JSON.stringify({ ...success, parse_tree: tree });
+    };
+    const result = parseWithWasm(wasmParse, "a /*c*/", "S", { ...options, showComments: true });
+    expect(calls).toEqual([["a /*c*/", "S", true, true, true, false]]);
+    const output: WasmParseOutput = JSON.parse((result as { json: string }).json);
+    expect(output.parse_tree?.nodes.map((n) => n.id)).toEqual([0, 1, 2, 4]);
+    expect(output.ambiguities).toEqual(ambiguities);
   });
 
   it("reports a throwing parser as a host-level error", () => {
