@@ -35,6 +35,7 @@
     GraphCollapseManager,
     buildParseTreeElements,
     buildDisplayGraph,
+    tokenAt,
     type DisplayOptions,
     type ParseTreeData as ParseTree,
     type ParseTreeNodeData as ParseTreeNode,
@@ -363,7 +364,7 @@
   // svelte-ignore non_reactive_update
   let treeContainerEl: HTMLDivElement;
   // svelte-ignore non_reactive_update
-  let inputEditorRef: { focus: () => void } | undefined;
+  let inputEditorRef: { focus: () => void; collapseSelection: () => void } | undefined;
 
   let CodeMirrorEditorComp = $state<typeof import("./CodeMirrorEditor.svelte").default | null>(null);
   // Set when the editor's module could not be loaded, so the view still counts
@@ -495,6 +496,7 @@
       const end = node.data('end');
       if (start !== undefined && end !== undefined) {
         parseTreeSelectedSpan = { start, end };
+        inputEditorRef?.collapseSelection();
       }
       if (parseTreeSelectedNodeId) {
         parseTreeCy?.getElementById(parseTreeSelectedNodeId).removeClass('selected');
@@ -1105,6 +1107,7 @@
 
   function selectTreeNode(node: TreeNode) {
     parseTreeSelectedSpan = { start: node.start, end: node.end };
+    inputEditorRef?.collapseSelection();
     parseTreeSelectedNodeId = `n${node.id}`;
     selectedTreeRowKey = node.key;
     // Scroll selected node into view
@@ -1128,35 +1131,6 @@
       lastTreeClick = { id: node.id, time: now };
       selectTreeNode(node);
     }
-  }
-
-  // Smallest-span display-tree node whose half-open range [start, end) covers
-  // the offset, i.e. the deepest enclosing node. A click on a token character
-  // lands on that token (the smallest covering node); a click in the gap between
-  // tokens (whitespace, or a span hidden layout left behind) is covered only by
-  // nonterminals, so fall back to the nearest token rather than selecting a wide
-  // enclosing parent.
-  function findDeepestParseTreeNodeAt(offset: number): ParseTreeNode | null {
-    if (!displayTree) return null;
-    let best: ParseTreeNode | null = null;
-    for (const node of displayTree.nodes) {
-      const contains = node.start <= offset && offset < node.end;
-      if (contains && (!best || node.end - node.start < best.end - best.start)) {
-        best = node;
-      }
-    }
-    if (best && best.kind === "Token") return best;
-    let nearestToken: ParseTreeNode | null = null;
-    let nearestDistance = Infinity;
-    for (const node of displayTree.nodes) {
-      if (node.kind !== "Token") continue;
-      const distance = offset < node.start ? node.start - offset : offset - node.end;
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestToken = node;
-      }
-    }
-    return nearestToken ?? best;
   }
 
   function parseTreeAncestorsOf(nodeId: number): number[] {
@@ -1300,6 +1274,10 @@
           (containerH - 2 * padding) / bb.h,
         );
         const targetZoom = Math.max(MIN_ZOOM, Math.min(fitZoom, MAX_ZOOM));
+        // Cytoscape queues animations. A caret that the keyboard moves through
+        // the input reveals one node after another, and each node would wait
+        // for the animations of the nodes before it.
+        parseTreeCy.stop(true);
         parseTreeCy.animate(
           { zoom: targetZoom, center: { eles: cyNode } },
           { duration: 300 },
@@ -1308,9 +1286,32 @@
     }
   }
 
-  function onParseInputClick(offset: number) {
-    const node = findDeepestParseTreeNodeAt(offset);
-    if (node) revealParseTreeNode(node);
+  // The token that the selection of the input editor selects (`tokenAt`).
+  // - A selection of characters does not select a token. The highlight of a
+  //   token has the color of the selection and would look like a part of it.
+  // - A caret in an input that was edited after the parse does not select a
+  //   token, because the spans of the tree are those of the parsed input.
+  function inputSelectionToken(start: number, end: number): ParseTreeNode | null {
+    if (!displayTree || start !== end || parsedInput !== inputText) return null;
+    return tokenAt(displayTree, start);
+  }
+
+  // A click in the input reveals the token at the caret, and clears the
+  // selection of the views when the click does not select a token.
+  function onParseInputClick(start: number, end: number) {
+    const token = inputSelectionToken(start, end);
+    if (token) revealParseTreeNode(token);
+    else clearParseModeInputSelection();
+  }
+
+  // A caret that the keyboard moves in the input reveals its token, as a
+  // click does, and a selection of characters clears the selection of the
+  // views. The editor reports every change of the selection, and a change
+  // that selects the token that is selected already does not reveal it again.
+  function onParseInputSelect(start: number, end: number) {
+    const token = inputSelectionToken(start, end);
+    if (!token) clearParseModeInputSelection();
+    else if (`n${token.id}` !== parseTreeSelectedNodeId) revealParseTreeNode(token);
   }
 
   // Drop any input-side highlight driven by a tree or graph selection. Triggered
@@ -1481,6 +1482,7 @@
   function selectSexprNode(node: SexprNode) {
     if (node.ref !== undefined) return;
     parseTreeSelectedSpan = { start: node.start, end: node.end };
+    inputEditorRef?.collapseSelection();
     parseTreeSelectedNodeId = `n${node.id}`;
     selectedTreeRowKey = `n${node.id}`;
   }
@@ -1590,6 +1592,7 @@
             highlightSpan={parseTreeSelectedSpan}
             syntax={inputSyntax}
             onclick={onParseInputClick}
+            onselect={onParseInputSelect}
             onchange={clearParseModeInputSelection}
             onescape={clearParseModeInputSelection}
             placeholder="Enter code to parse..."
@@ -1604,6 +1607,7 @@
           ambiguities={ambiguityWarnings}
           highlightSpan={parseTreeSelectedSpan}
           onclick={onParseInputClick}
+          onselect={onParseInputSelect}
           onchange={clearParseModeInputSelection}
           onescape={clearParseModeInputSelection}
           placeholder="Enter code to parse..."
@@ -1751,7 +1755,7 @@
                       class:amb={node.kind === "Amb"}
                       class:reference={node.ref}
                       title={node.ref ? "Jump to definition" : undefined}
-                      onclick={node.ref ? (e) => { e.stopPropagation(); revealParseTreeNode(node); } : undefined}
+                      onclick={node.ref ? (e) => { e.stopPropagation(); inputEditorRef?.collapseSelection(); revealParseTreeNode(node); } : undefined}
                     >
                       {node.label}{#if node.ref}<span class="tree-ref-icon"><CornerRightUp size={13} /></span>{/if}
                     </span>

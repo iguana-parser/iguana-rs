@@ -6,7 +6,7 @@
   // ambiguity with a squiggle whose message shows on hover. The error's line
   // number is also red.
   import { onMount } from "svelte";
-  import { Compartment, EditorState, RangeSet, StateEffect, StateField } from "@codemirror/state";
+  import { Compartment, EditorState, RangeSet, StateEffect, StateField, type Text } from "@codemirror/state";
   import {
     Decoration,
     type DecorationSet,
@@ -47,7 +47,12 @@
     // The highlighting of the last parse (`syntaxColors`).
     syntax?: Syntax | null;
     onchange?: (value: string) => void;
-    onclick?: (offset: number) => void;
+    // A click, with the selection after it in parser offsets. `start` and
+    // `end` are equal for a caret.
+    onclick?: (start: number, end: number) => void;
+    // A change of the selection by a drag of the mouse or by the keyboard, in
+    // parser offsets.
+    onselect?: (start: number, end: number) => void;
     onescape?: () => void;
   }
 
@@ -61,6 +66,7 @@
     syntax = null,
     onchange,
     onclick,
+    onselect,
     onescape,
   }: Props = $props();
 
@@ -224,7 +230,7 @@
     // The parser's offsets are in characters, and a column in a CodeMirror
     // document is in UTF-16 code units. `at` gives the document offset of a
     // parser offset.
-    const positions = new TextPositions(doc);
+    const positions = positionsOf(state.doc);
     const at = (offset: number) => {
       const [line, column] = positions.position(offset);
       return state.doc.line(line + 1).from + column;
@@ -258,7 +264,6 @@
       gutter = RangeSet.of(errorLine.range(state.doc.lineAt(s).from));
     }
     for (const a of ambiguities) squiggle(a.start, a.end, "cme-amb", a.message);
-    positions.free();
     return { deco: Decoration.set(ranges, true), gutter, messages };
   }
 
@@ -291,6 +296,42 @@
     view?.focus();
   }
 
+  // The positions of the document that they were built for last. A document
+  // of CodeMirror is immutable, so the same document has the same positions.
+  let docPositions: { doc: Text; positions: TextPositions } | null = null;
+
+  function positionsOf(doc: Text): TextPositions {
+    if (docPositions?.doc !== doc) {
+      docPositions?.positions.free();
+      docPositions = { doc, positions: new TextPositions(doc.toString()) };
+    }
+    return docPositions.positions;
+  }
+
+  // Whether the mouse has selected characters since its button went down.
+  let dragged = false;
+
+  // The start and the end of the main selection in parser offsets, which are
+  // in characters.
+  function selectionOffsets(state: EditorState): [number, number] {
+    const { from, to } = state.selection.main;
+    const positions = positionsOf(state.doc);
+    const offset = (pos: number) => {
+      const line = state.doc.lineAt(pos);
+      return positions.offset(line.number - 1, pos - line.from);
+    };
+    return [offset(from), offset(to)];
+  }
+
+  // Makes the selection a caret at its head. A node that a view selects is
+  // highlighted with the color of the selection, and a selection left from a
+  // drag would look like a part of the node.
+  export function collapseSelection() {
+    if (view && !view.state.selection.main.empty) {
+      view.dispatch({ selection: { anchor: view.state.selection.main.head } });
+    }
+  }
+
   onMount(() => {
     view = new EditorView({
       parent: host!,
@@ -313,25 +354,38 @@
           placeholderConf.of(placeholderExt(placeholder)),
           readOnlyConf.of(EditorState.readOnly.of(readOnly)),
           EditorView.updateListener.of((u) => {
-            if (!u.docChanged) return;
-            value = u.state.doc.toString();
-            onchange?.(value);
+            if (u.docChanged) {
+              value = u.state.doc.toString();
+              onchange?.(value);
+              return;
+            }
+            if (!onselect || !u.transactions.some((tr) => tr.isUserEvent("select"))) return;
+            const pointer = u.transactions.some((tr) => tr.isUserEvent("select.pointer"));
+            const empty = u.state.selection.main.empty;
+            if (pointer && !empty) dragged = true;
+            // A plain click sets an empty selection, which the click handler
+            // reports. A drag back to the point where it started also sets an
+            // empty selection, which is reported here.
+            if (pointer && empty && !dragged) return;
+            onselect(...selectionOffsets(u.state));
           }),
           EditorView.domEventHandlers({
+            mousedown: () => {
+              dragged = false;
+              return false;
+            },
             click: (_e, v) => {
-              if (!onclick) return false;
-              const head = v.state.selection.main.head;
-              const line = v.state.doc.lineAt(head);
-              const positions = new TextPositions(v.state.doc.toString());
-              onclick(positions.offset(line.number - 1, head - line.from));
-              positions.free();
+              onclick?.(...selectionOffsets(v.state));
               return false;
             },
           }),
         ],
       }),
     });
-    return () => view?.destroy();
+    return () => {
+      view?.destroy();
+      docPositions?.positions.free();
+    };
   });
 
   // A value set from outside (a sample, a reset) replaces the document.

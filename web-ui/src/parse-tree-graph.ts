@@ -327,6 +327,25 @@ export function buildDisplayGraph(raw: ParseTreeData, options: DisplayOptions): 
 }
 
 /**
+ * The token of `tree` that a caret at `offset` in the input selects: the token
+ * that has the caret inside it or directly after its last character. A token
+ * that starts at the caret is selected before a token that ends there.
+ *
+ * The characters between two tokens, which are whitespace or the span of a
+ * hidden layout node, do not belong to a token. A caret between two tokens
+ * that touches neither of them does not select a token, and the result is
+ * null.
+ */
+export function tokenAt(tree: ParseTreeData, offset: number): ParseTreeNodeData | null {
+  // Several derivations of an ambiguity can have a token at the caret. `nodes`
+  // is in preorder, and the first token found is in the first derivation,
+  // which is also the one that the highlighting of the input uses.
+  const first = (accepts: (n: ParseTreeNodeData) => boolean) =>
+    tree.nodes.find((n) => n.kind === "Token" && n.start < n.end && accepts(n)) ?? null;
+  return first((n) => n.start <= offset && offset < n.end) ?? first((n) => n.end === offset);
+}
+
+/**
  * Builds Cytoscape elements for the parse-tree graph (parse view and its pop-out).
  * The tree is already transformed by `buildDisplayGraph`, so there is no filtering
  * here. With `showSpans`, the label gets a "(start, end)" second line.

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from "svelte";
+  import { onMount, onDestroy, tick } from "svelte";
   import * as monaco from "monaco-editor";
 
   import type { ParseError } from "./backend";
@@ -27,7 +27,12 @@
     currentIndex?: number | null;
     placeholder?: string;
     onchange?: (value: string) => void;
-    onclick?: (offset: number) => void;
+    // A click, with the selection after it in parser offsets. `start` and
+    // `end` are equal for a caret.
+    onclick?: (start: number, end: number) => void;
+    // A change of the selection by a drag of the mouse or by the keyboard, in
+    // parser offsets.
+    onselect?: (start: number, end: number) => void;
     onescape?: () => void;
     initialViewState?: monaco.editor.ICodeEditorViewState | null;
     onSaveViewState?: (state: monaco.editor.ICodeEditorViewState | null) => void;
@@ -44,6 +49,7 @@
     placeholder = "",
     onchange,
     onclick,
+    onselect,
     onescape,
     initialViewState,
     onSaveViewState,
@@ -101,12 +107,29 @@
     stopRemeasure = remeasureOnFontLoad(monaco.editor);
     stopThemeSync = onThemeChange(() => monaco.editor.setTheme(defineInputTheme(monaco.editor)));
 
-    editor.onMouseDown((e) => {
-      if (!onclick) return;
-      const pos = e.target.position;
-      const model = editor.getModel();
-      if (!pos || !model) return;
-      onclick(positions(model).offset(pos.lineNumber - 1, pos.column - 1));
+    // Monaco does not have a click event. A mouse-up reports the selection
+    // that the click or the drag before it left.
+    editor.onMouseUp(() => {
+      const selection = editor.getSelection();
+      if (onclick && selection) reportSelection(onclick, selection);
+    });
+
+    editor.onMouseDown(() => {
+      dragged = false;
+    });
+
+    // An explicit change is a move of the cursor by the mouse or the keyboard.
+    // The change that an edit of the text causes is not explicit.
+    editor.onDidChangeCursorSelection((e) => {
+      const empty = e.selection.isEmpty();
+      if (!onselect || e.reason !== monaco.editor.CursorChangeReason.Explicit) return;
+      const mouse = e.source === "mouse";
+      if (mouse && !empty) dragged = true;
+      // A plain click sets an empty selection, which the mouse-up reports. A
+      // drag back to the point where it started also sets an empty selection,
+      // which is reported here.
+      if (mouse && empty && !dragged) return;
+      reportSelection(onselect, e.selection);
     });
 
     editor.onKeyDown((e) => {
@@ -169,6 +192,33 @@
       modelPositions = { versionId, positions: new TextPositions(model.getValue()) };
     }
     return modelPositions.positions;
+  }
+
+  // Whether the mouse has selected characters since its button went down.
+  let dragged = false;
+
+  // Whether the highlighted span is the answer to a selection in this editor.
+  // Such a span is not scrolled into view. The caret is in it or next to it,
+  // and Monaco already keeps the caret in view. A token larger than the
+  // viewport would otherwise scroll the editor away from the caret.
+  let ownSelection = false;
+
+  // Reports `selection` to `report` in parser offsets.
+  function reportSelection(report: (start: number, end: number) => void, selection: monaco.Selection) {
+    const offset = (position: monaco.Position) =>
+      positions(editor.getModel()!).offset(position.lineNumber - 1, position.column - 1);
+    ownSelection = true;
+    report(offset(selection.getStartPosition()), offset(selection.getEndPosition()));
+    // The effect that scrolls to the span has run when `tick` resolves.
+    tick().then(() => (ownSelection = false));
+  }
+
+  // Makes the selection a caret at its position. A node that a view selects
+  // is highlighted with the color of the selection, and a selection left from
+  // a drag would look like a part of the node.
+  export function collapseSelection() {
+    const position = editor?.getPosition();
+    if (position && !editor.getSelection()?.isEmpty()) editor.setPosition(position);
   }
 
   // Monaco counts lines and columns from 1.
@@ -277,7 +327,7 @@
   // in the parse tree / SPPF / s-expression). Depends only on highlightSpan, so a
   // selection reveals its text, but unrelated decoration updates do not scroll.
   $effect(() => {
-    if (!editor || !highlightSpan) return;
+    if (!editor || !highlightSpan || ownSelection) return;
     const model = editor.getModel();
     if (!model) return;
     const startPos = positionAt(model, highlightSpan.start);
