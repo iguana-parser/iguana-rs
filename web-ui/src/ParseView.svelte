@@ -144,6 +144,11 @@
     // Fired when the visible parse tree changes, so a host that popped the graph
     // out into its own window can re-send the data.
     onParseTreeChange?: () => void;
+    // Fired once, when the input editor and the first result are on screen, or
+    // the editor alone when parseTrigger is "button" or there is no start
+    // nonterminal, since nothing is parsed then. A host can keep the view
+    // hidden until then and show it in one step rather than as its parts load.
+    onReady?: () => void;
     startVerticalDrag?: (e: MouseEvent) => void;
     // Cursor, scroll, and selection of the input editor, threaded through so the
     // host can preserve it across mode switches that remount this component.
@@ -174,6 +179,7 @@
     onLogOutput,
     onLogError,
     onUnexpectedError,
+    onReady,
     onProfile,
     onPopOut,
     onExportPng,
@@ -360,9 +366,18 @@
   let inputEditorRef: { focus: () => void } | undefined;
 
   let CodeMirrorEditorComp = $state<typeof import("./CodeMirrorEditor.svelte").default | null>(null);
+  // Set when the editor's module could not be loaded, so the view still counts
+  // as ready (onReady) and shows the rest.
+  let editorLoadFailed = $state(false);
   $effect(() => {
-    if (!inputEditor && !CodeMirrorEditorComp) {
-      loadCodeMirror().then((m) => (CodeMirrorEditorComp = m.default));
+    if (!inputEditor && !CodeMirrorEditorComp && !editorLoadFailed) {
+      loadCodeMirror().then(
+        (m) => (CodeMirrorEditorComp = m.default),
+        (e) => {
+          console.error("[iguana] failed to load the editor:", e);
+          editorLoadFailed = true;
+        },
+      );
     }
   });
 
@@ -652,6 +667,16 @@
   let autoParse = $derived(parseTrigger === "auto");
   // The input of the parse that the views show.
   let parsedInput = $state<string | null>(null);
+
+  // Reported to onReady once.
+  let readyReported = false;
+  $effect(() => {
+    const editorShown = inputEditor != null || CodeMirrorEditorComp != null || editorLoadFailed;
+    const resultShown = parseTrigger === "button" || !startNonterminal || parsedInput !== null;
+    if (readyReported || !onReady || !editorShown || !resultShown) return;
+    readyReported = true;
+    tick().then(onReady);
+  });
 
   // A parse failure, laid out for the result pane the way the runtime's
   // ParseError::render prints it: the position, the failing line with a caret

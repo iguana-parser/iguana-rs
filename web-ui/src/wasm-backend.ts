@@ -57,9 +57,14 @@ export function parseWithWasm(
 }
 
 // A message from the page to the parse worker: the address of the wasm
-// wrapper's JavaScript module to load, or an input to parse.
+// wrapper's JavaScript module to load, the compiled wasm module to initialize
+// the wrapper with, or an input to parse. The page compiles the wasm module,
+// because its download can start before the viewer's script runs. The address
+// has its own message, which the page sends first, so the worker imports the
+// wrapper while the wasm module compiles.
 export type ParseWorkerRequest =
   | { type: "load"; parserUrl: string }
+  | { type: "module"; module: WebAssembly.Module }
   | { type: "parse"; id: number; input: string; startNonterminal: string; options: DisplayOptions };
 
 // A message from the parse worker to the page: the outcome of loading the
@@ -77,20 +82,27 @@ export interface ParseWorker {
 }
 
 // The worker's side of the messages: `scope` is the worker's global scope, and
-// `load` imports and initializes the wasm wrapper at an address and returns
-// its parse function. The viewer's worker script calls this. The script is the
-// host's, because the bundler of the host builds it.
+// `load` imports the wasm wrapper at an address, initializes it with the
+// compiled wasm module once the page has sent it, and returns its parse
+// function. The viewer's worker script calls this. The script is the host's,
+// because the bundler of the host builds it.
 export function serveParser(
   scope: {
     postMessage(message: ParseWorkerReply): void;
     onmessage: ((event: MessageEvent<ParseWorkerRequest>) => void) | null;
   },
-  load: (parserUrl: string) => Promise<WasmParse>,
+  load: (parserUrl: string, module: Promise<WebAssembly.Module>) => Promise<WasmParse>,
 ): void {
   let wasmParse: WasmParse | null = null;
+  let provideModule: (module: WebAssembly.Module) => void;
+  const module = new Promise<WebAssembly.Module>((resolve) => (provideModule = resolve));
   scope.onmessage = ({ data }) => {
+    if (data.type === "module") {
+      provideModule(data.module);
+      return;
+    }
     if (data.type === "load") {
-      load(data.parserUrl).then(
+      load(data.parserUrl, module).then(
         (parse) => {
           wasmParse = parse;
           scope.postMessage({ type: "ready" });
@@ -116,9 +128,15 @@ export class WasmBackend implements ParserBackend {
 
   private constructor(private worker: ParseWorker) {}
 
-  // Loads the wasm wrapper at `parserUrl` in `worker`. The promise resolves to
-  // the backend when the parser is ready, and rejects when it does not load.
-  static load(worker: ParseWorker, parserUrl: string): Promise<WasmBackend> {
+  // Loads the wasm wrapper at `parserUrl` in `worker`, and initializes it with
+  // the compiled wasm `module`. The promise resolves to the backend when the
+  // parser is ready, and rejects when the wrapper does not load or the module
+  // does not compile.
+  static load(
+    worker: ParseWorker,
+    parserUrl: string,
+    module: Promise<WebAssembly.Module>,
+  ): Promise<WasmBackend> {
     return new Promise((resolve, reject) => {
       const backend = new WasmBackend(worker);
       worker.onerror = (event) => {
@@ -147,6 +165,7 @@ export class WasmBackend implements ParserBackend {
         }
       };
       worker.postMessage({ type: "load", parserUrl });
+      module.then((module) => worker.postMessage({ type: "module", module }), reject);
     });
   }
 

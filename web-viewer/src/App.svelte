@@ -17,6 +17,22 @@
   }
 
   let status = $state<"loading" | "ready" | "error">("loading");
+  // The view stays hidden until ParseView reports the editor and the first
+  // result on screen and the fonts have loaded, so the view appears in one
+  // step rather than as its parts load. Until then the page shows its
+  // background, and a message when the wait is long.
+  let revealed = $state(false);
+  function reveal() {
+    log("editor and first result shown, waiting for the fonts");
+    // The browser starts loading a font when it lays out text in that font,
+    // and document.fonts.ready waits only for the loads that have started.
+    // Reading the layout starts the loads for the result that was added.
+    void document.body.offsetHeight;
+    document.fonts.ready.then(() => {
+      revealed = true;
+      log("fonts loaded, view shown");
+    });
+  }
   let errorMessage = $state("");
 
   let backend = $state<ParserBackend | null>(null);
@@ -167,9 +183,16 @@
     else stopFollowingSystem = followSystemTheme();
   }
 
-  // Each step of the load logs to the console, so a slow first load is legible
-  // rather than a silent blank page.
-  const log = (msg: string) => console.info(`[iguana] ${msg}`);
+  // Each step of the load logs to the console with the time since the page's
+  // navigation started, so a slow first load is legible rather than a silent
+  // blank page.
+  const log = (msg: string) => console.info(`[iguana] ${Math.round(performance.now())} ms: ${msg}`);
+
+  // The downloads that the script in index.html starts.
+  interface Bundle {
+    manifest: Promise<Manifest>;
+    module: Promise<WebAssembly.Module>;
+  }
 
   onMount(async () => {
     try {
@@ -221,19 +244,28 @@
       const base = new URL(import.meta.env.BASE_URL, document.baseURI).href;
 
       // The manifest, the wasm parser, and the input editor do not depend on
-      // one another, so they load in parallel. index.html preloads the
-      // manifest, which starts its download before this script runs.
+      // one another, so they load in parallel. index.html starts the downloads
+      // of the manifest and the wasm module, and the compile of the module,
+      // before this script runs (see its comment).
       //
       // The wasm bundle is a static sibling of the viewer, not a source
       // dependency, so it loads at runtime. The viewer is grammar-independent,
-      // so the module name is fixed (`iguana generate --wasm` builds it with
-      // `wasm-pack --out-name parser`). The parser loads and runs in a worker
-      // (parse-worker.ts), so a parse does not block the editor.
+      // so the module names are fixed (`iguana generate --wasm` builds them
+      // with `wasm-pack --out-name parser`). The parser runs in a worker
+      // (parse-worker.ts), so a parse does not block the editor. The worker
+      // imports the wasm wrapper while the module compiles.
       log("loading manifest, wasm parser, and editor...");
       preloadEditor();
-      const manifestLoad: Promise<Manifest> = fetch(`${base}manifest.json`).then((r) => r.json());
+      const { manifest: manifestLoad, module: moduleLoad } = (
+        window as unknown as { iguanaBundle: Bundle }
+      ).iguanaBundle;
       const worker = new Worker(new URL("./parse-worker.ts", import.meta.url), { type: "module" });
-      const backendLoad = WasmBackend.load(worker, `${base}wasm/pkg/parser.js`);
+      const backendLoad = WasmBackend.load(worker, `${base}wasm/pkg/parser.js`, moduleLoad);
+      // A failure is reported by the Promise.all below.
+      const ignore = () => {};
+      manifestLoad.then(() => log("manifest loaded"), ignore);
+      moduleLoad.then(() => log("wasm module compiled"), ignore);
+      backendLoad.then(() => log("wasm parser loaded"), ignore);
       const [manifest, wasmBackend] = await Promise.all([manifestLoad, backendLoad]);
       log(`grammar: ${manifest.grammar}`);
 
@@ -291,7 +323,7 @@
 {/snippet}
 
 {#if status === "ready"}
-  <div class="viewer-root">
+  <div class="viewer-root" class:unrevealed={!revealed}>
     <ParseView
       {backend}
       parserName={grammarName}
@@ -307,12 +339,14 @@
       exportable={false}
       tabActions={showThemeToggle ? themeToggle : undefined}
       {startVerticalDrag}
+      onReady={reveal}
     />
   </div>
-{:else if status === "loading"}
-  <div class="viewer-message">Loading parser…</div>
-{:else}
+{/if}
+{#if status === "error"}
   <div class="viewer-message viewer-error">Could not load the parser: {errorMessage}</div>
+{:else if !revealed}
+  <div class="viewer-message viewer-loading">Loading parser…</div>
 {/if}
 
 <style>
@@ -321,6 +355,9 @@
     height: 100vh;
     width: 100vw;
     overflow: hidden;
+  }
+  .viewer-root.unrevealed {
+    visibility: hidden;
   }
 
   /* Sized and colored like the Show button beside it. */
@@ -346,6 +383,20 @@
     height: 100vh;
     font-size: 0.95rem;
     color: #9aa0a6;
+  }
+
+  /* Over the hidden view, and shown only after a second, so a load that takes
+     less does not flash the message. */
+  .viewer-loading {
+    position: fixed;
+    inset: 0;
+    visibility: hidden;
+    animation: show-loading 0s 1s forwards;
+  }
+  @keyframes show-loading {
+    to {
+      visibility: visible;
+    }
   }
 
   .viewer-error {

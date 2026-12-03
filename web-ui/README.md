@@ -20,7 +20,8 @@ Terrarium supplies Tauri-backed implementations of the same interfaces.
 - **Parse worker.** The `@iguana-parser/web-ui/wasm-backend` export provides
   `serveParser` without importing the Svelte components. A host that uses
   `WasmBackend` supplies the worker script, which calls `serveParser` with a
-  function that loads the wasm wrapper, and passes the worker to
+  function that loads the wasm wrapper and initializes it with a compiled wasm
+  module. The host passes the worker and a promise of the compiled module to
   `WasmBackend.load`.
 - **Language backend.** `LspBackend` and its result types define grammar
   analysis.

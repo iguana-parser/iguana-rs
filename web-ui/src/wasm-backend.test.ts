@@ -61,9 +61,15 @@ describe("parseWithWasm", () => {
   });
 });
 
+// The compiled wasm module that the page passes. The tests' worker does not
+// instantiate it.
+const parserModule = Promise.resolve({} as WebAssembly.Module);
+
 // A page and a worker scope joined by their messages, which are delivered in
 // a later task as a Worker's are.
-function workerPair(load: (parserUrl: string) => Promise<WasmParse>): ParseWorker {
+function workerPair(
+  load: (parserUrl: string, module: Promise<WebAssembly.Module>) => Promise<WasmParse>,
+): ParseWorker {
   const scope = {
     onmessage: null as ((event: MessageEvent<ParseWorkerRequest>) => void) | null,
     postMessage: (message: ParseWorkerReply) =>
@@ -84,6 +90,7 @@ function backendReplying(reply: (input: string) => string): Promise<WasmBackend>
   return WasmBackend.load(
     workerPair(async () => reply),
     "/wasm/pkg/parser.js",
+    parserModule,
   );
 }
 
@@ -94,7 +101,7 @@ describe("WasmBackend", () => {
       loaded.push(parserUrl);
       return (input) => JSON.stringify({ ...success, parse_tree: tokenTree(input.length) });
     });
-    const backend = await WasmBackend.load(worker, "/wasm/pkg/parser.js");
+    const backend = await WasmBackend.load(worker, "/wasm/pkg/parser.js", parserModule);
     expect(loaded).toEqual(["/wasm/pkg/parser.js"]);
     const [first, second] = await Promise.all([
       backend.parse("a", "S", options),
@@ -142,7 +149,7 @@ describe("WasmBackend", () => {
 
   it("reports the reply of the worker of another version of the viewer", async () => {
     const worker = workerPair(async () => () => JSON.stringify(success));
-    const backend = await WasmBackend.load(worker, "/wasm/pkg/parser.js");
+    const backend = await WasmBackend.load(worker, "/wasm/pkg/parser.js", parserModule);
     // The worker of an earlier version replied with the result for the view.
     const earlier = { summary: null, unexpected_error: null, treeJson: "{}", highlights: null };
     worker.postMessage = () =>
@@ -156,12 +163,32 @@ describe("WasmBackend", () => {
 
   it("rejects when the parser does not load", async () => {
     const worker = workerPair(() => Promise.reject(new Error("404")));
-    await expect(WasmBackend.load(worker, "/missing.js")).rejects.toThrow("404");
+    await expect(WasmBackend.load(worker, "/missing.js", parserModule)).rejects.toThrow("404");
+  });
+
+  it("initializes the parser with the module that the page compiled", async () => {
+    const module = {} as WebAssembly.Module;
+    let received: WebAssembly.Module | null = null;
+    const worker = workerPair(async (_parserUrl, module) => {
+      received = await module;
+      return () => JSON.stringify(success);
+    });
+    await WasmBackend.load(worker, "/wasm/pkg/parser.js", Promise.resolve(module));
+    expect(received).toBe(module);
+  });
+
+  it("rejects when the wasm module does not compile", async () => {
+    const worker = workerPair(async (_parserUrl, module) => {
+      await module;
+      return () => JSON.stringify(success);
+    });
+    const load = WasmBackend.load(worker, "/wasm/pkg/parser.js", Promise.reject(new Error("bad")));
+    await expect(load).rejects.toThrow("bad");
   });
 
   it("answers the parses in flight when the worker fails", async () => {
     const worker = workerPair(async () => () => JSON.stringify(success));
-    const backend = await WasmBackend.load(worker, "/wasm/pkg/parser.js");
+    const backend = await WasmBackend.load(worker, "/wasm/pkg/parser.js", parserModule);
     const parse = backend.parse("a", "S", options);
     worker.onerror?.({ message: "out of memory" } as ErrorEvent);
     expect(await parse).toEqual({ error: "out of memory" });
@@ -169,7 +196,7 @@ describe("WasmBackend", () => {
 
   it("answers the parses made after the worker failed", async () => {
     const worker = workerPair(async () => () => JSON.stringify(success));
-    const backend = await WasmBackend.load(worker, "/wasm/pkg/parser.js");
+    const backend = await WasmBackend.load(worker, "/wasm/pkg/parser.js", parserModule);
     worker.onerror?.({ message: "out of memory" } as ErrorEvent);
     // A failed worker does not reply.
     worker.postMessage = () => {};

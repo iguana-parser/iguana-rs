@@ -6,16 +6,86 @@
     <link rel="icon" href="data:," />
     <title>iguana parse viewer</title>
     <!--
-      The grammar's manifest sits next to this page in a generated bundle.
-      App.svelte loads it once the viewer script runs, and this hint starts
-      the download while that script is still loading. App.svelte fetches with
-      fetch() defaults, a CORS request with same-origin credentials.
-      `crossorigin` gives the preload the same mode, and the browser reuses a
-      preloaded response only when the modes match. The wasm parser has no
-      hint, because the parse worker loads it, and a worker does not use the
-      preloads of the page.
+      The grammar's manifest and wasm module sit next to this page in a
+      generated bundle. This script starts their downloads, and the compile of
+      the wasm module, while the viewer script is still loading, and
+      App.svelte takes the promises from `iguanaBundle`. A preload hint would
+      start them as early, but Safari does not reuse a preloaded response for
+      a later fetch() and downloads the file twice. The page compiles the wasm
+      module and passes it to the parse worker, because a worker cannot use the
+      downloads of the page. Each promise gets a handler here, so a failure
+      before App.svelte waits for it is not reported as unhandled. App.svelte
+      reports it.
     -->
-    <link rel="preload" href="./manifest.json" as="fetch" crossorigin  />
+    <script>
+      (function () {
+        // A response with an error status is rejected, so a missing file is
+        // reported as missing and not as a broken one.
+        function download(path) {
+          return fetch(path).then(function (response) {
+            if (!response.ok) throw new Error(path + ": " + response.status);
+            return response;
+          });
+        }
+        // Streaming requires the type application/wasm. A server that sends
+        // another type gets its bytes compiled after the download.
+        function compileWasm(response) {
+          var type = (response.headers.get("Content-Type") || "").trim().toLowerCase();
+          if (type === "application/wasm") return WebAssembly.compileStreaming(response);
+          return response.arrayBuffer().then(function (bytes) {
+            return WebAssembly.compile(bytes);
+          });
+        }
+        var bundle = {
+          manifest: download("manifest.json").then(function (response) {
+            return response.json();
+          }),
+          module: download("wasm/pkg/parser_bg.wasm").then(compileWasm),
+        };
+        bundle.manifest.catch(function () {});
+        bundle.module.catch(function () {});
+        window.iguanaBundle = bundle;
+      })();
+    </script>
+    <!--
+      The theme before the first paint. The page otherwise paints its default
+      dark palette until the viewer script runs, which on a light page shows as
+      a dark flash. The choice is App.svelte's (see its theme comment), which
+      then follows changes from the page, the system, or the toggle.
+    -->
+    <script>
+      (function () {
+        var param = new URLSearchParams(location.search).get("theme");
+        var systemTheme = function () {
+          return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        };
+        var theme = "dark";
+        if (param === "light" || param === "dark") {
+          theme = param;
+        } else if (param === "auto") {
+          theme = systemTheme();
+        } else if (param === "inherit") {
+          try {
+            var frame = window.frameElement;
+            var scheme = frame ? parent.getComputedStyle(frame).colorScheme.split(/\s+/) : [];
+            var light = scheme.indexOf("light") >= 0;
+            if (light !== (scheme.indexOf("dark") >= 0)) theme = light ? "light" : "dark";
+            else if (parent.document.documentElement.getAttribute("data-theme") === "light") theme = "light";
+          } catch (e) {
+            // A page on another origin cannot be read; the viewer stays dark.
+          }
+        } else if (param === null && parent === window) {
+          var saved = null;
+          try {
+            saved = localStorage.getItem("iguana-viewer-theme");
+          } catch (e) {
+            // Storage can be unavailable; the viewer follows the system.
+          }
+          theme = saved === "light" || saved === "dark" ? saved : systemTheme();
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <!-- Host overrides, empty by default; see public/theme.css. -->
     <link rel="stylesheet" href="./theme.css" />
     <script type="module" crossorigin src="./assets/index.js"></script>
