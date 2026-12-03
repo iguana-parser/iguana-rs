@@ -1,0 +1,17 @@
+grammar ExactKeywordOwnRestrictions
+
+S
+  = Num? "-"? Go "!"? Id ";" #Go
+  | Id ";"                   #Id
+
+@Regex
+Go = "-" !<< "go" !>> "!"
+
+@Identifier @Regex
+Id = [a-z][a-z0-9]*
+
+@Regex
+Num = [0-9]+
+
+@Layout @Regex
+WS = [\ ]*

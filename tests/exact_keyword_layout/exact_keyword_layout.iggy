@@ -1,0 +1,12 @@
+grammar ExactKeywordLayout
+
+S = Token
+
+@Regex
+Token = [a-z] "."
+
+@Identifier @Regex
+Id = [a-z]+
+
+@Layout @Regex
+Sep = "x"

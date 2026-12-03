@@ -1,0 +1,9 @@
+(Start
+  WS
+  (S
+    (Words
+      "@"
+      (Word+ Word Word))
+    WS
+    ";")
+  WS)

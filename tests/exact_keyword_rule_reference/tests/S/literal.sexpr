@@ -1,0 +1,7 @@
+(Start
+  WS
+  (S
+    "<"
+    WS
+    (Pair "go" WS ":"))
+  WS)

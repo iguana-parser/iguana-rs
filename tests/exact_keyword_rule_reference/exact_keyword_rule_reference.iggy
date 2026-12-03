@@ -1,0 +1,30 @@
+grammar ExactKeywordRuleReference
+
+S
+  = Words ";"          #NoLayout
+  | (Word | ".")+ "!"  #Alternation
+  | Word? Id "?"       #Optional
+  | (Word | WORD)+ "~" #SameName
+  | "<" Pair           #Pair
+
+Pair
+  = "go" ":" #Literal
+  | Fragment #Fragment
+
+@NoLayout
+Words = "@" Word+
+
+@NoLayout
+Fragment = ("go" ".")? "#"
+
+@Regex
+Word = "go"
+
+@Regex
+WORD = "end"
+
+@Identifier @Regex
+Id = [a-z]+
+
+@Layout @Regex
+WS = [\ \n\t]*

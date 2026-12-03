@@ -1,0 +1,12 @@
+(Start
+  WS
+  (S
+    ((Word | ".")+
+      ((Word | ".") Word)
+      WS
+      ((Word | ".") ".")
+      WS
+      ((Word | ".") Word))
+    WS
+    "!")
+  WS)

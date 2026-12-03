@@ -1,0 +1,9 @@
+(Start
+  WS
+  (S
+    (Word? Word)
+    WS
+    Id
+    WS
+    "?")
+  WS)

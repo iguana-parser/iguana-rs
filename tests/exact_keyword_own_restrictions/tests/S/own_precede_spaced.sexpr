@@ -1,0 +1,15 @@
+(Start
+  WS
+  (S
+    Num?
+    WS
+    ("-"? "-")
+    WS
+    Go
+    WS
+    "!"?
+    WS
+    Id
+    WS
+    ";")
+  WS)

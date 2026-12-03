@@ -1,0 +1,9 @@
+grammar ExactKeywordClassOperand
+
+S = "p" Tail
+
+@Identifier @Regex
+Id = "p" [Aa]+
+
+@Regex
+Tail = [A-Za-z] "." !>> [Aa]

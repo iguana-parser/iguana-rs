@@ -1,0 +1,10 @@
+(Start
+  WS
+  (S
+    "<"
+    WS
+    (Pair
+      (Fragment
+        (("go" ".")? "go" ".")
+        "#")))
+  WS)
