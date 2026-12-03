@@ -1,4 +1,7 @@
-use crate::grammar::{def::Grammar, symbols::Nonterminal};
+use crate::grammar::{
+    def::Grammar,
+    symbols::{Definition, Nonterminal},
+};
 
 /// Generate the `manifest.json` the viewer reads before any parse: the grammar
 /// name, the nonterminals the user can start from, the layout-rule name, and a
@@ -7,11 +10,7 @@ use crate::grammar::{def::Grammar, symbols::Nonterminal};
 /// ones (start wrappers, EBNF expansions, desugarings), none of which has an
 /// entry point.
 pub fn generate(grammar: &Grammar) -> String {
-    let layout_name = grammar
-        .layout
-        .as_ref()
-        .and_then(|s| s.as_identifier())
-        .map(|i| i.name.as_str());
+    let layout_name = grammar.layout_definition().map(Definition::name);
 
     let mut start_nonterminals: Vec<&Nonterminal> =
         grammar.nonterminals().filter(|n| !n.is_derived()).collect();

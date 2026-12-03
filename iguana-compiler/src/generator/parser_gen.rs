@@ -1021,13 +1021,11 @@ impl<'a> ParserGen<'a> {
     /// Generation rejects a `!>>>` restriction with such a layout, and the
     /// return slot lookahead does not skip such a layout.
     fn gen_layout_match(&self, pos: TokenStream) -> TokenStream {
-        let identifier = self
+        let layout = self
             .grammar
-            .layout
-            .as_ref()
-            .and_then(Symbol::as_identifier)
+            .layout_definition()
             .expect("only a grammar with layout matches the layout");
-        match self.grammar.definition(identifier.resolve()) {
+        match layout {
             Definition::Terminal(terminal) => {
                 let terminal_id = self.terminal_ids.get_id(terminal);
                 quote! { self.scanner.match_token(#terminal_id, #pos) }
@@ -1360,21 +1358,17 @@ impl<'a> ParserGen<'a> {
             })
             .collect();
         if with_layout {
-            let layout_ident = self
-                .grammar
-                .layout
-                .as_ref()
-                .unwrap()
-                .as_identifier()
-                .unwrap();
-            let (layout_type, unwrap_layout) = if self.grammar.is_terminal(layout_ident) {
-                (quote! { parse_tree::Token }, format_ident!("unwrap_token"))
-            } else {
-                let layout_type = nt_ident(&layout_ident.name);
-                (
-                    quote! { &'a parse_tree::#layout_type<'a> },
-                    format_ident!("unwrap_{}", to_snake_case(&layout_ident.name)),
-                )
+            let (layout_type, unwrap_layout) = match self.grammar.layout_definition().unwrap() {
+                Definition::Terminal(_) => {
+                    (quote! { parse_tree::Token }, format_ident!("unwrap_token"))
+                }
+                Definition::Nonterminal(layout) => {
+                    let layout_type = nt_ident(&layout.name);
+                    (
+                        quote! { &'a parse_tree::#layout_type<'a> },
+                        format_ident!("unwrap_{}", to_snake_case(&layout.name)),
+                    )
+                }
             };
             methods.push(quote! {
                 fn typed_parse<'a, T>(

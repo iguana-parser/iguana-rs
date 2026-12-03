@@ -221,11 +221,7 @@ pub fn return_slot_lookahead(
     let mut rest = (slot.pos()..symbols.len())
         .filter(|&pos| !matches!(symbols[pos], Symbol::Condition(_) | Symbol::Return(_)))
         .peekable();
-    let layout = grammar
-        .layout
-        .as_ref()
-        .and_then(Symbol::as_identifier)
-        .map(Identifier::resolve);
+    let layout = grammar.layout_identifier().map(Identifier::resolve);
     let leading_layout = layout.filter(|&layout| {
         rest.peek()
             .and_then(|&pos| symbols[pos].as_identifier())

@@ -66,11 +66,7 @@ pub fn generate<'a>(
         quote! { Nonterminal::new(#nonterminal_name, #display_name) }
     });
 
-    let layout_name = grammar
-        .layout
-        .as_ref()
-        .and_then(|s| s.as_identifier())
-        .map(|i| i.name.as_str());
+    let layout_name = grammar.layout_definition().map(Definition::name);
 
     // The entry points, in `.iggy` source order: the derived nonterminals
     // (start wrappers, EBNF expansions, exclusion and precedence desugarings)
@@ -393,7 +389,7 @@ fn slot_kind(
 /// The ids of the terminals reachable from the grammar's layout definition,
 /// sorted by id. Empty when the grammar declares no layout.
 fn layout_terminal_ids(grammar: &Grammar, terminal_ids: &TerminalIds) -> Vec<TerminalId> {
-    let Some(layout) = grammar.layout.as_ref().and_then(|s| s.as_identifier()) else {
+    let Some(layout) = grammar.layout_identifier() else {
         return vec![];
     };
 

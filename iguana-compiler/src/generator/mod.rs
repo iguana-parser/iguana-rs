@@ -19,7 +19,7 @@ use crate::{
         first_chars::FirstChars,
         first_follow::FirstFollowSets,
         slot::Slot,
-        symbols::{Definition, Symbol},
+        symbols::Definition,
     },
 };
 
@@ -55,12 +55,10 @@ fn check_layout_aware_follow(
     // layout, so every restriction reaching this point has a layout to
     // measure.
     let layout = grammar
-        .layout
-        .as_ref()
-        .and_then(Symbol::as_identifier)
+        .layout_definition()
         .expect("a `!>>>` restriction survives only in a rule with layout");
     // A terminal layout is a scanner match, which always has one end.
-    let Definition::Nonterminal(nonterminal) = grammar.definition(layout.resolve()) else {
+    let Definition::Nonterminal(nonterminal) = layout else {
         return Ok(());
     };
     let is_ll1 = ff.is_ll1(nonterminal);

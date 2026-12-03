@@ -1298,11 +1298,15 @@ impl Grammar {
     pub fn is_start(&self, nonterminal: &Nonterminal) -> bool {
         self.start_wrapper_names.contains(&nonterminal.name)
     }
+    /// The reference to the layout of the grammar. `None` when the grammar
+    /// does not have layout.
+    pub fn layout_identifier(&self) -> Option<&Identifier> {
+        self.layout.as_ref()?.as_identifier()
+    }
     /// The definition of the layout of the grammar, which is a nonterminal or
     /// a terminal. `None` when the grammar does not have layout.
     pub fn layout_definition(&self) -> Option<&Definition> {
-        let layout = self.layout.as_ref()?.as_identifier()?;
-        Some(self.definition(layout.resolve()))
+        Some(self.definition(self.layout_identifier()?.resolve()))
     }
     /// Returns true if `nonterminal` is the layout of the grammar.
     pub fn is_layout(&self, nonterminal: &Nonterminal) -> bool {
@@ -1317,7 +1321,7 @@ impl Grammar {
     pub fn start_layout(&self, start: &Nonterminal) -> Option<&Symbol> {
         let wrapped = start.origin.as_ref()?.as_identifier()?;
         let layout = self.layout.as_ref()?;
-        (layout.as_identifier()?.name != wrapped.name).then_some(layout)
+        (layout.as_identifier()?.resolve() != wrapped.resolve()).then_some(layout)
     }
     /// Returns the associated start nonterminal for the given nonterminal, if it exists.
     pub fn start_nonterminal(&self, nonterminal: &Nonterminal) -> Option<&Nonterminal> {
