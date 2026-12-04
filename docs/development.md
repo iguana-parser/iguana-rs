@@ -58,6 +58,13 @@ parsers or more than one crate. This command runs the Rust tests of both
 workspaces, using `cargo-nextest` when it is available and otherwise
 `cargo test`.
 
+A grammar file in the repository is formatted with `iguana fmt`, and CI checks
+every `.iggy` file. Format a grammar after editing it:
+
+```sh
+cargo run -p iguana -- fmt <grammar>
+```
+
 The Terrarium backend is a separate Cargo workspace because its Tauri
 dependencies slow rust-analyzer for the root workspace. Keep it outside the
 root workspace and use the checks in the

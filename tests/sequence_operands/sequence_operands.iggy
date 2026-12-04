@@ -1,35 +1,48 @@
 grammar SequenceOperands
 
-Items = Item ("," Item)*
+Items
+  = Item ("," Item)*
 
-Names = "names" ("," Name)*
+Names
+  = "names" ("," Name)*
 
-Separated = ("," Item)+
+Separated
+  = ("," Item)+
 
-Pairs = (Key Value)+
+Pairs
+  = (Key Value)+
 
-Else = "if" Item ("else" Item)?
+Else
+  = "if" Item ("else" Item)?
 
-Single = "single" (Item)?
+Single
+  = "single" (Item)?
 
-Written = "written" ((Key Value))*
+Written
+  = "written" ((Key Value))*
 
-Mixed = "mixed" (Key (Value Value)?)+
+Mixed
+  = "mixed" (Key (Value Value)?)+
 
-Expected = "expect" (Key Choice)+ ";"
+Expected
+  = "expect" (Key Choice)+ ";"
 
-Item = Name
+Item
+  = Name
 
-Key = "k"
+Key
+  = "k"
 
-Value = "v"
+Value
+  = "v"
 
 Choice
   = "v"
   | "w"
 
 @Layout
-Layout = WhiteSpace? !>> WhiteSpace
+Layout
+  = WhiteSpace? !>> WhiteSpace
 
 @Regex
 WhiteSpace = [\ ]+

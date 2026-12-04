@@ -5,5 +5,9 @@ grammar Ll1AltPrefixConflict
 // dispatch takes X = "aa" for the first call and the second X then fails at
 // end of input. The only valid parse is X = "a" twice. A sound classifier routes
 // X through GLL.
-S = X X
-X = "a" | "aa"
+S
+  = X X
+
+X
+  = "a"
+  | "aa"

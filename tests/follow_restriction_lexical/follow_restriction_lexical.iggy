@@ -1,7 +1,11 @@
 grammar FollowRestrictionLexical
 
-S = Element+
-Element = Num | Id
+S
+  = Element+
+
+Element
+  = Num
+  | Id
 
 @Regex
 Num = [0-9]+ !>> Alpha

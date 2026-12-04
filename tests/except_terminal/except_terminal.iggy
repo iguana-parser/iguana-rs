@@ -1,11 +1,16 @@
 grammar ExceptTerminal
 
-S = Id
+S
+  = Id
 
-Id = Identifier \ Keyword
+Id
+  = Identifier \ Keyword
 
 @Regex
 Identifier = [a-zA-Z]+
 
 @Regex
-Keyword = "if" | "else" | "while"
+Keyword
+  = "if"
+  | "else"
+  | "while"

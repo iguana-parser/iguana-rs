@@ -5,6 +5,7 @@
   "string": { "dark": "#ce9178", "light": "#a83c1a" },
   "string.escape": { "dark": "#f59e5f", "light": "#d9480f" },
   "regexp": { "dark": "#ce9178", "light": "#a83c1a" },
+  "regexp.escape": { "dark": "#f59e5f", "light": "#d9480f" },
   "number": { "dark": "#c58ac9", "light": "#8a3a86" },
   "label": { "dark": "#d7ba7d", "light": "#8a6500" },
   "type": { "dark": "#4ec9b0", "light": "#0b7565" },

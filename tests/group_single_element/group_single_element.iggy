@@ -1,5 +1,7 @@
 grammar GroupSingleElement
 
-D = ("!" Num)
+D
+  = ("!" Num)
 
-Num = "1"
+Num
+  = "1"

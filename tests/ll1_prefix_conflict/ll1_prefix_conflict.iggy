@@ -6,5 +6,9 @@ grammar Ll1PrefixConflict
 // on input `aby` the LL(1) longest-match dispatch commits to the longer "ab"
 // and dies at "x", while the correct parse is "a" "by". A sound classifier
 // routes S through GLL.
-T = S
-S = "ab" "x" | "a" "by"
+T
+  = S
+
+S
+  = "ab" "x"
+  | "a" "by"

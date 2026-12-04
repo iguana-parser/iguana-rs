@@ -1,7 +1,12 @@
 grammar FollowRestrictionLexicalMultiple
 
-S = Element+
-Element = Num | Word | Dot
+S
+  = Element+
+
+Element
+  = Num
+  | Word
+  | Dot
 
 @Regex
 Num = [0-9]+ !>> Alpha !>> Dot

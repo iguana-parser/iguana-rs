@@ -2,7 +2,7 @@ use std::error::Error;
 
 use crate::documents::{DocumentStore, end_position};
 use iguana_lsp::analysis::Analysis;
-use iguana_lsp::format::format_source;
+use iguana_lsp::format::{format_source, line_width};
 use lsp_server::{Connection, Message, Notification, Request, RequestId, Response};
 use lsp_types::notification::Notification as LspNotification;
 use lsp_types::request::{
@@ -42,8 +42,9 @@ pub fn main_loop(
                     Formatting::METHOD => {
                         let (id, params) = cast::<Formatting>(req);
                         let uri = &params.text_document.uri;
+                        let line_width = line_width(&params.options);
                         respond(&connection, &documents, id, uri, |analysis| {
-                            formatting_edits(analysis.source())
+                            formatting_edits(analysis.source(), line_width)
                         })?;
                     }
                     References::METHOD => {
@@ -140,11 +141,12 @@ fn respond<T: Serialize>(
     Ok(())
 }
 
-/// The edits that replace `source` with its formatted text. The list is empty
-/// when the formatted text equals `source`, and the result is `None` when
-/// `source` does not parse or is ambiguous.
-fn formatting_edits(source: &str) -> Option<Vec<TextEdit>> {
-    let formatted = format_source(source)?;
+/// The edits that replace `source` with its text formatted for lines of
+/// `line_width` characters. The list is empty when the formatted text equals
+/// `source`, and the result is `None` when `source` does not parse or is
+/// ambiguous.
+fn formatting_edits(source: &str, line_width: usize) -> Option<Vec<TextEdit>> {
+    let formatted = format_source(source, line_width)?;
     if formatted == source {
         return Some(Vec::new());
     }

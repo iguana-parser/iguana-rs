@@ -1,3 +1,4 @@
 grammar KeywordLabels
 
-S = do:"a" type:"b" gen:"c"
+S
+  = do:"a" type:"b" gen:"c"

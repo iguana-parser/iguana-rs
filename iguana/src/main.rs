@@ -6,6 +6,7 @@ use std::{
 
 use clap::{Parser, Subcommand};
 use iguana_compiler::{
+    format::{DEFAULT_LINE_WIDTH, FormatError, format_source},
     generator::{
         GenConfig, GenConfigFile, generate_scaffold, generate_sources, generate_wasm,
         highlighting_rules_path,
@@ -14,7 +15,7 @@ use iguana_compiler::{
     iggy::parse_grammar,
     input::read_to_string,
     utils::{to_pascal_case, to_snake_case},
-    validation::{crate_name_error, render_errors},
+    validation::{GrammarError, crate_name_error, render_errors},
 };
 
 mod viewer;
@@ -136,6 +137,27 @@ enum Commands {
         /// available phases
         #[arg(long, value_delimiter = ',', num_args = 0..)]
         print_phase: Option<Vec<String>>,
+    },
+    /// Format iggy grammar files in place
+    ///
+    /// Leaves a file as it is when its grammar does not parse, or when a
+    /// comment is in a position the formatter does not support
+    Fmt {
+        /// Paths to iggy grammar files
+        #[arg(required = true, value_name = "GRAMMAR")]
+        grammars: Vec<PathBuf>,
+
+        /// Do not write any file, and fail when a file is not formatted
+        #[arg(long)]
+        check: bool,
+
+        /// Maximum width of a line
+        ///
+        /// A rule body wraps 24 characters before it, which leaves room for
+        /// the labels. A line with a comment or a single long symbol can be
+        /// longer than the width
+        #[arg(long, value_name = "WIDTH", default_value_t = DEFAULT_LINE_WIDTH)]
+        line_width: usize,
     },
     /// Serve the wasm bundle in webview/ over HTTP
     ///
@@ -294,9 +316,81 @@ fn run() -> io::Result<()> {
                 );
             }
         }
+        Commands::Fmt {
+            grammars,
+            check,
+            line_width,
+        } => format_grammars(&grammars, line_width, check)?,
         Commands::Try { port } => viewer::try_bundle(Path::new(viewer::WEBVIEW_DIR), port)?,
     }
     Ok(())
+}
+
+/// Formats each grammar file of `paths` for lines of `line_width` characters
+/// and writes the formatted text to the file. With `check`, no file is written,
+/// and a file whose text would change is reported.
+///
+/// A grammar that cannot be formatted is reported, and the other files are
+/// still formatted. The result is an error when a grammar cannot be formatted,
+/// or, with `check`, when a file is not formatted.
+fn format_grammars(paths: &[PathBuf], line_width: usize, check: bool) -> io::Result<()> {
+    let mut unformatted = 0;
+    let mut errors = 0;
+    for path in paths {
+        match format_grammar(path, line_width) {
+            Ok(None) => {}
+            Ok(Some(_)) if check => {
+                eprintln!("{} is not formatted", path.display());
+                unformatted += 1;
+            }
+            Ok(Some(formatted)) => {
+                std::fs::write(path, formatted)?;
+                println!("Formatted {}", path.display());
+            }
+            Err(error) => {
+                eprintln!("{error}");
+                errors += 1;
+            }
+        }
+    }
+    let count = |n: usize| format!("{n} grammar file{}", if n == 1 { "" } else { "s" });
+    let mut summary = Vec::new();
+    if errors > 0 {
+        summary.push(format!("{} could not be formatted", count(errors)));
+    }
+    if unformatted > 0 {
+        summary.push(format!(
+            "{} not formatted, run `iguana fmt`",
+            count(unformatted)
+        ));
+    }
+    if summary.is_empty() {
+        Ok(())
+    } else {
+        Err(io::Error::other(summary.join("\n")))
+    }
+}
+
+/// The formatted text of the grammar file at `path`, for lines of `line_width`
+/// characters, or `None` when the file is formatted already. The result is an
+/// error when the file cannot be read or the grammar cannot be formatted.
+fn format_grammar(path: &Path, line_width: usize) -> io::Result<Option<String>> {
+    let source = read_to_string(path)
+        .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", path.display())))?;
+    let formatted = format_source(&source, line_width).map_err(|error| match error {
+        FormatError::Parse(error) => io::Error::other(render_errors(&[error], path, &source)),
+        FormatError::Ambiguous => {
+            io::Error::other(format!("{}: the grammar is ambiguous", path.display()))
+        }
+        FormatError::UnsupportedComment(span) => {
+            let error = GrammarError {
+                message: "the formatter does not support a comment in this position".to_string(),
+                span,
+            };
+            io::Error::other(render_errors(&[error], path, &source))
+        }
+    })?;
+    Ok((formatted != source).then_some(formatted))
 }
 
 fn new_project(path: &Path) -> io::Result<()> {
@@ -374,9 +468,10 @@ fn check_project_name(name: &str) -> io::Result<()> {
 
 /// The grammar a new project starts from. One rule is enough for the crate to
 /// generate, compile, and parse, and a placeholder keeps lexical rules and
-/// layout out of a user's first minute.
+/// layout out of a user's first minute. The text is formatted as `iguana fmt`
+/// formats a grammar.
 fn starter_grammar(grammar_name: &str) -> String {
-    format!("grammar {grammar_name}\n\nS = \"hello\"\n")
+    format!("grammar {grammar_name}\n\nS\n  = \"hello\"\n")
 }
 
 fn find_iggy_file(directory: &Path) -> std::io::Result<PathBuf> {

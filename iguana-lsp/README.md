@@ -17,6 +17,19 @@ cargo install iguana-lsp --version 0.1.0-alpha.6
 The VS Code extension first checks its `iguana.lsp.path` setting, then the
 Cargo bin directory, and finally `PATH` when locating the server.
 
+## Line width
+
+The formatter formats a grammar for lines of 100 characters. A client can send
+another width as the `lineWidth` option of a `textDocument/formatting` request,
+and the VS Code extension sends its `iguana.format.lineWidth` setting. `iguana
+fmt` formats a grammar file with the same formatter.
+
+A rule body wraps 24 characters before the line width. The rest of the line is
+for the labels of the alternatives, which are aligned in one column per rule,
+four spaces after the longest line of the rule. A comment is never wrapped, and
+a symbol is never split, so a line with either can be longer than the line
+width.
+
 ## Comment placement
 
 Consider a standalone comment block between two rules:
@@ -71,8 +84,10 @@ comment after a syntax rule or a multi-line lexical rule uses the rule body's
 two-space indentation. An attached comment after a single-line lexical rule
 starts at the beginning of the line. After the final rule, the formatter
 attaches an adjacent block to that rule. A blank line before the block
-separates it from the rule. The formatter returns the source unchanged when it
-encounters any other comment position that it cannot preserve.
+separates it from the rule. The language server returns the source unchanged
+when the formatter encounters any other comment position that it cannot
+preserve, and `iguana fmt` reports the position of the comment and does not
+write the file.
 
 Consecutive comment lines form one block. When one or more blank lines separate
 two comment blocks, the formatted output contains one blank line between the

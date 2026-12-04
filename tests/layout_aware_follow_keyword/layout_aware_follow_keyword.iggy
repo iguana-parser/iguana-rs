@@ -1,17 +1,19 @@
 grammar LayoutAwareFollowKeyword
 
-Program = Stmt+
+Program
+  = Stmt+
 
 Stmt
-  = Expr ";"                              #Expr
-  | "if" "(" Expr ")" Stmt !>>> "else"    #If
-  | "if" "(" Expr ")" Stmt "else" Stmt    #IfElse
-  | "while" "(" Expr ")" Stmt !>>> "else" #While
+  = Expr ";"                                 #Expr
+  | "if" "(" Expr ")" Stmt !>>> "else"       #If
+  | "if" "(" Expr ")" Stmt "else" Stmt       #IfElse
+  | "while" "(" Expr ")" Stmt !>>> "else"    #While
 
-Expr = Id
+Expr
+  = Id
 
 @Identifier @Regex
-Id = [a-zA-Z][a-zA-Z_0-9]* \ "if" \ "else"
+Id = [a-zA-Z] [a-zA-Z_0-9]* \ "if" \ "else"
 
 @Layout @Regex
 WS = [\ \n\t]*

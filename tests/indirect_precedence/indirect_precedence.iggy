@@ -1,11 +1,15 @@
 grammar IndirectPrecedence
 
-S = E
+S
+  = E
 
-E = "-" E
+E
+  = "-" E
   > E "*" F
   | "a"
 
-F = E "/" K
+F
+  = E "/" K
 
-K = E
+K
+  = E

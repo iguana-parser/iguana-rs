@@ -1,14 +1,14 @@
 grammar ExactKeywordOwnRestrictions
 
 S
-  = Num? "-"? Go "!"? Id ";" #Go
-  | Id ";"                   #Id
+  = Num? "-"? Go "!"? Id ";"    #Go
+  | Id ";"                      #Id
 
 @Regex
 Go = "-" !<< "go" !>> "!"
 
 @Identifier @Regex
-Id = [a-z][a-z0-9]*
+Id = [a-z] [a-z0-9]*
 
 @Regex
 Num = [0-9]+

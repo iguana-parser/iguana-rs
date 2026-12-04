@@ -1,6 +1,7 @@
 grammar RequiredMatchNonterminal
 
-S = Name & Lower
+S
+  = Name & Lower
 
 G
   = Name & Lower
@@ -10,7 +11,8 @@ P
   = Path & Lower
   | Path Digit
 
-Name = Identifier
+Name
+  = Identifier
 
 Path
   = Identifier

@@ -1,17 +1,19 @@
 grammar Pepm16Expressions
 
-S = E
+S
+  = E
 
-E =       E "." "f"
-  |       E E
-  > left  E "*" E
-  > left  E "+" E
-  |       E "-" E
-  >       "-" E
-  >       "if" E "then" E "else" E
+E
+  = E "." "f"
+  | E E
+  > left E "*" E
+  > left E "+" E
+  | E "-" E
+  > "-" E
+  > "if" E "then" E "else" E
   > right E ";" E
-  >       "(" E ")"
-  |       "a"
+  > "(" E ")"
+  | "a"
 
 @Layout @Regex
 WS = [\ ]*

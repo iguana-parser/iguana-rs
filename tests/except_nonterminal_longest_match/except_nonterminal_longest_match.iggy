@@ -1,13 +1,19 @@
 grammar ExceptNonterminalLongestMatch
 
-S = Id Id
+S
+  = Id Id
 
-Id = Name \ Keyword
+Id
+  = Name \ Keyword
 
-Name = Letter Letter | Letter
+Name
+  = Letter Letter
+  | Letter
 
 @Regex
 Letter = [a-z]
 
 @Regex
-Keyword = "if" | "iffy"
+Keyword
+  = "if"
+  | "iffy"

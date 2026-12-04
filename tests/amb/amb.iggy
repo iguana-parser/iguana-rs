@@ -1,6 +1,7 @@
 grammar Amb
 
-S = E
+S
+  = E
 
 E
   = Num

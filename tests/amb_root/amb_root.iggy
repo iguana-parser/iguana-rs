@@ -1,12 +1,14 @@
 grammar AmbRoot
 
-E = "(" Type ")" E    #Cast
+E
+  = "(" Type ")" E    #Cast
   | "-" E             #Neg
   > left E "-" E      #Sub
   | "(" E ")"         #Paren
   | Id                #Atom
 
-Type = Id
+Type
+  = Id
 
 @Regex
 Id = [a-z]+

@@ -1,5 +1,7 @@
 grammar AmbList
 
-S = A* A*
+S
+  = A* A*
 
-A = "a"
+A
+  = "a"

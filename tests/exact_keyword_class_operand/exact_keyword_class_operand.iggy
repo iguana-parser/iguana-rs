@@ -1,6 +1,7 @@
 grammar ExactKeywordClassOperand
 
-S = "p" Tail
+S
+  = "p" Tail
 
 @Identifier @Regex
 Id = "p" [Aa]+

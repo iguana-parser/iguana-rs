@@ -22,6 +22,9 @@ must be on `PATH`; the extension tooling requires Node.js 22.12 or newer.
 By default, the extension checks the Cargo bin directory and then `PATH` for
 `iguana-lsp`. The `iguana.lsp.path` setting can point to a binary elsewhere.
 
+Format Document formats a grammar for lines of 100 characters. The
+`iguana.format.lineWidth` setting changes the width.
+
 ## Development
 
 Install the extension's dependencies and compile it from this directory:

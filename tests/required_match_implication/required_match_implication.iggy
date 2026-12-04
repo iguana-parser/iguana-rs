@@ -1,18 +1,21 @@
 grammar RequiredMatchImplication
 
-S = Item+
+S
+  = Item+
 
 Item
-  = Word \ Intro           #Column
-  | Word & Intro !>> Quote #IntroColumn
-  | HexLiteral             #Literal
-  | Quoted                 #Alias
+  = Word \ Intro              #Column
+  | Word & Intro !>> Quote    #IntroColumn
+  | HexLiteral                #Literal
+  | Quoted                    #Alias
 
 @NoLayout
-HexLiteral = Word & Intro Quoted
+HexLiteral
+  = Word & Intro Quoted
 
 @Layout
-Layout = WS* !>> WS
+Layout
+  = WS* !>> WS
 
 @Regex
 Word = [a-z]+

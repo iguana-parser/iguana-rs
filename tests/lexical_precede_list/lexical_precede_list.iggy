@@ -1,6 +1,7 @@
 grammar LexicalPrecedeList
 
-S = Prefix? Go
+S
+  = Prefix? Go
   | Prefix? Stop
 
 @Regex

@@ -1,8 +1,8 @@
 grammar ExactKeywordLexicalSet
 
 S
-  = Bool ";" #Bool
-  | Id ";"   #Id
+  = Bool ";"    #Bool
+  | Id ";"      #Id
 
 @Regex
 Bool

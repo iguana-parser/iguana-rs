@@ -12,11 +12,6 @@ readme = "README.md"
 keywords = ["parser", "generator", "gll", "grammar"]
 categories = ["parsing", "command-line-utilities", "development-tools"]
 
-[[bin]]
-name = "iguana"
-path = "src/main.rs"
-test = false
-
 [features]
 debug-trace = ["iguana-compiler/debug-trace"]
 

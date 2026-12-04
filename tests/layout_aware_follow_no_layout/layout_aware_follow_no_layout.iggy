@@ -1,9 +1,11 @@
 grammar LayoutAwareFollowNoLayout
 
-S = Word+
+S
+  = Word+
 
 @NoLayout
-Word = Char+ !>>> Char
+Word
+  = Char+ !>>> Char
 
 @Regex
 Char = [a-z]

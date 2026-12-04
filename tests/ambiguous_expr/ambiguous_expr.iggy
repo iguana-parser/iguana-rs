@@ -1,8 +1,10 @@
 grammar AmbiguousExpr
 
-S = E
+S
+  = E
 
-E = E "." "f"
+E
+  = E "." "f"
   | E E
   | E "*" E
   | E "+" E

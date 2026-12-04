@@ -1,9 +1,12 @@
 grammar PrecedeRestriction
 
-S = "for" Id | "forall"
+S
+  = "for" Id
+  | "forall"
 
 @NoLayout
-Id = Char !<< Char+
+Id
+  = Char !<< Char+
 
 @Regex
 Char = [a-z]

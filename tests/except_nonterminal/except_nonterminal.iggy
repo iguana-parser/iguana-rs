@@ -1,13 +1,19 @@
 grammar ExceptNonterminal
 
-S = Id
+S
+  = Id
 
-Id = Name \ Keyword
+Id
+  = Name \ Keyword
 
-Name = Identifier
+Name
+  = Identifier
 
 @Regex
 Identifier = [a-zA-Z]+
 
 @Regex
-Keyword = "if" | "else" | "while"
+Keyword
+  = "if"
+  | "else"
+  | "while"

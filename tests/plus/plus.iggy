@@ -1,5 +1,7 @@
 grammar Plus
 
-S = A+
+S
+  = A+
 
-A = "a"
+A
+  = "a"

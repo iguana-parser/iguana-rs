@@ -1,11 +1,12 @@
 grammar ExactKeywordNoLayout
 
 S
-  = Word ";" #Word
-  | Id ";"   #Id
+  = Word ";"    #Word
+  | Id ";"      #Id
 
 @NoLayout
-Word = "@" "go" Letter+
+Word
+  = "@" "go" Letter+
 
 @Identifier @Regex
 Id = [a-z]+

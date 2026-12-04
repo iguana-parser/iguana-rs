@@ -7,4 +7,5 @@ grammar Ll1OptPrefixConflict
 // commits, foreclosing the ε fall-through, and S then fails at position 2. The
 // only valid parse is the empty Opt followed by "a" "b". A sound classifier
 // routes the Opt nonterminal through GLL.
-S = "ab"? "a" "b"
+S
+  = "ab"? "a" "b"

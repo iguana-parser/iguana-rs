@@ -1,13 +1,16 @@
 grammar RestrictionLiteralOperands
 
-S = Unary+
+S
+  = Unary+
 
 Unary
   = Op Unary
   | Name \ "if"
   | Number
 
-Op = "+" !>> "+" | "++"
+Op
+  = "+" !>> "+"
+  | "++"
 
 @Regex
 Name = [0-9] !<< [a-zA-Z]+ \ "Digit" !>> [0-9] !>> '+'

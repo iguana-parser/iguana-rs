@@ -1,7 +1,10 @@
 grammar PlusAlt
 
-S = (A | Num)+
+S
+  = (A | Num)+
 
-A = "a"
+A
+  = "a"
 
-Num = "1"
+Num
+  = "1"

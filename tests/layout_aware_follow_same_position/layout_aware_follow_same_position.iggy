@@ -1,6 +1,7 @@
 grammar LayoutAwareFollowSamePosition
 
-S = Id !>> Excl !>>> Semi
+S
+  = Id !>> Excl !>>> Semi
 
 @Regex
 Id = [a-z]+

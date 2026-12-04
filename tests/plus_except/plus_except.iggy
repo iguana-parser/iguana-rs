@@ -1,8 +1,10 @@
 grammar PlusExcept
 
-Sep = {Number Identifier \ Keyword}+
+Sep
+  = { Number Identifier \ Keyword }+
 
-Base = {Identifier \ Keyword ","}+
+Base
+  = { Identifier \ Keyword "," }+
 
 @Regex
 Number = [0-9]+
@@ -11,4 +13,7 @@ Number = [0-9]+
 Identifier = [a-zA-Z]+
 
 @Regex
-Keyword = "if" | "else" | "while"
+Keyword
+  = "if"
+  | "else"
+  | "while"

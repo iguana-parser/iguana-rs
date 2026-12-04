@@ -1,9 +1,12 @@
 grammar ExceptLongestMatch
 
-S = Id Id
+S
+  = Id Id
 
 @Regex
 Id = [a-z] [a-z]? \ Keyword
 
 @Regex
-Keyword = "if" | "iffy"
+Keyword
+  = "if"
+  | "iffy"

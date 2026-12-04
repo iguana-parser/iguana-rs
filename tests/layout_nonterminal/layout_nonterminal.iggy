@@ -1,12 +1,14 @@
 grammar LayoutNonterminal
 
-S = "x"
+S
+  = "x"
 
 @Layout
-Layout = (WhiteSpace | Comment)*
+Layout
+  = (WhiteSpace | Comment)*
 
 @Regex
-WhiteSpace = [\ \t \n]+
+WhiteSpace = [\ \t\n]+
 
 @Regex
 Comment = "//" ![\n]* [\n]

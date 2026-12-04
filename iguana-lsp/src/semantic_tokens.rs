@@ -294,7 +294,7 @@ mod tests {
                 ("WS", "rule.lexical"),
                 ("=", "operator"),
                 ("[", "operator"),
-                ("\\ ", "string.escape"),
+                ("\\ ", "regexp.escape"),
                 ("]", "operator"),
                 ("*", "operator"),
                 ("E", "rule.syntax"),

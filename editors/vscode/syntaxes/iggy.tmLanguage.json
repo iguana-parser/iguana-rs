@@ -25,9 +25,9 @@
       "name": "entity.name.function.decorator.iggy"
     },
     "label": {
-      "comment": "Alternative labels like #Add. Scoped under comment. so themes render them muted.",
+      "comment": "Alternative labels like #Add. A label tags an alternative, so it has the scope of a tag.",
       "match": "#[A-Za-z][A-Za-z0-9_]*",
-      "name": "comment.label.iggy"
+      "name": "entity.name.tag.label.iggy"
     },
     "string": {
       "patterns": [

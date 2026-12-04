@@ -1,5 +1,7 @@
 grammar lowercase_name
 
-S = "a" B
+S
+  = "a" B
 
-B = "b"
+B
+  = "b"

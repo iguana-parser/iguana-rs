@@ -1,5 +1,8 @@
 grammar LongestMatch
 
-S = X "x"
+S
+  = X "x"
 
-X = "<" | "<="
+X
+  = "<"
+  | "<="

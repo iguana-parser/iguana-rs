@@ -9,4 +9,5 @@ grammar Ll1PlusFollowPrefix
 // should start "a" "b", then "a" fails at position 4. The only valid parse
 // takes one "ab", then "a", then "b". A sound classifier routes the Plus
 // through GLL.
-S = "ab"+ "a" "b"
+S
+  = "ab"+ "a" "b"

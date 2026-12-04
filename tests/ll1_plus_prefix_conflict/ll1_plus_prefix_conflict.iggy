@@ -8,4 +8,5 @@ grammar Ll1PlusPrefixConflict
 // "ab". A sound classifier routes the Plus through GLL. This is the case the
 // directional guard already caught: the continuation terminal prefixes the
 // follow terminal.
-S = "a"+ "ab"
+S
+  = "a"+ "ab"

@@ -1,5 +1,7 @@
 grammar StarWithSep
 
-S = {A ","}*
+S
+  = { A "," }*
 
-A = "a"
+A
+  = "a"

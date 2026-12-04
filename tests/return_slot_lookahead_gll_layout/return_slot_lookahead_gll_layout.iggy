@@ -6,14 +6,20 @@ grammar ReturnSlotLookaheadGllLayout
 // `WS` or to stop. The return slot after `A` therefore does not have a
 // lookahead, and the parser continues every return from `A`. An empty `B`
 // makes the input ambiguous between the two layouts.
-S = A B "x"
+S
+  = A B "x"
 
-A = "a" | "a" "b"
+A
+  = "a"
+  | "a" "b"
 
-B = "c" | ()
+B
+  = "c"
+  | ()
 
 @Layout
-Layout = WS*
+Layout
+  = WS*
 
 @Regex
 WS = [\ ]+

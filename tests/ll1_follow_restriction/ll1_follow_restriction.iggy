@@ -7,8 +7,12 @@ grammar Ll1FollowRestriction
 // prefix check ignores `!>>`, so A parses through GLL; a restriction-aware check
 // could keep it LL(1) with the same result, since the restriction forbids exactly
 // the character that extends "a" into "aa".
-S = A
-A = A_ !>> A_ | AA
+S
+  = A
+
+A
+  = A_ !>> A_
+  | AA
 
 @Regex
 A_ = "a"

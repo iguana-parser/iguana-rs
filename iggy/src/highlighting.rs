@@ -25,6 +25,8 @@ pub enum Group {
     #[serde(rename = "string.escape")]
     StringEscape,
     Regexp,
+    #[serde(rename = "regexp.escape")]
+    RegexpEscape,
     Label,
     Property,
     Rule,
@@ -36,7 +38,7 @@ pub enum Group {
 }
 
 impl Group {
-    pub const ALL: [Group; 13] = [
+    pub const ALL: [Group; 14] = [
         Group::Keyword,
         Group::Operator,
         Group::Comment,
@@ -44,6 +46,7 @@ impl Group {
         Group::String,
         Group::StringEscape,
         Group::Regexp,
+        Group::RegexpEscape,
         Group::Label,
         Group::Property,
         Group::Rule,
@@ -158,10 +161,12 @@ fn push(highlights: &mut Vec<Highlight<Group>>, token: Token, group: Group) {
 }
 
 /// A `RangeChar` is one character or one escape, so a token that starts with a
-/// backslash is an escape.
+/// backslash is an escape. The escape has a group of its own, because some
+/// editor themes color an escape of a regular expression differently from an
+/// escape of a string.
 fn range_char_group(token: Token, input: &Input) -> Group {
     if input.chars(token.span()).first() == Some(&'\\') {
-        Group::StringEscape
+        Group::RegexpEscape
     } else {
         Group::Regexp
     }
@@ -230,12 +235,13 @@ mod tests {
             Group::String => 4,
             Group::StringEscape => 5,
             Group::Regexp => 6,
-            Group::Label => 7,
-            Group::Property => 8,
-            Group::Rule => 9,
-            Group::RuleSyntax => 10,
-            Group::RuleLexical => 11,
-            Group::Unresolved => 12,
+            Group::RegexpEscape => 7,
+            Group::Label => 8,
+            Group::Property => 9,
+            Group::Rule => 10,
+            Group::RuleSyntax => 11,
+            Group::RuleLexical => 12,
+            Group::Unresolved => 13,
         };
         for (index, &group) in Group::ALL.iter().enumerate() {
             assert_eq!(position(group), index, "{group:?}");

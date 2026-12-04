@@ -1,12 +1,15 @@
 grammar Ll1ListNoLayoutCaller
 
 @NoLayout
-S = Run " " "a"
+S
+  = Run " " "a"
 
-Run = "a"+
+Run
+  = "a"+
 
 @Layout
-Layout = Space* !>> Space
+Layout
+  = Space* !>> Space
 
 @Regex
 Space = " "

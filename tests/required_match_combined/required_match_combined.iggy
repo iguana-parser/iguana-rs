@@ -1,12 +1,16 @@
 grammar RequiredMatchCombined
 
-Both = Word & Lower & Short
+Both
+  = Word & Lower & Short
 
-ExceptAndRequired = Word \ Keyword & Lower
+ExceptAndRequired
+  = Word \ Keyword & Lower
 
-RequiredAndFollow = Word & Lower !>> Eq Tail
+RequiredAndFollow
+  = Word & Lower !>> Eq Tail
 
-Never = Word & Digits
+Never
+  = Word & Digits
 
 @Regex
 Word = [a-zA-Z]+
@@ -18,7 +22,9 @@ Lower = [a-z]+
 Short = [a-zA-Z] [a-zA-Z]?
 
 @Regex
-Keyword = "if" | "else"
+Keyword
+  = "if"
+  | "else"
 
 @Regex
 Eq = "="

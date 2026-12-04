@@ -193,6 +193,9 @@ jobs:
             fi
           done
 
+      - name: grammar files are formatted
+        run: git ls-files -z '*.iggy' | xargs -0 cargo run --quiet -p iguana -- fmt --check
+
       - name: iguana & iguana-runtime tests
         run: |
           cargo test -p iguana

@@ -12,7 +12,7 @@ use std::{
 };
 
 use iguana_lsp::analysis::Analysis;
-use iguana_lsp::format::format_source;
+use iguana_lsp::format::{format_source, DEFAULT_LINE_WIDTH};
 use iguana_runtime::ids::SPPFNodeId;
 use iguana_runtime::input::read_to_string;
 use iguana_runtime::result::ParseSummary;
@@ -998,12 +998,12 @@ fn analyze_grammar(source: String, state: tauri::State<Mutex<GrammarState>>) -> 
     })
 }
 
-/// Format the grammar. Returns None if the grammar does not parse or is
-/// ambiguous.
+/// Format the grammar for lines of `DEFAULT_LINE_WIDTH` characters. Returns
+/// None if the grammar does not parse or is ambiguous.
 #[tauri::command]
 #[specta::specta]
 fn format_grammar(source: String) -> Option<String> {
-    lsp_guard(|| format_source(&source))
+    lsp_guard(|| format_source(&source, DEFAULT_LINE_WIDTH))
 }
 
 /// Return semantic tokens from the most recent analysis.

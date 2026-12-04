@@ -1,9 +1,11 @@
 grammar RegexComposition
 
-S = Id
+S
+  = Id
 
 @NoLayout
-Id = Letter LetterOrDigit*
+Id
+  = Letter LetterOrDigit*
 
 @Regex
 Digit = [0-9]
@@ -12,7 +14,9 @@ Digit = [0-9]
 Letter = [a-zA-Z_]
 
 @Regex
-LetterOrDigit = Letter | Digit
+LetterOrDigit
+  = Letter
+  | Digit
 
 @Layout @Regex
 WS = [\ \n]*

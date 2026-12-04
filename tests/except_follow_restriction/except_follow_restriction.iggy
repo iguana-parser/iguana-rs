@@ -1,6 +1,7 @@
 grammar ExceptFollowRestriction
 
-S = Id \ Kw !>> Eq Tail
+S
+  = Id \ Kw !>> Eq Tail
 
 @Regex
 Id = [a-z]+

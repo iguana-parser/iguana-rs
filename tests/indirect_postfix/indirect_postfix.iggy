@@ -1,14 +1,18 @@
 grammar IndirectPostfix
 
-S = E
+S
+  = E
 
-E = "a"
+E
+  = "a"
   > E "+" E
   > Postfix
 
-Postfix = Body "!"
+Postfix
+  = Body "!"
 
-Body = E
+Body
+  = E
 
 @Layout @Regex
 WS = [\ ]*

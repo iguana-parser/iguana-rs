@@ -1,8 +1,10 @@
 grammar RequiredMatchTerminal
 
-S = Word & X Rest
+S
+  = Word & X Rest
 
-Later = "<" Word & X ">"
+Later
+  = "<" Word & X ">"
 
 LaterGll
   = "<" Word & X ">"

@@ -1,8 +1,11 @@
 grammar PrecedeFollowRestriction
 
-S = Num Id Tail | Id Tail
+S
+  = Num Id Tail
+  | Id Tail
 
-Id = Digit !<< Name !>> Eq
+Id
+  = Digit !<< Name !>> Eq
 
 @Regex
 Name = [a-z]+

@@ -1,9 +1,11 @@
 grammar Ll1ListFollowRestriction
 
-S = "a"+ !>> "a" "ab"
+S
+  = "a"+ !>> "a" "ab"
 
 @Layout
-Layout = Space* !>> Space
+Layout
+  = Space* !>> Space
 
 @Regex
 Space = " "

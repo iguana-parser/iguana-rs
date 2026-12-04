@@ -1,6 +1,7 @@
 grammar LayoutAwareFollowMidrule
 
-S = Id !>>> Semi Id
+S
+  = Id !>>> Semi Id
 
 @Regex
 Id = [a-z]+

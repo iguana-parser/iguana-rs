@@ -1,9 +1,14 @@
 grammar AmbPlus
 
-S = A*
+S
+  = A*
 
-A = X | Y
+A
+  = X
+  | Y
 
-X = "a"
+X
+  = "a"
 
-Y = "a" "a"
+Y
+  = "a" "a"

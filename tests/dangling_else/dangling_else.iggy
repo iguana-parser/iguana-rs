@@ -1,11 +1,12 @@
 grammar DanglingElse
 
-S = Statement+
+S
+  = Statement+
 
 Statement
-  = "if" "(" Cond ")" Statement !>>> Else            #If
-  | "if" "(" Cond ")" Statement Else Statement       #IfElse
-  | Id ";"                                           #Simple
+  = "if" "(" Cond ")" Statement !>>> Else         #If
+  | "if" "(" Cond ")" Statement Else Statement    #IfElse
+  | Id ";"                                        #Simple
 
 @Regex
 Cond = [a-z]+
@@ -20,10 +21,11 @@ Else = "else" !>> Letter
 Letter = [a-z]
 
 @Layout
-Layout = (WhiteSpace | Comment)*
+Layout
+  = (WhiteSpace | Comment)*
 
 @Regex
-WhiteSpace = [\ \t \n]+
+WhiteSpace = [\ \t\n]+
 
 @Regex
 Comment = "/*" ![*]* "*/"

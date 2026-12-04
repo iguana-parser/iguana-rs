@@ -1,21 +1,23 @@
 grammar ExactKeywordRuleReference
 
 S
-  = Words ";"          #NoLayout
-  | (Word | ".")+ "!"  #Alternation
-  | Word? Id "?"       #Optional
-  | (Word | WORD)+ "~" #SameName
-  | "<" Pair           #Pair
+  = Words ";"             #NoLayout
+  | (Word | ".")+ "!"     #Alternation
+  | Word? Id "?"          #Optional
+  | (Word | WORD)+ "~"    #SameName
+  | "<" Pair              #Pair
 
 Pair
-  = "go" ":" #Literal
-  | Fragment #Fragment
+  = "go" ":"    #Literal
+  | Fragment    #Fragment
 
 @NoLayout
-Words = "@" Word+
+Words
+  = "@" Word+
 
 @NoLayout
-Fragment = ("go" ".")? "#"
+Fragment
+  = ("go" ".")? "#"
 
 @Regex
 Word = "go"

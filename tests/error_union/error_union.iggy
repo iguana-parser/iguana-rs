@@ -1,7 +1,8 @@
 grammar ErrorUnion
 
 @NoLayout
-T = "[" BeforeP Layout P Layout "]"
+T
+  = "[" BeforeP Layout P Layout "]"
   | "[" BeforeQ Layout Q Layout "]"
 
 // This reversal must report the same union in the same order. Both starts also
@@ -9,50 +10,69 @@ T = "[" BeforeP Layout P Layout "]"
 // The trailing EOF is a start-wrapper artifact that the broader 0.2
 // error-reporting work is expected to address.
 @NoLayout
-U = "[" BeforeQ Layout Q Layout "]"
+U
+  = "[" BeforeQ Layout Q Layout "]"
   | "[" BeforeP Layout P Layout "]"
 
-P = "p" | Word
-Q = "q"
+P
+  = "p"
+  | Word
 
-BeforeP = "x" | "x" "y"
-BeforeQ = "x" | "x" "z"
+Q
+  = "q"
+
+BeforeP
+  = "x"
+  | "x" "y"
+
+BeforeQ
+  = "x"
+  | "x" "z"
 
 // Failures of different kinds at the same input index remain first-wins. Which
 // kind is first reflects descriptor scheduling, not a semantic precedence rule;
 // these cases pin the current behavior rather than promising that order.
 @NoLayout
-UnexpectedFirst = Identifier "!"
-                | Identifier \ Keyword
+UnexpectedFirst
+  = Identifier "!"
+  | Identifier \ Keyword
 
 @NoLayout
-ExcludedFirst = Identifier \ Keyword
-              | Identifier "!"
+ExcludedFirst
+  = Identifier \ Keyword
+  | Identifier "!"
 
 // The same pinning, with the unexpected-token failure recorded by the
 // prediction check of the call to MissingSuffix. Each pair reverses the
 // alternatives to record the two failures in both orders.
 @NoLayout
-PredictionBeforeExcept = Identifier MissingSuffix
-                       | Identifier \ Keyword
+PredictionBeforeExcept
+  = Identifier MissingSuffix
+  | Identifier \ Keyword
 
 @NoLayout
-ExceptBeforePrediction = Identifier \ Keyword
-                       | Identifier MissingSuffix
+ExceptBeforePrediction
+  = Identifier \ Keyword
+  | Identifier MissingSuffix
 
 @NoLayout
-PredictionBeforeFollow = Identifier MissingSuffix
-                       | Identifier !>> Question Question
+PredictionBeforeFollow
+  = Identifier MissingSuffix
+  | Identifier !>> Question Question
 
 @NoLayout
-FollowBeforePrediction = Identifier !>> Question Question
-                       | Identifier MissingSuffix
+FollowBeforePrediction
+  = Identifier !>> Question Question
+  | Identifier MissingSuffix
 
 @NoLayout
-MissingSuffix = SuffixChoice
+MissingSuffix
+  = SuffixChoice
 
 @NoLayout
-SuffixChoice = "!" | "!" "!"
+SuffixChoice
+  = "!"
+  | "!" "!"
 
 // A failed call reports the prediction set of the called nonterminal. On `1q`,
 // the call to PrefixX expects the terminals that can start PrefixX, "x" and
@@ -60,16 +80,23 @@ SuffixChoice = "!" | "!" "!"
 // inside PrefixW. NullablePrefix has two nonempty alternatives so that the
 // parser does not take the LL(1) path for it.
 @NoLayout
-CallPrediction = "1" PrefixX | "2" PrefixW
+CallPrediction
+  = "1" PrefixX
+  | "2" PrefixW
 
 @NoLayout
-PrefixX = NullablePrefix "x"
+PrefixX
+  = NullablePrefix "x"
 
 @NoLayout
-PrefixW = NullablePrefix "w"
+PrefixW
+  = NullablePrefix "w"
 
 @NoLayout
-NullablePrefix = "y" | "y" "y" | ()
+NullablePrefix
+  = "y"
+  | "y" "y"
+  | ()
 
 @Regex
 Question = "?"
@@ -81,10 +108,14 @@ Word = [a-z]+
 Identifier = [a-zA-Z]+
 
 @Regex
-Keyword = "if" | "else" | "while"
+Keyword
+  = "if"
+  | "else"
+  | "while"
 
 @Layout
-Layout = (WS | Newline)* !>> WS !>> Newline
+Layout
+  = (WS | Newline)* !>> WS !>> Newline
 
 @Regex
 WS = [\ ]+

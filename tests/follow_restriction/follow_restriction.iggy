@@ -1,10 +1,14 @@
 grammar FollowRestriction
 
-S = Id+
-T = Char !>> Char
+S
+  = Id+
+
+T
+  = Char !>> Char
 
 @NoLayout
-Id = Char+ !>> Char
+Id
+  = Char+ !>> Char
 
 @Regex
 Char = [a-z]

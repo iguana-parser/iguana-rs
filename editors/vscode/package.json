@@ -66,11 +66,44 @@
       {
         "id": "stringEscape",
         "superType": "string",
-        "description": "An escape sequence in a string or a character class."
+        "description": "An escape sequence in a string."
+      },
+      {
+        "id": "regexpEscape",
+        "superType": "regexp",
+        "description": "An escape sequence in a character class."
       },
       {
         "id": "unresolved",
         "description": "A name that does not resolve to a rule."
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "iggy",
+        "scopes": {
+          "keyword": [
+            "keyword.other.declaration.iggy"
+          ],
+          "decorator": [
+            "entity.name.function.decorator.iggy"
+          ],
+          "property": [
+            "variable.parameter.field.iggy"
+          ],
+          "label": [
+            "entity.name.tag.label.iggy"
+          ],
+          "regexp": [
+            "string.regexp.character-class.iggy"
+          ],
+          "stringEscape": [
+            "constant.character.escape.iggy"
+          ],
+          "regexpEscape": [
+            "string.regexp.character-class.iggy constant.character.escape.iggy"
+          ]
+        }
       }
     ],
     "configuration": {
@@ -81,6 +114,12 @@
           "type": "string",
           "default": "",
           "description": "Path to the iguana-lsp binary. If empty, checks the Cargo bin directory, then PATH."
+        },
+        "iguana.format.lineWidth": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 40,
+          "description": "The line width that Format Document formats a grammar for."
         }
       }
     }

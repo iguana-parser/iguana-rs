@@ -52,8 +52,8 @@ export const commands = {
 	/**  Analyze the grammar source and return its parse durations. */
 	analyzeGrammar: (source: string) => __TAURI_INVOKE<AnalyzeResult>("analyze_grammar", { source }),
 	/**
-	 *  Format the grammar. Returns None if the grammar does not parse or is
-	 *  ambiguous.
+	 *  Format the grammar for lines of `DEFAULT_LINE_WIDTH` characters. Returns
+	 *  None if the grammar does not parse or is ambiguous.
 	 */
 	formatGrammar: (source: string) => __TAURI_INVOKE<string | null>("format_grammar", { source }),
 	/**  Return semantic tokens from the most recent analysis. */

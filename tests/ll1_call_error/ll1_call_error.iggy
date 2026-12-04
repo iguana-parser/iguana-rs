@@ -4,10 +4,12 @@ grammar Ll1CallError
 // wrapper's `parse_s_ll1` call. A prediction miss there records the error, and
 // the layout between the two words is a group Plus loop whose end-of-input
 // repetition probe must stay silent so the genuine "Expected Word" wins.
-S = Word Word
+S
+  = Word Word
 
 @Layout
-Layout = (WS | LineComment)* !>> WS !>> LineComment
+Layout
+  = (WS | LineComment)* !>> WS !>> LineComment
 
 @Regex
 Word = [a-z]+

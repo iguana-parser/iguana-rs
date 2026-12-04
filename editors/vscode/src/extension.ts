@@ -29,6 +29,21 @@ export function activate(context: vscode.ExtensionContext) {
 
   const clientOptions: LanguageClientOptions = {
     documentSelector: [{ scheme: "file", language: "iggy" }],
+    middleware: {
+      // The server reads the line width from the lineWidth option of a
+      // formatting request. The setting is read on each request, so a change
+      // applies without a restart.
+      provideDocumentFormattingEdits: (document, options, token, next) => {
+        const lineWidth = vscode.workspace
+          .getConfiguration("iguana.format", document)
+          .get<number>("lineWidth");
+        return next(
+          document,
+          lineWidth === undefined ? options : { ...options, lineWidth },
+          token,
+        );
+      },
+    },
   };
 
   client = new LanguageClient(

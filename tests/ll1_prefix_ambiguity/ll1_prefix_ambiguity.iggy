@@ -9,8 +9,12 @@ grammar Ll1PrefixAmbiguity
 // (Float). LL(1) longest match commits to the longer Float and reports one
 // parse, hiding the ambiguity; a sound classifier routes Expr through GLL,
 // which reports the Amb.
-E = Expr
-Expr = Int "." Id | Float
+E
+  = Expr
+
+Expr
+  = Int "." Id
+  | Float
 
 @Regex
 Int = [0-9]+

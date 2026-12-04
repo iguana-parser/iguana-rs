@@ -1,6 +1,7 @@
 grammar ExceptRegexReference
 
-S = TypeIdentifier
+S
+  = TypeIdentifier
 
 @Regex
 TypeIdentifier = Identifier \ Var
@@ -9,7 +10,9 @@ TypeIdentifier = Identifier \ Var
 Identifier = [a-zA-Z] [a-zA-Z0-9]* \ Keyword
 
 @Regex
-Keyword = "int" | "class"
+Keyword
+  = "int"
+  | "class"
 
 @Regex
 Var = "var"

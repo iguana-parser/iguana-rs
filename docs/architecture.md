@@ -13,8 +13,8 @@ the GLL data structures and algorithms shared by every parser.
 |---|---|---|
 | `iguana-runtime` | Shared parser runtime. | None. |
 | `iggy` | Parser for the Iggy grammar language, generated from `iggy/iggy.iggy`. The package publishes as `iguana-iggy`, while its library target remains `iggy`. | `iguana-runtime`. |
-| `iguana-compiler` | Grammar validation, analysis, transformation, and Rust code generation. | `iggy`, `iguana-runtime`. |
-| `iguana` | Command-line interface for scaffolding projects, generating parsers, and serving WebAssembly bundles. | `iguana-compiler`. |
+| `iguana-compiler` | Grammar validation, analysis, transformation, formatting, and Rust code generation. | `iggy`, `iguana-runtime`. |
+| `iguana` | Command-line interface for scaffolding projects, generating parsers, formatting grammars, and serving WebAssembly bundles. | `iguana-compiler`. |
 | `iguana-lsp` | Language server and reusable grammar-analysis functions. | `iggy`, `iguana-compiler`, `iguana-runtime`. |
 | `xtask` | Repository build, regeneration, and test workflows. | `iguana-compiler`. |
 
@@ -130,6 +130,10 @@ trait dispatch in the runtime therefore require measurement and justification.
 
 `iguana-lsp` analyzes a grammar source once and stores the answers to
 language-feature requests. Formatting is the one request that parses again. The
+formatter is in `iguana-compiler` (`format.rs`), and `iguana fmt`, the language
+server, and Terrarium call it. Its line width is an argument: the editors and
+`iguana fmt` use 100 by default, and a client of the language server can send
+another width as the `lineWidth` option of a formatting request. The
 standalone language server keeps one analysis per open document and exposes the
 answers through LSP protocol handlers. Terrarium reads the answers through Tauri
 commands, and the website's grammar view reads the answers through the

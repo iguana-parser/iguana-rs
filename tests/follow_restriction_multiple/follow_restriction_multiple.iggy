@@ -1,9 +1,11 @@
 grammar FollowRestrictionMultiple
 
-S = Id+
+S
+  = Id+
 
 @NoLayout
-Id = (Alpha | Digit)+ !>> Alpha !>> Digit
+Id
+  = (Alpha | Digit)+ !>> Alpha !>> Digit
 
 @Regex
 Alpha = [a-zA-Z]

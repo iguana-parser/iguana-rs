@@ -1,9 +1,11 @@
 grammar NoLayout
 
-S = Id
+S
+  = Id
 
 @NoLayout
-Id = Char+
+Id
+  = Char+
 
 @Regex
 Char = [a-z]

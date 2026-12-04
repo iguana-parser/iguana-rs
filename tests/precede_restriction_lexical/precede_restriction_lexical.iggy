@@ -1,6 +1,8 @@
 grammar PrecedeRestrictionLexical
 
-S = "for" Id | "forall"
+S
+  = "for" Id
+  | "forall"
 
 @Regex
 Id = Char !<< [a-z]+

@@ -1,6 +1,7 @@
 grammar BinaryExpressionPriority
 
-S = E
+S
+  = E
 
 E
   = "a"

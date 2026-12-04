@@ -1,7 +1,10 @@
 grammar MultipleExcept
 
-SyntaxIdentifier = IdentifierChars \ Keyword \ BooleanLiteral \ NullLiteral
-LexicalIdentifier = Identifier
+SyntaxIdentifier
+  = IdentifierChars \ Keyword \ BooleanLiteral \ NullLiteral
+
+LexicalIdentifier
+  = Identifier
 
 @Regex
 Identifier = [a-zA-Z]+ \ Keyword \ BooleanLiteral \ NullLiteral
@@ -10,10 +13,16 @@ Identifier = [a-zA-Z]+ \ Keyword \ BooleanLiteral \ NullLiteral
 IdentifierChars = [a-zA-Z]+
 
 @Regex
-Keyword = "if" | "else" | "while" | "for"
+Keyword
+  = "if"
+  | "else"
+  | "while"
+  | "for"
 
 @Regex
-BooleanLiteral = "true" | "false"
+BooleanLiteral
+  = "true"
+  | "false"
 
 @Regex
 NullLiteral = "null"

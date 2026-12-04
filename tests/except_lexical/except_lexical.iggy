@@ -1,9 +1,13 @@
 grammar ExceptLexical
 
-S = Identifier
+S
+  = Identifier
 
 @Regex
-Keyword = "if" | "else" | "while"
+Keyword
+  = "if"
+  | "else"
+  | "while"
 
 @Regex
 Identifier = [a-zA-Z]+ \ Keyword

@@ -7,8 +7,7 @@ Expr
   | "x" // variable
 
 @Layout @Regex
-Layout
-  = (WS | Comment)*
+Layout = (WS | Comment)*
 
 // Lexical rules
 @Regex
@@ -20,4 +19,4 @@ Comment = "//" ![\n]*
 
 // Whitespace
 @Regex
-WS = [\ \n \t]+
+WS = [\ \n\t]+

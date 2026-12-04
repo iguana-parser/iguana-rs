@@ -1,18 +1,25 @@
 grammar AltSeq
 
-S = (A B | C) (D | E F) Hex
+S
+  = (A B | C) (D | E F) Hex
 
-A = "a"
+A
+  = "a"
 
-B = "b"
+B
+  = "b"
 
-C = "c"
+C
+  = "c"
 
-D = "d"
+D
+  = "d"
 
-E = "e"
+E
+  = "e"
 
-F = "f"
+F
+  = "f"
 
 @Regex
 Hex = ("0" [xX] [0-9a-f]+ | [0-9]+)
