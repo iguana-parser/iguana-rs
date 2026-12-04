@@ -65,7 +65,7 @@ impl Analysis {
                     ),
                     names,
                     document_symbols: document_symbols(&grammar_def, &spans, &input, &columns),
-                    folding_ranges: folding_ranges(&grammar_def, &spans, &input),
+                    folding_ranges: folding_ranges(tree, &grammar_def, &spans, &input),
                     diagnostics: diagnostics(tree, &grammar_def, &spans, &input, &columns),
                     input,
                     columns,

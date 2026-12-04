@@ -23,7 +23,7 @@ import {
 } from "@codemirror/view";
 import type { DecorationSet, Tooltip, ViewUpdate } from "@codemirror/view";
 import { defaultKeymap } from "@codemirror/commands";
-import { bracketMatching, codeFolding, foldGutter, foldService } from "@codemirror/language";
+import { bracketMatching, codeFolding, foldEffect, foldGutter, foldService } from "@codemirror/language";
 import { groupClass, groupOfTokenType, themeGroup, themeStyles } from "../../web-ui/src/syntax-theme";
 
 const LSP_MODULE = "/playgrounds/iggy-lsp/iguana_lsp_wasm.js";
@@ -64,6 +64,7 @@ interface LspSymbol {
 interface LspFoldingRange {
   startLine: number;
   endLine: number;
+  kind?: string;
 }
 
 interface TextRange {
@@ -138,11 +139,18 @@ const theme = EditorView.theme({
   ".cm-foldGutter .cm-gutterElement:hover": { color: "var(--gv-text)" },
   ".cm-fold-marker": { display: "flex", alignItems: "center", height: "100%" },
   ".cm-fold-marker--closed svg": { transform: "rotate(-90deg)" },
+  // The marker of a fold is at the end of the fold's visible text. In a narrow
+  // view that is past the right edge, so the marker sticks to the edge and
+  // stays in sight.
   ".cm-foldPlaceholder": {
     backgroundColor: "var(--gv-raised)",
     border: "1px solid var(--gv-border)",
     color: "var(--gv-muted)",
     padding: "0 0.3rem",
+    display: "inline-block",
+    position: "sticky",
+    right: "0.5rem",
+    lineHeight: "1.2",
   },
   ".cm-activeLine": { backgroundColor: "var(--gv-active-line)" },
   ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--gv-text)" },
@@ -393,8 +401,12 @@ function lspFeatures(
       .filter((token) => token.to > token.from)
       .map((token) => Decoration.mark({ class: token.cls }).range(token.from, token.to)),
   );
+  // The view folds the comment blocks itself (commentBlocks), so the server's
+  // ranges of the comment kind are left out.
   const folds = new Map<number, number>(
-    (JSON.parse(lsp.folding(source)) as LspFoldingRange[]).map((r) => [r.startLine + 1, r.endLine + 1]),
+    (JSON.parse(lsp.folding(source)) as LspFoldingRange[])
+      .filter((r) => r.kind !== "comment")
+      .map((r) => [r.startLine + 1, r.endLine + 1]),
   );
 
   // A nonterminal name at pos, as a word range and its rule.
@@ -596,12 +608,95 @@ function lspFeatures(
   return { extensions, foldRanges, rules, nameAt, references, reveal };
 }
 
+// Whether a line has only a comment. A line that starts with // is always a
+// comment, since a string literal cannot span lines.
+function isComment(line: string): boolean {
+  return line.trimStart().startsWith("//");
+}
+
+// The last line of the comment block that starts at line `start`, or null when
+// no block starts there. A block is two or more consecutive lines that have
+// only a comment, which is what the language server reports as a folding range
+// of the comment kind. The view finds the blocks in the text, because it folds
+// them when it mounts, before the language server loads.
+function commentBlockEnd(doc: Text, start: number): number | null {
+  if (!isComment(doc.line(start).text)) return null;
+  if (start > 1 && isComment(doc.line(start - 1).text)) return null;
+  let end = start;
+  while (end < doc.lines && isComment(doc.line(end + 1).text)) end++;
+  return end > start ? end : null;
+}
+
+// The comment blocks of a grammar, as the numbers of their first and last
+// lines.
+function commentBlocks(doc: Text): [number, number][] {
+  const blocks: [number, number][] = [];
+  for (let start = 1; start <= doc.lines; start++) {
+    const end = commentBlockEnd(doc, start);
+    if (end !== null) blocks.push([start, end]);
+  }
+  return blocks;
+}
+
+// The number of columns of a folded comment block: the visible part of its
+// first line and the marker after it. It is the width of a rule body in a
+// grammar on the website, which is formatted for lines of 90 columns, 24 of
+// them for the labels. A folded comment then ends before the labels of the
+// rules around it.
+const FOLDED_COMMENT_COLUMNS = 66;
+
+// The marker of a folded comment block that hides `hidden` lines.
+function commentMarker(hidden: number): string {
+  return `… ${hidden} more`;
+}
+
+// The fold of the comment block from line `start` to line `end`. The fold
+// starts at the end of the first line. When the line and the marker together
+// are more than FOLDED_COMMENT_COLUMNS columns, the fold starts in the line,
+// after the last word that leaves room for the marker.
+function commentFold(doc: Text, start: number, end: number): { from: number; to: number } {
+  const line = doc.line(start);
+  // The marker's padding and border take about two columns.
+  const limit = FOLDED_COMMENT_COLUMNS - commentMarker(end - start).length - 2;
+  let columns = line.length;
+  if (columns > limit) {
+    const space = line.text.lastIndexOf(" ", limit);
+    // A line without a space near the limit is cut at the limit.
+    columns = space > limit / 2 ? space : limit;
+  }
+  return { from: line.from + columns, to: doc.line(end).to };
+}
+
+// The fold of the comment block that starts at a line.
+const commentFolds = foldService.of((state, lineStart) => {
+  const start = state.doc.lineAt(lineStart).number;
+  const end = commentBlockEnd(state.doc, start);
+  return end === null ? null : commentFold(state.doc, start, end);
+});
+
 // The fold gutter only computes its markers when the document or viewport
 // changes, so new ranges come with a new gutter rather than into the old one.
 function folding(ranges: Extension) {
   return [
     ranges,
-    codeFolding(),
+    commentFolds,
+    codeFolding({
+      // A folded comment block shows how many lines it hides.
+      preparePlaceholder: (state, range) => {
+        const first = state.doc.lineAt(range.from);
+        const hidden = state.doc.lineAt(range.to).number - first.number;
+        return isComment(first.text) ? commentMarker(hidden) : "…";
+      },
+      placeholderDOM: (_view, onclick, text: string) => {
+        const el = document.createElement("span");
+        el.className = "cm-foldPlaceholder";
+        el.textContent = text;
+        el.title = "unfold";
+        el.setAttribute("aria-label", "folded code");
+        el.onclick = onclick;
+        return el;
+      },
+    }),
     // An SVG chevron rather than a text glyph, which sits on the font's
     // baseline and so lower than the line's middle.
     foldGutter({ markerDOM: (open) => {
@@ -654,6 +749,15 @@ function mountGrammarView(host: HTMLElement, { source, name, ruleButtonHost, too
         EditorView.contentAttributes.of({ "aria-label": `${name} grammar (read-only)`, "aria-readonly": "true" }),
       ],
     }),
+  });
+
+  // The comment blocks are folded from the start, so the rules are what a
+  // reader sees first. The folds are part of the first paint, and the text
+  // does not shift when the language server loads.
+  view.dispatch({
+    effects: commentBlocks(view.state.doc).map(([start, end]) =>
+      foldEffect.of(commentFold(view.state.doc, start, end)),
+    ),
   });
 
   // Pinned to the corner, since it describes the whole editor.

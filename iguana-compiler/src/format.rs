@@ -39,7 +39,10 @@ use iguana_runtime::{
 };
 use rustc_hash::FxHashSet;
 
-use crate::{comments::is_same_line, validation::GrammarError};
+use crate::{
+    comments::{all_comments, is_same_line},
+    validation::GrammarError,
+};
 
 /// The default line width of `iguana fmt` and of the editors.
 pub const DEFAULT_LINE_WIDTH: usize = 100;
@@ -127,14 +130,10 @@ struct FormattedAlt {
 
 impl<'a> Formatter<'a> {
     fn new(tree: &Start<&Grammar<'a>, &Layout<'a>>, input: &'a Input, line_width: usize) -> Self {
-        let mut comments: Vec<Token> = tree.before.line_comments().collect();
-        collect_comments(tree.node.as_parse_tree(), &mut comments);
-        comments.extend(tree.after.line_comments());
-        comments.sort_by_key(|comment| comment.span().left_extent);
         Self {
             input,
             line_width,
-            comments,
+            comments: all_comments(tree),
             emitted_comments: FxHashSet::default(),
         }
     }
@@ -941,17 +940,6 @@ impl<'a> Formatter<'a> {
             }
         }
         out.push(']');
-    }
-}
-
-fn collect_comments<'a>(tree: ParseTree<'a>, comments: &mut Vec<Token>) {
-    match tree {
-        ParseTree::Layout(layout) => comments.extend(layout.line_comments()),
-        _ => {
-            for child in tree.children() {
-                collect_comments(child, comments);
-            }
-        }
     }
 }
 

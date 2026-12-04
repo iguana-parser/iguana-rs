@@ -1,8 +1,28 @@
 // Helpers for locating comments in iggy's `Layout` parse-tree nodes, which
 // hold the whitespace and comments between tokens.
 
-use iggy::parse_tree::{Layout, Token};
-use iguana_runtime::input::Input;
+use iggy::parse_tree::{Grammar, Layout, ParseTree, Start, Token};
+use iguana_runtime::{input::Input, parse_tree::ParseTreeNode};
+
+/// The comments of a grammar, in the order of the source.
+pub fn all_comments(tree: &Start<&Grammar<'_>, &Layout<'_>>) -> Vec<Token> {
+    let mut comments: Vec<Token> = tree.before.line_comments().collect();
+    collect_comments(tree.node.as_parse_tree(), &mut comments);
+    comments.extend(tree.after.line_comments());
+    comments.sort_by_key(|comment| comment.span().left_extent);
+    comments
+}
+
+fn collect_comments<'a>(tree: ParseTree<'a>, comments: &mut Vec<Token>) {
+    match tree {
+        ParseTree::Layout(layout) => comments.extend(layout.line_comments()),
+        _ => {
+            for child in tree.children() {
+                collect_comments(child, comments);
+            }
+        }
+    }
+}
 
 /// True if `a` and `b` (input byte indices) lie on the same line.
 pub fn is_same_line(input: &Input, a: u32, b: u32) -> bool {
