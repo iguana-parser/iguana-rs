@@ -1788,6 +1788,7 @@
                       class="tree-label"
                       class:nonterminal={node.kind === "Nonterminal"}
                       class:token={node.kind === "Token"}
+                      class:literal={node.kind === "Token" && node.label.startsWith('"')}
                       class:amb={node.kind === "Amb"}
                       class:reference={node.ref}
                       title={node.ref ? "Jump to definition" : undefined}
@@ -2296,7 +2297,7 @@
     overflow: auto;
     padding: 8px 0;
     font-family: var(--iguana-font-mono, "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace);
-    font-size: 13px;
+    font-size: var(--iguana-font-size, 13px);
     outline: none;
   }
 
@@ -2368,7 +2369,14 @@
     color: var(--iguana-syntax-nonterminal, #4ec9b0);
   }
 
+  /* A token of a lexical rule has the color of a lexical rule's name in a
+     grammar, and a token of a literal, whose label starts with a quote, has
+     the color of a string. */
   .tree-label.token {
+    color: var(--iguana-syntax-terminal, #c58ac9);
+  }
+
+  .tree-label.token.literal {
     color: var(--iguana-syntax-token, #ce9178);
   }
 
@@ -2419,7 +2427,7 @@
     overflow: auto;
     padding: 8px 0;
     font-family: var(--iguana-font-mono, "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace);
-    font-size: 13px;
+    font-size: var(--iguana-font-size, 13px);
     line-height: 1.5;
   }
 

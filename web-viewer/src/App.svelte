@@ -231,6 +231,13 @@
           );
         if (chosen.length) views = chosen;
       }
+      // ?font-size=<px> sets the font size of the input editor, the tree, and
+      // the S-expression, for a page that shows the viewer next to code of
+      // another size.
+      const fontSizeParam = Number(params.get("font-size"));
+      if (Number.isFinite(fontSizeParam) && fontSizeParam > 0) {
+        document.documentElement.style.setProperty("--iguana-font-size", `${fontSizeParam}px`);
+      }
       // Parsing follows the input as it is edited; ?parse=button parses only when
       // the user presses ▶.
       if (params.get("parse") === "button") parseTrigger = "button";

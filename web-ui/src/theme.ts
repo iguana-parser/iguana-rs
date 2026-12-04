@@ -10,6 +10,8 @@ type Stylesheet = any;
 // nothing looks as before.
 //
 //   --iguana-font-ui, --iguana-font-mono    interface and code fonts
+//   --iguana-font-size                      the font size of the CodeMirror input
+//                                           editor, the tree, and the S-expression
 //   --iguana-bg                             editor and result pane
 //   --iguana-bg-raised                      bars, menus, tooltips, controls
 //   --iguana-bg-hover                       a hovered row
@@ -23,6 +25,8 @@ type Stylesheet = any;
 //   --iguana-warning                        an ambiguity in the input editors
 //   --iguana-syntax-nonterminal, -token, -reference, -reference-hover, -paren,
 //   -comment, -ambiguity                    the tree views' and the outline's colors
+//   --iguana-syntax-terminal                a token of a lexical rule in the tree;
+//                                           -token is then a token of a literal
 //
 // The editors' syntax colors are not properties. They come from
 // syntax-theme.json (syntax-theme.ts).

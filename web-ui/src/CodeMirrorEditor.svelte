@@ -85,7 +85,7 @@
       height: "100%",
       color: "var(--iguana-text, #d4d4d4)",
       backgroundColor: "var(--iguana-bg, #1e1e1e)",
-      fontSize: "13px",
+      fontSize: "var(--iguana-font-size, 13px)",
     },
     "&.cm-focused": { outline: "none" },
     ".cm-scroller": {
