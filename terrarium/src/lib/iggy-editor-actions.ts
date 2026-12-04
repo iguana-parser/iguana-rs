@@ -5,8 +5,10 @@ import { commands } from "../bindings";
 // the iggy grammar editor. The shared DesignView component registers none of its
 // own, so the host attaches these through its onready callback. The actions
 // dispatch window events the page listens for (open grammar, generate, parse,
-// mode switches); Format calls the Tauri command and applies the result inline.
+// mode switches); Format runs Monaco's format command, which calls the
+// formatting provider of this file.
 export function registerDesignEditorActions(editor: monaco.editor.IStandaloneCodeEditor) {
+  registerFormattingProvider();
   editor.addAction({
     id: "terrarium.openGrammar",
     label: "Open Grammar",
@@ -66,16 +68,7 @@ export function registerDesignEditorActions(editor: monaco.editor.IStandaloneCod
     id: "terrarium.formatGrammar",
     label: "Format Grammar",
     keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyF],
-    run: async () => {
-      const model = editor.getModel();
-      if (!model) return;
-      const source = model.getValue();
-      const formatted = await commands.formatGrammar(source);
-      if (formatted === null || formatted === source) return;
-      // Uses executeEdits (not setValue) to avoid resetting semantic tokens,
-      // which would cause a white flash while tokens are re-fetched.
-      editor.executeEdits("format", [{ range: model.getFullModelRange(), text: formatted }]);
-    },
+    run: () => editor.getAction("editor.action.formatDocument")?.run(),
   });
 
   // Declarative remapping for built-in Monaco actions that conflict with
@@ -103,4 +96,30 @@ export function registerDesignEditorActions(editor: monaco.editor.IStandaloneCod
     { keybinding: monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyL, command: "-expandLineSelection" },
     { keybinding: monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyL, command: "editor.action.gotoLine" },
   ]);
+}
+
+let formattingProviderRegistered = false;
+
+// Registers the formatting provider of the iggy language. The provider returns
+// the formatted grammar as one edit of the whole document, and Monaco's format
+// command applies only the parts of the edit that differ from the document.
+// The semantic tokens of the text outside these parts stay, so the grammar
+// keeps its colors during the format. Monaco applies the whole edit when the
+// document has more than 100,000 characters, and the grammar then has no
+// colors until the next semantic tokens arrive.
+//
+// Monaco registers a provider for a language and not for an editor, and
+// registerDesignEditorActions runs on every mount of the editor. The provider
+// is therefore registered on the first call only.
+function registerFormattingProvider() {
+  if (formattingProviderRegistered) return;
+  formattingProviderRegistered = true;
+  monaco.languages.registerDocumentFormattingEditProvider("iggy", {
+    displayName: "Iggy",
+    async provideDocumentFormattingEdits(model) {
+      const formatted = await commands.formatGrammar(model.getValue());
+      if (formatted === null) return [];
+      return [{ range: model.getFullModelRange(), text: formatted }];
+    },
+  });
 }

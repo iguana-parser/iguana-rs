@@ -1,5 +1,4 @@
-<script lang="ts">
-  import { onMount, onDestroy } from "svelte";
+<script module lang="ts">
   import * as monaco from "monaco-editor";
   import type { LspBackend, LspDocumentSymbol, LspRange } from "./lsp-backend";
   import { groupOfTokenType, themeGroup, tokenTypeOfGroup } from "./syntax-theme";
@@ -11,6 +10,11 @@
   let activeBackend: LspBackend | undefined;
   let activeDisabled = false;
   let iggyRegistered = false;
+  // The change event of the semantic tokens provider. After a change of the
+  // text, Monaco waits 300 ms or more before it requests the semantic tokens,
+  // and the text has no colors without them. Monaco requests them without the
+  // wait when this event fires.
+  const semanticTokensChanged = new monaco.Emitter<void>();
 
   // Registers the iggy language and the LSP providers (all backed by
   // `activeBackend`). Runs once; later mounts reuse it.
@@ -36,6 +40,7 @@
         return group ? tokenTypeOfGroup(group) : type;
       });
       monaco.languages.registerDocumentSemanticTokensProvider("iggy", {
+        onDidChange: semanticTokensChanged.event,
         getLegend() {
           return { tokenTypes, tokenModifiers: [] };
         },
@@ -61,6 +66,8 @@
         },
         releaseDocumentSemanticTokens() {},
       });
+      // Monaco also waits after the registration of a provider.
+      semanticTokensChanged.fire();
     });
 
     // Document symbols (Cmd+O quick outline).
@@ -135,6 +142,10 @@
       endColumn: r.end.character + 1,
     };
   }
+</script>
+
+<script lang="ts">
+  import { onMount, onDestroy } from "svelte";
 
   interface Props {
     value?: string;
@@ -338,6 +349,8 @@
       ignoreChange = true;
       editor.setValue(value);
       ignoreChange = false;
+      // The new text has no semantic tokens.
+      semanticTokensChanged.fire();
     }
   });
 
