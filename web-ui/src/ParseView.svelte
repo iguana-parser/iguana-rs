@@ -77,6 +77,7 @@
   interface SexprNode {
     id: number;
     label: string;
+    kind: ParseTreeNode["kind"];
     start: number;
     end: number;
     children: SexprNode[];
@@ -1464,7 +1465,7 @@
       const node = nodeMap.get(id)!;
       const shared = (indegree.get(id) ?? 0) > 1;
       if (shared && expanded.has(id)) {
-        return { id, label: node.label, start: node.start, end: node.end, children: [], ref: labels.get(id) };
+        return { id, label: node.label, kind: node.kind, start: node.start, end: node.end, children: [], ref: labels.get(id) };
       }
       let shareLabel: number | undefined;
       if (shared) {
@@ -1473,7 +1474,7 @@
         expanded.add(id);
       }
       const childIds = childrenMap.get(id) ?? [];
-      return { id, label: node.label, start: node.start, end: node.end, children: childIds.map(build), shareLabel };
+      return { id, label: node.label, kind: node.kind, start: node.start, end: node.end, children: childIds.map(build), shareLabel };
     }
 
     return build(root.id);
@@ -1858,7 +1859,7 @@
                       onmousedown={(e) => { if (e.detail > 1) e.preventDefault(); }}
                       onclick={() => clickSexprNode(node)}
                     >
-                      {#if node.shareLabel !== undefined}<span class="sexpr-label">#{node.shareLabel}=</span>{/if}{#if internal}<span class="sexpr-paren">(</span>{/if}<span class="sexpr-token" class:amb={node.label === "Amb"}>{node.label}</span>{#if internal && collapsed}<span class="sexpr-ellipsis"> … </span><span class="sexpr-paren">)</span>{/if}
+                      {#if node.shareLabel !== undefined}<span class="sexpr-label">#{node.shareLabel}=</span>{/if}{#if internal}<span class="sexpr-paren">(</span>{/if}<span class="sexpr-token" class:amb={node.kind === "Amb"} class:lexical={node.kind === "Token"} class:literal={node.kind === "Token" && node.label.startsWith('"')}>{node.label}</span>{#if internal && collapsed}<span class="sexpr-ellipsis"> … </span><span class="sexpr-paren">)</span>{/if}
                     </span>{#if !expanded && trailing}<span class="sexpr-paren">{trailing}</span>{/if}
                     {#if hoveredSexprId === node.id}
                       <button class="sexpr-copy" title="Copy s-expression" onclick={() => copySexprNode(node)}>
@@ -2505,6 +2506,15 @@
 
   .sexpr-token {
     color: var(--iguana-syntax-nonterminal, #4ec9b0);
+  }
+
+  /* The colors of the tree's labels (.tree-label). */
+  .sexpr-token.lexical {
+    color: var(--iguana-syntax-terminal, #c58ac9);
+  }
+
+  .sexpr-token.lexical.literal {
+    color: var(--iguana-syntax-token, #ce9178);
   }
 
   .sexpr-token.amb {

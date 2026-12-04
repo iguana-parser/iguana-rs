@@ -1,9 +1,9 @@
 /* The viewer's palettes: the website's warm charcoal (dark) and sand (light),
    with the code-panel shade as the base, rather than the VS Code greys the
    shared components fall back to. See web-ui/src/theme.ts for what each
-   property colors. In the tree, a nonterminal, a token of a lexical rule, and
-   a token of a literal have the colors that syntax-theme.json gives a rule, a
-   lexical rule, and a string. The dark palette keeps the components' values
+   property colors. In the tree, the graph, and the S-expression, a nonterminal,
+   a token of a lexical rule, and a token of a literal have the colors that
+   syntax-theme.json gives a rule, a lexical rule, and a string. The dark palette keeps the components' values
    of these, and the light one sets its own. The other light syntax colors are
    those of Light+.
    The theme is dark unless <html> carries data-theme="light", which App.svelte

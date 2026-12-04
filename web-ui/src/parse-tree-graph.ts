@@ -456,7 +456,9 @@ export function buildParseTreeElements(
     const fullLabel = showSpans ? `${node.label}\n${span}` : node.label;
     return {
       data: { id: `n${node.id}`, label: displayLabel, fullLabel, start: node.start, end: node.end },
-      classes: node.kind.toLowerCase(),
+      // The label of a token of a literal starts with a quote, and the label
+      // of a token of a lexical rule is the name of the rule.
+      classes: node.kind === "Token" && node.label.startsWith('"') ? "token literal" : node.kind.toLowerCase(),
     };
   });
 

@@ -107,11 +107,14 @@ const baseEdgeStyle = {
   "arrow-scale": 0.8,
 };
 
-// Color definitions for node types
+// Color definitions for node types. In the parse tree, `lexical` is a token of
+// a lexical rule and `terminal` is a token of a literal, in the colors that
+// syntax-theme.json gives a lexical rule and a string in the dark theme.
 const nodeColors = {
   nonterminal: { bg: "#2d4a3d", border: "#4ec9b0", selectedBg: "#3a5f50", selectedBorder: "#7fffaa" },
   intermediate: { bg: "#2d3a4d", border: "#569cd6", selectedBg: "#3a4d60", selectedBorder: "#7eb8ff" },
   terminal: { bg: "#4d3a2d", border: "#ce9178", selectedBg: "#5f4a3a", selectedBorder: "#ffb07a" },
+  lexical: { bg: "#503e51", border: "#c58ac9", selectedBg: "#624d63", selectedBorder: "#eab4ee" },
   packed: { bg: "#666", selectedBg: "#888", selectedBorder: "#aaa" },
   ambiguous: { bg: "#4d2d2d", border: "#e05050", selectedBg: "#5f3a3a", selectedBorder: "#ff7a7a" },
 };
@@ -174,6 +177,13 @@ export const sppfNodeStyles: Stylesheet[] = [
   {
     selector: "node.token, node[kind='Token']",
     style: {
+      "background-color": nodeColors.lexical.bg,
+      "border-color": nodeColors.lexical.border,
+    },
+  },
+  {
+    selector: "node.token.literal",
+    style: {
       "background-color": nodeColors.terminal.bg,
       "border-color": nodeColors.terminal.border,
     },
@@ -227,6 +237,13 @@ export const sppfNodeStyles: Stylesheet[] = [
   },
   {
     selector: "node.token.selected, node[kind='Token'].selected",
+    style: {
+      "background-color": nodeColors.lexical.selectedBg,
+      "border-color": nodeColors.lexical.selectedBorder,
+    },
+  },
+  {
+    selector: "node.token.literal.selected",
     style: {
       "background-color": nodeColors.terminal.selectedBg,
       "border-color": nodeColors.terminal.selectedBorder,
@@ -332,6 +349,13 @@ export const edgeStyles: Stylesheet[] = [
     style: {
       "line-color": nodeColors.terminal.selectedBorder,
       "target-arrow-color": nodeColors.terminal.selectedBorder,
+    },
+  },
+  {
+    selector: "edge.edge-selected-lexical",
+    style: {
+      "line-color": nodeColors.lexical.selectedBorder,
+      "target-arrow-color": nodeColors.lexical.selectedBorder,
     },
   },
   {
@@ -527,7 +551,7 @@ export function getViewport(cyInstance: Core): Viewport {
 }
 
 // Edge selection class names
-const EDGE_SELECTED_CLASSES = ['edge-selected-nonterminal', 'edge-selected-intermediate', 'edge-selected-terminal', 'edge-selected-packed', 'edge-selected-ambiguous', 'edge-clicked'];
+const EDGE_SELECTED_CLASSES = ['edge-selected-nonterminal', 'edge-selected-intermediate', 'edge-selected-terminal', 'edge-selected-lexical', 'edge-selected-packed', 'edge-selected-ambiguous', 'edge-clicked'];
 
 // Get the appropriate edge selection class based on node type
 function getEdgeClassForNode(node: cytoscape.NodeSingular): string {
@@ -542,8 +566,10 @@ function getEdgeClassForNode(node: cytoscape.NodeSingular): string {
     return 'edge-selected-nonterminal';
   } else if (kind === 'Intermediate' || node.hasClass('intermediate')) {
     return 'edge-selected-intermediate';
-  } else if (kind === 'Terminal' || kind === 'Token' || node.hasClass('terminal') || node.hasClass('token')) {
+  } else if (kind === 'Terminal' || node.hasClass('terminal') || node.hasClass('literal')) {
     return 'edge-selected-terminal';
+  } else if (kind === 'Token' || node.hasClass('token')) {
+    return 'edge-selected-lexical';
   }
   return 'edge-selected-nonterminal'; // default
 }

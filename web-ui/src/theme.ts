@@ -25,8 +25,9 @@ type Stylesheet = any;
 //   --iguana-warning                        an ambiguity in the input editors
 //   --iguana-syntax-nonterminal, -token, -reference, -reference-hover, -paren,
 //   -comment, -ambiguity                    the tree views' and the outline's colors
-//   --iguana-syntax-terminal                a token of a lexical rule in the tree;
-//                                           -token is then a token of a literal
+//   --iguana-syntax-terminal                a token of a lexical rule in the tree
+//                                           views; -token is then a token of a
+//                                           literal
 //
 // The editors' syntax colors are not properties. They come from
 // syntax-theme.json (syntax-theme.ts).
@@ -241,10 +242,17 @@ export function themeGraphStyles(styles: Stylesheet[]): Stylesheet[] {
       edge: "edge.edge-selected-nonterminal",
     },
     {
-      name: "--iguana-syntax-token",
-      fallback: "#ce9178",
+      name: "--iguana-syntax-terminal",
+      fallback: "#c58ac9",
       rule: "node.token, node[kind='Token']",
       selected: "node.token.selected, node[kind='Token'].selected",
+      edge: "edge.edge-selected-lexical",
+    },
+    {
+      name: "--iguana-syntax-token",
+      fallback: "#ce9178",
+      rule: "node.token.literal",
+      selected: "node.token.literal.selected",
       edge: "edge.edge-selected-terminal",
     },
     {
