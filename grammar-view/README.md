@@ -27,7 +27,7 @@ The host page provides:
   until the server loads.
 - **Comments.** A block of two or more comment lines is folded when the view
   mounts. The start of its first line stays visible, followed by a marker that
-  says how many lines are hidden. The two together are at most 66 columns. A
+  says how many lines are hidden. The two together are at most 76 columns. A
   reader unfolds a block from the gutter or by a click on the marker.
 - **Language server.** The module loads the WebAssembly wrapper built from
   `iguana-lsp/wasm` at `/playgrounds/iggy-lsp/iguana_lsp_wasm.js`.

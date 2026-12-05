@@ -1,8 +1,8 @@
 grammar ExactKeywordOwnRestrictions
 
 S
-  = Num? "-"? Go "!"? Id ";"    #Go
-  | Id ";"                      #Id
+  = Num? "-"? Go "!"? Id ";"  #Go
+  | Id ";"                    #Id
 
 @Regex
 Go = "-" !<< "go" !>> "!"

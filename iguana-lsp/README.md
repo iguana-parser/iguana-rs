@@ -26,9 +26,10 @@ fmt` formats a grammar file with the same formatter.
 
 A rule body wraps 24 characters before the line width. The rest of the line is
 for the labels of the alternatives, which are aligned in one column per rule,
-four spaces after the longest line of the rule. A comment is never wrapped, and
-a symbol is never split, so a line with either can be longer than the line
-width.
+two spaces after the longest line of the rule. In a rule with an associativity,
+every alternative starts after the column of the associativities. A comment is
+never wrapped, and a symbol is never split, so a line with either can be longer
+than the line width.
 
 ## Comment placement
 

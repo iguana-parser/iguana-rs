@@ -4,41 +4,41 @@ S
   = E
 
 E
-  = "a"
+  =      "a"
   > left L "*" L
   > left E "+" L
-  | L "-" E
+  |      L "-" E
 
 L
   = E
 
 Only
-  = "b"
+  =      "b"
   > left OnlyOperand "^" OnlyOperand
 
 OnlyOperand
   = Only
 
 Cross
-  = "c"
+  =      "c"
   > left Cross "-" Foreign
   > left Cross "+" Foreign
 
 Foreign
-  = "d"
+  =      "d"
   > left Foreign "*" Foreign
-  | Cross
+  |      Cross
 
 Cascade
-  = "t"
+  =      "t"
   > left Cascade "+" Cascade
-  > Ternary
+  >      Ternary
 
 Ternary
   = Cascade "?" Cascade ":" Cascade
 
 Nullable
-  = "n"
+  =      "n"
   > left NullableLeft "%" NullableRight
 
 NullableLeft
@@ -48,32 +48,32 @@ NullableRight
   = Nullable
 
 RightExpr
-  = "r"
+  =       "r"
   > right RightOperand ">" RightOperand
 
 RightOperand
   = RightExpr
 
 NoneExpr
-  = "z"
+  =      "z"
   > none NoneOperand "=" NoneOperand
 
 NoneOperand
   = NoneExpr
 
 Excluded
-  = "e"
+  =      "e"
   > left ExcludedOperand "&" ExcludedOperand
 
 ExcludedOperand
-  = Excluded                   #plain
-  | "(" ExcludedOperand ")"    #paren
+  = Excluded                 #plain
+  | "(" ExcludedOperand ")"  #paren
 
 Filtered
   = ExcludedOperand!paren
 
 LexNullable
-  = "q"
+  =      "q"
   > left LexNullableLeft "/" LexNullableRight
 
 LexNullableLeft
@@ -83,7 +83,7 @@ LexNullableRight
   = LexNullable
 
 MixedScale
-  = "m"
+  =      "m"
   > left MixedOperand "~" MixedRight
 
 MixedOperand
@@ -94,7 +94,7 @@ MixedRight
   = MixedScale
 
 MixedForeign
-  = "f"
+  =      "f"
   > left MixedForeign "!" MixedForeign
 
 @Regex
@@ -104,21 +104,21 @@ Digits = [0-9]*
 WS = [\ ]*
 
 Packed
-  = "p"
+  =       "p"
   > right PackedOperand "+" PackedOperand
 
 PackedOperand
   = PackedMiddle
 
 PackedMiddle
-  = Packed            #plain
-  | "(" Packed ")"    #paren
+  = Packed          #plain
+  | "(" Packed ")"  #paren
 
 PackedFiltered
   = PackedMiddle!paren
 
 NullableRecursive
-  = "u"
+  =       "u"
   > right NullableOperand "+" NullableRecursive
 
 NullableOperand
@@ -128,7 +128,7 @@ NullableMaybe
   = NullableRecursive?
 
 NullableLexRecursive
-  = "v"
+  =       "v"
   > right NullableLexOperand "+" NullableLexRecursive
 
 NullableLexOperand
@@ -139,7 +139,7 @@ NullableLexMaybe
   | Digits
 
 NullableSuffix
-  = "w"
+  =      "w"
   > left NullableSuffix "+" NullableSuffixOperand
 
 NullableSuffixOperand
@@ -149,7 +149,7 @@ NullableSuffixMaybe
   = NullableSuffix?
 
 NullableShared
-  = "j"
+  =       "j"
   > right NullableSharedOperand "+" NullableSharedOperand
 
 NullableSharedOperand
@@ -159,18 +159,18 @@ NullableSharedMaybe
   = NullableShared?
 
 OwnLabel
-  = "k"                                       #atom
-  > left OwnOperand!blocked "+" OwnOperand    #binary
+  =      "k"                                #atom
+  > left OwnOperand!blocked "+" OwnOperand  #binary
 
 OwnOperand
-  = OwnLabel            #allowed
-  | "(" OwnLabel ")"    #blocked
+  = OwnLabel          #allowed
+  | "(" OwnLabel ")"  #blocked
 
 OwnHeadFiltered
   = OwnLabel!atom
 
 ExcludeOnly
-  = "s"    #blocked
+  = "s"  #blocked
   | "t"
 
 ExcludeOnlyFiltered
@@ -204,44 +204,44 @@ ClosedPostfixBody
   | "b"
 
 HeadChoice
-  = "a"
+  =      "a"
   > left HeadOperand "+" HeadOperand
-  | Inner
+  |      Inner
 
 HeadOperand
   = HeadChoice
 
 Inner
-  = "b"
+  =      "b"
   > left Inner "*" Inner
 
 UnaryMixedLeft
   = left UnaryMixedLeft "+" UnaryMixedLeft
-  | "-" UnaryMixedLeft
-  | UnaryMixedLeft "!"
-  | "a"
+  |      "-" UnaryMixedLeft
+  |      UnaryMixedLeft "!"
+  |      "a"
 
 UnaryMixedRight
   = right UnaryMixedRight "+" UnaryMixedRight
-  | "-" UnaryMixedRight
-  | UnaryMixedRight "!"
-  | "a"
+  |       "-" UnaryMixedRight
+  |       UnaryMixedRight "!"
+  |       "a"
 
 UnaryMixedNone
   = none UnaryMixedNone "+" UnaryMixedNone
-  | "-" UnaryMixedNone
-  | UnaryMixedNone "!"
-  | "a"
+  |      "-" UnaryMixedNone
+  |      UnaryMixedNone "!"
+  |      "a"
 
 Dynamic
-  = right DynamicOperand!closed "+" DynamicOperand    #binary
-  | "-" DynamicOperand                                #prefix
-  | DynamicOperand "!"                                #postfix
-  | "a"                                               #atom
+  = right DynamicOperand!closed "+" DynamicOperand  #binary
+  |       "-" DynamicOperand                        #prefix
+  |       DynamicOperand "!"                        #postfix
+  |       "a"                                       #atom
 
 DynamicOperand
-  = Dynamic    #pass
-  | "b"        #closed
+  = Dynamic  #pass
+  | "b"      #closed
 
 DynamicFiltered
   = DynamicOperand!closed
@@ -250,11 +250,11 @@ DynamicHeadFiltered
   = Dynamic!atom
 
 DynamicMulti
-  = left DynamicMultiOperand "+" DynamicMultiOperand
-  | "-" DynamicMultiOperand
-  | DynamicMultiOperand "!"
+  = left  DynamicMultiOperand "+" DynamicMultiOperand
+  |       "-" DynamicMultiOperand
+  |       DynamicMultiOperand "!"
   > right DynamicMultiOperand ";" DynamicMultiOperand
-  > "a"
+  >       "a"
 
 DynamicMultiOperand
   = DynamicMulti
@@ -262,8 +262,8 @@ DynamicMultiOperand
 
 // A nullable suffix or prefix can consume input and hide the recursive end.
 NullableBoundaryPrefix
-  = "a"
-  > "-" NullableBoundaryRight
+  =      "a"
+  >      "-" NullableBoundaryRight
   > left NullableBoundaryPrefix "+" NullableBoundaryPrefix
 
 NullableBoundaryRight
@@ -274,15 +274,15 @@ NullableBoundaryOpt
   | ()
 
 NullableBoundaryPostfix
-  = "a"
-  > NullableBoundaryLeft "-"
+  =       "a"
+  >       NullableBoundaryLeft "-"
   > right NullableBoundaryPostfix "+" NullableBoundaryPostfix
 
 NullableBoundaryLeft
   = NullableBoundaryOpt NullableBoundaryPostfix
 
 NullableBoundaryBinary
-  = "a"
+  =      "a"
   > left NullableBoundaryBinary "*" NullableBoundaryOperand
   > left NullableBoundaryBinary "+" NullableBoundaryBinary
 
@@ -290,7 +290,7 @@ NullableBoundaryOperand
   = NullableBoundaryBinary NullableBoundaryOpt
 
 ClosedLeftAssoc
-  = "a"
+  =      "a"
   > left ClosedLeftOperand "+" ClosedLeftAssoc
 
 ClosedLeftOperand
@@ -298,7 +298,7 @@ ClosedLeftOperand
   | "!"
 
 ClosedRightAssoc
-  = "a"
+  =       "a"
   > right ClosedRightAssoc "+" ClosedRightOperand
 
 ClosedRightOperand
@@ -307,12 +307,12 @@ ClosedRightOperand
 
 // An exclusion inside an intermediate nonterminal checks the label returned by its own call.
 IndirectExclude
-  = "a"                                                       #atom
-  > left IndirectExcludeOperand "+" IndirectExcludeOperand    #binary
+  =      "a"                                                #atom
+  > left IndirectExcludeOperand "+" IndirectExcludeOperand  #binary
 
 IndirectExcludeOperand
-  = IndirectExclude!atom    #pass
-  | "b"                     #closed
+  = IndirectExclude!atom  #pass
+  | "b"                   #closed
 
 IndirectExcludeFiltered
   = IndirectExcludeOperand!closed
@@ -320,7 +320,7 @@ IndirectExcludeFiltered
 // A literal declared only in the operand does not reach the expression head.
 // These declarations intentionally leave literal-operand groupings ambiguous.
 OperandLiteral
-  = "x"
+  =      "x"
   > left OperandLiteralEnd "*" OperandLiteralEnd
   > left OperandLiteralEnd "+" OperandLiteralEnd
 
@@ -330,8 +330,8 @@ OperandLiteralEnd
 
 // Declaring the literal in the head makes every operand reach a recursive end.
 HeadLiteral
-  = "x"
-  | "1"
+  =      "x"
+  |      "1"
   > left HeadLiteralEnd "*" HeadLiteralEnd
   > left HeadLiteralEnd "+" HeadLiteralEnd
 

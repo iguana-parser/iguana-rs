@@ -4,12 +4,12 @@ S
   = E
 
 E
-  = left E "*" E
-  > left E "+" E
-  > "-" E
-  > "if" E "then" E "else" E
+  = left  E "*" E
+  > left  E "+" E
+  >       "-" E
+  >       "if" E "then" E "else" E
   > right E ";" E
-  > "a"
+  >       "a"
 
 @Layout @Regex
 WS = [\ ]*

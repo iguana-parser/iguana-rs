@@ -1,9 +1,9 @@
 grammar ExactKeywordMultipleIds
 
 S
-  = "else" VarId ";"    #Else
-  | NumId ";"           #NumId
-  | VarId ";"           #VarId
+  = "else" VarId ";"  #Else
+  | NumId ";"         #NumId
+  | VarId ";"         #VarId
 
 @Identifier @Regex
 VarId = [a-z]+

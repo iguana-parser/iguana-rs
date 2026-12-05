@@ -1,9 +1,9 @@
 grammar ExcludeByLabel
 
 Expr
-  = Id                                  #id
-  | Expr "(" { Expr!comma "," }* ")"    #call
-  | Expr "," Expr                       #comma
+  = Id                                #id
+  | Expr "(" { Expr!comma "," }* ")"  #call
+  | Expr "," Expr                     #comma
 
 @Regex
 Id = [a-z]+

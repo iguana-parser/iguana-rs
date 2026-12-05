@@ -4,6 +4,9 @@
 // - Two-space indentation for `=`, `|`, and `>`
 // - `=` for the first priority level, `>` for subsequent ones
 // - `|` between alternatives within the same priority level
+// - In a rule with an associativity (`left`, `right`, or `none`), the
+//   associativities are in one column after `=`, `|`, and `>`, and every
+//   alternative of the rule starts after that column
 // - The caller gives the line width. `DEFAULT_LINE_WIDTH` is the default
 //   line width of `iguana fmt` and of the editors
 // - The body of a rule, with or without labels, is at most
@@ -16,9 +19,10 @@
 //   column. A line that one long symbol makes longer than the body width
 //   does not move the column, and its own label is `LABEL_GAP` characters
 //   past it
-// - A body that is longer than the body width wraps to the next line with
-//   6-space continuation indent (2 for rule + 4 extra); the label sits at the
-//   alignment column on the last line
+// - A body that is longer than the body width wraps to the next line. A
+//   continuation line starts two columns after the start of the alternative:
+//   at column 6, or that much after the associativity column in a rule that
+//   has one. The label sits at the alignment column on the last line
 // - Widths are measured in characters, not bytes, so a multibyte character
 //   (an accented letter in a string literal, say) counts as one column
 // - Blank line between every rule
@@ -48,14 +52,16 @@ use crate::{
 pub const DEFAULT_LINE_WIDTH: usize = 100;
 /// The number of spaces between the longest line of a rule's alternatives and
 /// the rule's labels.
-const LABEL_GAP: usize = 4;
+const LABEL_GAP: usize = 2;
 /// The number of characters the line width leaves for a label, with its `#`. A
 /// longer label ends past the line width.
-const LABEL_WIDTH: usize = 20;
+const LABEL_WIDTH: usize = 22;
 const RULE_PREFIX: &str = "  = ";
 const ALT_PREFIX: &str = "  | ";
 const PRIO_PREFIX: &str = "  > ";
-const CONT_INDENT: &str = "      "; // 6 spaces for continuation lines
+/// The indent of a continuation line. A rule with an associativity column adds
+/// the width of the column.
+const CONT_INDENT: &str = "      ";
 
 /// The reason a grammar has no formatted text.
 #[derive(Debug)]
@@ -483,28 +489,47 @@ impl<'a> Formatter<'a> {
         let body_width = self.body_width();
         let mut formatted_alts: Vec<(FormattedAlt, &Alternative)> = Vec::new();
 
+        // The associativity of each priority level, and the width of the
+        // column that holds it. The column is as wide as the longest
+        // associativity of the rule, and every alternative of the rule starts
+        // after it, so the alternatives start in one column. A rule without an
+        // associativity does not have the column.
+        let associativities: Vec<Option<&str>> = priority_levels
+            .iter()
+            .map(|pl| {
+                pl.associativity().value().map(|a| match a {
+                    Associativity::Alt0 { .. } => "left",
+                    Associativity::Alt1 { .. } => "right",
+                    Associativity::Alt2 { .. } => "none",
+                    Associativity::Amb(_) => {
+                        unreachable!("ambiguous trees are rejected before this point")
+                    }
+                })
+            })
+            .collect();
+        let assoc_width = associativities
+            .iter()
+            .flatten()
+            .map(|assoc| assoc.len() + 1)
+            .max()
+            .unwrap_or(0);
+        let cont_indent = format!("{CONT_INDENT}{:assoc_width$}", "");
+
         for (pi, pl) in priority_levels.iter().enumerate() {
             let prefix_first = if pi == 0 { RULE_PREFIX } else { PRIO_PREFIX };
             let alternatives: Vec<_> = pl.alternatives().alternatives().collect();
             let alt_separators = alternative_separators(pl.alternatives());
 
-            let assoc_str = pl.associativity().value().map(|a| match a {
-                Associativity::Alt0 { .. } => "left",
-                Associativity::Alt1 { .. } => "right",
-                Associativity::Alt2 { .. } => "none",
-                Associativity::Amb(_) => {
-                    unreachable!("ambiguous trees are rejected before this point")
-                }
-            });
-
             for (ai, alt) in alternatives.iter().enumerate() {
-                let prefix = if ai == 0 { prefix_first } else { ALT_PREFIX };
+                // The associativity of a level is written on its first
+                // alternative.
+                let assoc = if ai == 0 { associativities[pi] } else { None };
+                let prefix = format!(
+                    "{}{:assoc_width$}",
+                    if ai == 0 { prefix_first } else { ALT_PREFIX },
+                    assoc.unwrap_or("")
+                );
                 let mut chunks: Vec<String> = Vec::new();
-                if ai == 0 {
-                    if let Some(assoc) = assoc_str {
-                        chunks.push(assoc.to_string());
-                    }
-                }
                 let label = match alt {
                     Alternative::Symbols { symbols, label, .. } => {
                         for sym in symbols.symbols() {
@@ -521,7 +546,7 @@ impl<'a> Formatter<'a> {
                     }
                 }
                 .map(|t| self.input.text(t.span()));
-                let lines = wrap_chunks(prefix, &chunks, CONT_INDENT, body_width);
+                let lines = wrap_chunks(&prefix, &chunks, &cont_indent, body_width);
                 let separator = if ai > 0 {
                     Some(alt_separators[ai - 1])
                 } else if pi > 0 {
@@ -1068,10 +1093,7 @@ mod tests {
     fn test_multiple_alternatives() {
         let input = "grammar T\n\nA\n  = \"x\"  #X\n  | \"y\"  #Y\n";
         let formatted = format_default(input).unwrap();
-        assert_eq!(
-            formatted,
-            "grammar T\n\nA\n  = \"x\"    #X\n  | \"y\"    #Y\n"
-        );
+        assert_eq!(formatted, "grammar T\n\nA\n  = \"x\"  #X\n  | \"y\"  #Y\n");
     }
 
     #[test]
@@ -1105,9 +1127,9 @@ S
         let expected = r#"grammar Test
 
 S
-  = "a"
+  =      "a"
   // explanation of the next alternative
-  | "b"
+  |      "b"
   // explanation of the next priority level
   > left "c"
 "#;
@@ -1212,7 +1234,7 @@ S
   = A!X \ K & R !>> B A
 
 A
-  = "a"    #X
+  = "a"  #X
 
 B
   = "b"
@@ -1306,7 +1328,7 @@ Y = "y"
     fn test_line_width() {
         // A body is at most 40 - 24 = 16 characters, in S, which has labels,
         // in T, which has none, and in the lexical rule R. The labels of S are
-        // 4 past its longest line.
+        // 2 past its longest line.
         let input = r#"grammar T
 
 S = "aa" "bb" "cc" "dd" "ee" #Long | "a" #Short
@@ -1321,8 +1343,8 @@ R = "aa" "bb" "cc" "dd"
 S
   = "aa" "bb"
       "cc" "dd"
-      "ee"         #Long
-  | "a"            #Short
+      "ee"       #Long
+  | "a"          #Short
 
 T
   = "aa" "bb"
@@ -1337,10 +1359,44 @@ R
     }
 
     #[test]
+    fn test_associativity_column() {
+        // The column is as wide as `right`, the longest associativity of E.
+        // Every alternative of E starts after the column, and so does the
+        // continuation line of a wrapped alternative, two columns further. S
+        // does not have an associativity, so it does not have the column.
+        let input = r#"grammar T
+
+E = "a" #A | "(" E ")" > left E "*" E #Mul > E "is" T > right E "=" E #Assign > none E "<" E > left E "+" "+" "+" "+" "+" "+" "+" "+" "+" "+" E
+
+S = "a" | "b"
+"#;
+        let expected = r#"grammar T
+
+E
+  =       "a"          #A
+  |       "(" E ")"
+  > left  E "*" E      #Mul
+  >       E "is" T
+  > right E "=" E      #Assign
+  > none  E "<" E
+  > left  E "+" "+"
+            "+" "+"
+            "+" "+"
+            "+" "+"
+            "+" "+" E
+
+S
+  = "a"
+  | "b"
+"#;
+        assert_eq!(format_source(input, 46).unwrap(), expected);
+    }
+
+    #[test]
     fn test_line_longer_than_the_body_width() {
         // A body is at most 16 characters. The exclusion in the first
         // alternative is one symbol of 18, so its line does not move the label
-        // column, which is 4 past `  | "a"`. The label of such a line is 4
+        // column, which is 2 past `  | "a"`. The label of such a line is 2
         // past the line.
         let input =
             "grammar T\n\nS = Aaaaaa!Bbbbbb!Cccc | \"a\" #Short | Aaaaaa!Bbbbbb!Dddd #Long\n";
@@ -1348,18 +1404,18 @@ R
 
 S
   = Aaaaaa!Bbbbbb!Cccc
-  | "a"    #Short
-  | Aaaaaa!Bbbbbb!Dddd    #Long
+  | "a"  #Short
+  | Aaaaaa!Bbbbbb!Dddd  #Long
 "#;
         assert_eq!(format_source(input, 40).unwrap(), expected);
     }
 
     #[test]
     fn test_label_longer_than_its_room() {
-        // The label starts at column 17, 4 past the alternative, and has 30
+        // The label starts at column 15, 2 past the alternative, and has 30
         // characters, so it ends past the line width of 40.
         let input = "grammar T\n\nS = \"aa\" \"bb\" #ALabelOfThirtyCharactersInAll\n";
-        let expected = "grammar T\n\nS\n  = \"aa\" \"bb\"    #ALabelOfThirtyCharactersInAll\n";
+        let expected = "grammar T\n\nS\n  = \"aa\" \"bb\"  #ALabelOfThirtyCharactersInAll\n";
         assert_eq!(format_source(input, 40).unwrap(), expected);
     }
 
@@ -1433,7 +1489,7 @@ S
             ),
             (
                 "grammar T\n\nS = \"a\" #L // t\nT = \"b\"\n",
-                "grammar T\n\nS\n  = \"a\"    #L // t\n\nT\n  = \"b\"\n",
+                "grammar T\n\nS\n  = \"a\"  #L // t\n\nT\n  = \"b\"\n",
             ),
             (
                 "grammar T\n\nS = \"a\" // t\n\n// c\nT = \"b\"\n",

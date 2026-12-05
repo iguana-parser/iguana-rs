@@ -4,8 +4,8 @@ S
   = E
 
 E
-  = left E "+" E
-  | E "-" E
+  = left  E "+" E
+  |       E "-" E
   > right E ";" E
-  > none E "<" E
-  > "a"
+  > none  E "<" E
+  >       "a"

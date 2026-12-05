@@ -2,12 +2,12 @@ grammar AssocSingleLevel
 
 E
   = left E "<" E
-  | "a"
+  |      "a"
 
 F
   = right F "<" F
-  | "a"
+  |       "a"
 
 G
   = none G "<" G
-  | "a"
+  |      "a"

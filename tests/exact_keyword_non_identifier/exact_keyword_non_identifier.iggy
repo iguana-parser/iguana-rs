@@ -4,8 +4,8 @@ grammar ExactKeywordNonIdentifier
 // `non` can be the end of an identifier and the suffix `sealed` can be the
 // start of an identifier. The keyword gets both restrictions.
 S
-  = Num? "non-sealed" Id ";"    #NonSealed
-  | Id "-" Id ";"               #Minus
+  = Num? "non-sealed" Id ";"  #NonSealed
+  | Id "-" Id ";"             #Minus
 
 @Identifier @Regex
 Id = [a-zA-Z] [a-zA-Z_0-9]*

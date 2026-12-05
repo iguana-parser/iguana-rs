@@ -640,10 +640,10 @@ function commentBlocks(doc: Text): [number, number][] {
 
 // The number of columns of a folded comment block: the visible part of its
 // first line and the marker after it. It is the width of a rule body in a
-// grammar on the website, which is formatted for lines of 90 columns, 24 of
-// them for the labels. A folded comment then ends before the labels of the
-// rules around it.
-const FOLDED_COMMENT_COLUMNS = 66;
+// grammar formatted for the default line width of 100 columns, 24 of them for
+// the labels. A folded comment then ends before the labels of the rules around
+// it.
+const FOLDED_COMMENT_COLUMNS = 76;
 
 // The marker of a folded comment block that hides `hidden` lines.
 function commentMarker(hidden: number): string {

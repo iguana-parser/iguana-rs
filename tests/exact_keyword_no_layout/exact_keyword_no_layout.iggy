@@ -1,8 +1,8 @@
 grammar ExactKeywordNoLayout
 
 S
-  = Word ";"    #Word
-  | Id ";"      #Id
+  = Word ";"  #Word
+  | Id ";"    #Id
 
 @NoLayout
 Word

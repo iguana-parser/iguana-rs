@@ -4,9 +4,9 @@ S
   = Statement+
 
 Statement
-  = "if" "(" Cond ")" Statement !>>> Else         #If
-  | "if" "(" Cond ")" Statement Else Statement    #IfElse
-  | Id ";"                                        #Simple
+  = "if" "(" Cond ")" Statement !>>> Else       #If
+  | "if" "(" Cond ")" Statement Else Statement  #IfElse
+  | Id ";"                                      #Simple
 
 @Regex
 Cond = [a-z]+

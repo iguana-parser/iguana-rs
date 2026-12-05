@@ -4,8 +4,8 @@ grammar ExactKeywordIgnoreCase
 // The restrictions apply to every spelling of the keyword, such as `ELSE`
 // and `eLsE`.
 S
-  = Num? i"else" Id ";"    #Else
-  | Id ";"                 #Id
+  = Num? i"else" Id ";"  #Else
+  | Id ";"               #Id
 
 @Identifier @Regex
 Id = [a-zA-Z] [a-zA-Z_0-9]*

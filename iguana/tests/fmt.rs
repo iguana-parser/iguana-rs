@@ -8,7 +8,7 @@ use std::{
 };
 
 const UNFORMATTED: &str = "grammar T\n\nS = \"a\" #A | \"bb\" #B\n";
-const FORMATTED: &str = "grammar T\n\nS\n  = \"a\"     #A\n  | \"bb\"    #B\n";
+const FORMATTED: &str = "grammar T\n\nS\n  = \"a\"   #A\n  | \"bb\"  #B\n";
 const SYNTAX_ERROR: &str = "grammar T\n\nS = = \"a\"\n";
 // The formatter does not support a comment inside a group.
 const UNSUPPORTED_COMMENT: &str = "grammar T\n\nS = (\"a\" // c\n | \"b\")\n";

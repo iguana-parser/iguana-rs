@@ -4,10 +4,10 @@ Program
   = Stmt+
 
 Stmt
-  = Expr ";"                                 #Expr
-  | "if" "(" Expr ")" Stmt !>>> "else"       #If
-  | "if" "(" Expr ")" Stmt "else" Stmt       #IfElse
-  | "while" "(" Expr ")" Stmt !>>> "else"    #While
+  = Expr ";"                               #Expr
+  | "if" "(" Expr ")" Stmt !>>> "else"     #If
+  | "if" "(" Expr ")" Stmt "else" Stmt     #IfElse
+  | "while" "(" Expr ")" Stmt !>>> "else"  #While
 
 Expr
   = Id

@@ -4,15 +4,15 @@ Grammar
   = ignore_case:"@IgnoreCase"? "grammar" name:Identifier Rule*
 
 Rule
-  = SyntaxRule    #SyntaxRule
-  | RegexRule     #RegexRule
+  = SyntaxRule  #SyntaxRule
+  | RegexRule   #RegexRule
 
 SyntaxRule
   = Annotation? head:Identifier "=" { PriorityLevel ">" }+
 
 Annotation
-  = "@NoLayout"    #NoLayout
-  | "@Layout"      #Layout
+  = "@NoLayout"  #NoLayout
+  | "@Layout"    #Layout
 
 RegexRule
   = layout:"@Layout"? id_annot:"@Identifier"? "@Regex" Identifier "="
@@ -22,14 +22,14 @@ RegexPreCondition
   = RegexOperand "!<<"
 
 RegexPostCondition
-  = "\\" RegexOperand     #Except
-  | "!>>" RegexOperand    #FollowRestriction
+  = "\\" RegexOperand   #Except
+  | "!>>" RegexOperand  #FollowRestriction
 
 RegexOperand
-  = CharClass     #CharClass
-  | Char          #Char
-  | Literal       #Literal
-  | Identifier    #Identifier
+  = CharClass   #CharClass
+  | Char        #Char
+  | Literal     #Literal
+  | Identifier  #Identifier
 
 PriorityLevel
   = Associativity? { Alternative "|" }+
@@ -40,50 +40,50 @@ Associativity
   | "none"
 
 Alternative
-  = Symbol+ Label?    #Symbols
-  | "(" ")" Label?    #Empty
+  = Symbol+ Label?  #Symbols
+  | "(" ")" Label?  #Empty
 
 Symbol
-  = Identifier                                        #Identifier
-  | "(" seqs:{ Symbol+ "|" }+ ")"                     #Paren
-  | Literal                                           #Literal
-  | "{" symbol:Symbol sep:Symbol "}" "*"              #StarSep
-  | "{" symbol:Symbol sep:Symbol "}" "+"              #PlusSep
-  > Symbol "*"                                        #Star
-  | Symbol "+"                                        #Plus
-  | Symbol "?"                                        #Opt
-  | Symbol!PostCondition conditions:PostCondition+    #PostCondition
-  > conditions:PreCondition+ Symbol!PreCondition      #PreCondition
-  > label:Identifier ":" Symbol                       #Labeled
+  = Identifier                                      #Identifier
+  | "(" seqs:{ Symbol+ "|" }+ ")"                   #Paren
+  | Literal                                         #Literal
+  | "{" symbol:Symbol sep:Symbol "}" "*"            #StarSep
+  | "{" symbol:Symbol sep:Symbol "}" "+"            #PlusSep
+  > Symbol "*"                                      #Star
+  | Symbol "+"                                      #Plus
+  | Symbol "?"                                      #Opt
+  | Symbol!PostCondition conditions:PostCondition+  #PostCondition
+  > conditions:PreCondition+ Symbol!PreCondition    #PreCondition
+  > label:Identifier ":" Symbol                     #Labeled
 
 PreCondition
   = Operand "!<<"
 
 PostCondition
-  = "\\" Operand      #Except
-  | "&" Operand       #Require
-  | "!>>" Operand     #FollowRestriction
-  | "!>>>" Operand    #LayoutAwareFollowRestriction
-  | "!" Identifier    #Exclude
+  = "\\" Operand    #Except
+  | "&" Operand     #Require
+  | "!>>" Operand   #FollowRestriction
+  | "!>>>" Operand  #LayoutAwareFollowRestriction
+  | "!" Identifier  #Exclude
 
 Operand
-  = Identifier    #Identifier
-  | Literal       #Literal
+  = Identifier  #Identifier
+  | Literal     #Literal
 
 Regex
-  = Regex "+"                       #Plus
-  | Regex "*"                       #Star
-  | Regex "?"                       #Opt
-  | "(" seqs:{ Regex+ "|" }+ ")"    #Paren
-  | CharClass                       #CharClass
-  | Char                            #Char
-  | Literal                         #Literal
-  | Identifier                      #Identifier
+  = Regex "+"                     #Plus
+  | Regex "*"                     #Star
+  | Regex "?"                     #Opt
+  | "(" seqs:{ Regex+ "|" }+ ")"  #Paren
+  | CharClass                     #CharClass
+  | Char                          #Char
+  | Literal                       #Literal
+  | Identifier                    #Identifier
 
 Literal
-  = String              #Plain
-  | IgnoreCaseString    #IgnoreCase
-  | ExactString         #Exact
+  = String            #Plain
+  | IgnoreCaseString  #IgnoreCase
+  | ExactString       #Exact
 
 @NoLayout
 IgnoreCaseString
