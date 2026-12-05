@@ -2430,7 +2430,7 @@
   }
 
   .tree-span {
-    color: var(--iguana-syntax-comment, #6a9955);
+    color: var(--iguana-syntax-span, #6a9955);
     font-size: 12px;
     margin-left: 8px;
   }

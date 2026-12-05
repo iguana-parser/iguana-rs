@@ -644,7 +644,7 @@
   }
 
   .dv-outline-glyph.label {
-    color: var(--iguana-syntax-comment, #dcdcaa);
+    color: var(--iguana-syntax-label, #d7ba7d);
   }
 
   .dv-outline-name {
