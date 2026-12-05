@@ -2,7 +2,9 @@
 // page and grammar pages. Once the iguana-lsp wasm module loads, a click on a
 // reference goes to its rule, hovering a reference shows a peek of the rule,
 // hovering a rule head shows its reference count, and a Go to rule button lists
-// the rules. The language server also adds occurrence highlighting and folding.
+// the rules. The label in an exclusion such as `A!x` is also a reference to the
+// `#x` label of `A`, and its peek shows that alternative. The language server
+// also adds occurrence highlighting and folding.
 //
 // The colors are the language server's semantic tokens in the colors of
 // web-ui's syntax-theme.json, so the grammar is uncolored until the server
@@ -59,6 +61,7 @@ interface LspSymbol {
   kind: number;
   range: LspRange;
   selectionRange: LspRange;
+  children?: LspSymbol[];
 }
 
 interface LspFoldingRange {
@@ -78,9 +81,16 @@ interface Rule {
   rule: TextRange;
 }
 
-interface RuleName {
+// A name under a position: its word, and its definition as the language server
+// resolves it.
+interface Name {
   word: SelectionRange;
-  rule: Rule;
+  definition: TextRange;
+  // Whether the word is the definition itself.
+  defines: boolean;
+  // The rule, when the definition is a rule head. The definition is otherwise
+  // the label of an alternative.
+  rule?: Rule;
 }
 
 // A semantic token and the CSS class of its color.
@@ -173,7 +183,9 @@ const theme = EditorView.theme({
     border: "1px solid var(--gv-border)",
     borderRadius: "6px",
     padding: "0.35rem 0.6rem",
-    maxWidth: "26rem",
+    // About 100 characters of the peek's text, the formatter's default line
+    // width, at a root font size of 16px.
+    maxWidth: "min(46rem, 90vw)",
     maxHeight: "14rem",
     overflow: "auto",
     boxShadow: "0 4px 14px var(--gv-shadow)",
@@ -384,16 +396,17 @@ function lspFeatures(
   source: string,
   symbols: LspSymbol[],
   view: EditorView,
-  onReferences: (rule: Rule) => void,
+  onReferences: (name: Name) => void,
 ) {
   const doc = view.state.doc;
-  const rules = new Map<string, Rule>(); // name -> { head, rule } offsets, and the symbol
+  const rules = new Map<number, Rule>(); // the offset of a rule head -> the rule
   for (const s of symbols) {
-    rules.set(s.name, {
+    const rule = {
       symbol: s,
       head: { from: toOffset(doc, s.selectionRange.start), to: toOffset(doc, s.selectionRange.end) },
       rule: { from: toOffset(doc, s.range.start), to: toOffset(doc, s.range.end) },
-    });
+    };
+    rules.set(rule.head.from, rule);
   }
   const tokens = semanticTokens(lsp, source, doc);
   const colors = Decoration.set(
@@ -409,66 +422,112 @@ function lspFeatures(
       .map((r) => [r.startLine + 1, r.endLine + 1]),
   );
 
-  // A nonterminal name at pos, as a word range and its rule.
-  function nameAt(state: EditorState, pos: number): RuleName | null {
-    const word = wordAt(state, pos);
-    const rule = word && rules.get(state.sliceDoc(word.from, word.to));
-    return rule ? { word: word!, rule } : null;
+  // The definition of the name at pos, from the language server. The
+  // definitions are kept, because every pointer move over a word asks for its
+  // definition.
+  const definitions = new Map<number, TextRange | null>();
+  function definitionAt(pos: number): TextRange | null {
+    if (!definitions.has(pos)) {
+      const p = toLsp(doc, pos);
+      const loc = JSON.parse(lsp.definition(source, p.line, p.character)) as LspLocation | null;
+      definitions.set(pos, loc && { from: toOffset(doc, loc.range.start), to: toOffset(doc, loc.range.end) });
+    }
+    return definitions.get(pos)!;
   }
 
-  // A reference is a nonterminal name anywhere but its own rule head.
+  // The name at pos: a word that the language server resolves to a definition.
+  function nameAt(state: EditorState, pos: number): Name | null {
+    const word = wordAt(state, pos);
+    const definition = word && definitionAt(word.from);
+    if (!definition) return null;
+    return {
+      word: word!,
+      definition,
+      defines: definition.from <= word!.from && word!.to <= definition.to,
+      rule: rules.get(definition.from),
+    };
+  }
+
+  // A reference is a name anywhere but its own definition.
   function referenceAt(state: EditorState, pos: number) {
     const name = nameAt(state, pos);
-    return name && name.rule.head.from !== name.word.from ? name.word : null;
+    return name && !name.defines ? name : null;
   }
 
-  function definitionAt(state: EditorState, pos: number): TextRange | null {
-    const p = toLsp(state.doc, pos);
-    const loc = JSON.parse(lsp.definition(source, p.line, p.character)) as LspLocation | null;
-    if (!loc) return null;
-    return { from: toOffset(state.doc, loc.range.start), to: toOffset(state.doc, loc.range.end) };
+  // The labeled alternative whose label is at `label`, with its rule.
+  function alternativeOf(label: TextRange) {
+    for (const rule of rules.values()) {
+      if (label.from < rule.rule.from || label.to > rule.rule.to) continue;
+      for (const child of rule.symbol.children ?? []) {
+        const alternative = { from: toOffset(doc, child.range.start), to: toOffset(doc, child.range.end) };
+        if (alternative.from <= label.from && label.to <= alternative.to) return { rule, alternative };
+      }
+    }
+    return null;
   }
 
-  function reveal(from: number, to = from) {
+  // Selects from..to and brings `shown` into view, the text to see with the
+  // selection: a rule for its head, an alternative for its label. The view
+  // does not scroll when `shown` is already visible, in the view and in the
+  // window. It otherwise centers `shown`, or puts its start at the top when it
+  // is taller than the view.
+  function reveal(from: number, to = from, shown: TextRange = { from, to }) {
+    const top = view.documentTop + view.lineBlockAt(shown.from).top;
+    const bottom = view.documentTop + view.lineBlockAt(shown.to).bottom;
+    const scroller = view.scrollDOM.getBoundingClientRect();
+    const height = view.scrollDOM.clientHeight;
+    const scroll = top >= Math.max(scroller.top, 0) && bottom <= Math.min(scroller.bottom, window.innerHeight)
+      ? []
+      : bottom - top <= height
+        ? [EditorView.scrollIntoView(EditorSelection.range(shown.from, shown.to), { y: "center" })]
+        : [EditorView.scrollIntoView(shown.from, { y: "start", yMargin: 24 })];
     view.dispatch({
       selection: EditorSelection.range(from, to),
       effects: [
-        EditorView.scrollIntoView(from, { y: "start", yMargin: 24 }),
+        ...scroll,
         flash.set.of(Decoration.set([Decoration.line({ class: "cm-lsp-flash" }).range(view.state.doc.lineAt(from).from)])),
       ],
     });
     setTimeout(() => view.dispatch({ effects: flash.set.of(Decoration.none) }), 900);
   }
 
-  function goToDefinition(pos: number) {
-    const target = definitionAt(view.state, pos);
-    if (!target) return;
-    reveal(target.from);
+  function goToDefinition(name: Name) {
+    const shown = name.rule ? name.rule.rule : alternativeOf(name.definition)?.alternative;
+    reveal(name.definition.from, name.definition.from, shown);
     view.focus();
   }
 
+  // The definition of the name at pos and the references to it, from the
+  // language server. Empty when pos is not on a name.
   function references(pos: number): TextRange[] {
-    const name = nameAt(view.state, pos);
-    if (!name) return [];
-    const p = toLsp(view.state.doc, name.word.from);
+    const p = toLsp(view.state.doc, pos);
     return (JSON.parse(lsp.references(source, p.line, p.character, true)) as LspLocation[]).map((r) => ({
       from: toOffset(view.state.doc, r.range.start),
       to: toOffset(view.state.doc, r.range.end),
     }));
   }
 
-  // How many places refer to a rule, its own head not counted. Counted on first
-  // hover: a large grammar takes too long to count every rule up front.
-  const referenceCounts = new Map<string, number>();
-  function referenceCount(rule: Rule) {
-    if (!referenceCounts.has(rule.symbol.name)) {
-      const p = toLsp(doc, rule.head.from);
-      referenceCounts.set(rule.symbol.name, (JSON.parse(lsp.references(source, p.line, p.character, false)) as LspLocation[]).length);
+  // How many places refer to a definition, the definition itself not counted.
+  // Counted on first hover: a large grammar takes too long to count every
+  // definition up front.
+  const referenceCounts = new Map<number, number>();
+  function referenceCount(definition: TextRange) {
+    if (!referenceCounts.has(definition.from)) {
+      const p = toLsp(doc, definition.from);
+      referenceCounts.set(definition.from, (JSON.parse(lsp.references(source, p.line, p.character, false)) as LspLocation[]).length);
     }
-    return referenceCounts.get(rule.symbol.name)!;
+    return referenceCounts.get(definition.from)!;
   }
 
   let pressed: { x: number; y: number } | null = null;
+  // The word whose card a jump closed. The card stays closed until the pointer
+  // leaves the word, because the pointer is still over it after the jump.
+  let dismissed: number | null = null;
+  // Escape closes a card, and the next move of the pointer over the word
+  // opens it again.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") view.dispatch({ effects: closeHoverTooltips });
+  });
 
   // posAtCoords snaps to the nearest position, so the pointer can be past the
   // end of a line and still land on its last word; check it is over the word.
@@ -490,14 +549,14 @@ function lspFeatures(
     }
   });
 
-  // A rule head offers its references; a click on the count lists them.
-  function headCard(v: EditorView, name: RuleName): Tooltip {
+  // A definition offers its references; a click on the count lists them.
+  function definitionCard(v: EditorView, name: Name): Tooltip {
     return {
       pos: name.word.from,
       end: name.word.to,
-      above: false,
+      above: true,
       create() {
-        const count = referenceCount(name.rule);
+        const count = referenceCount(name.definition);
         const dom = document.createElement("div");
         dom.className = "cm-lsp-peek";
         if (count === 0) {
@@ -513,7 +572,7 @@ function lspFeatures(
           button.addEventListener("mousedown", (event) => {
             event.preventDefault();
             v.dispatch({ effects: closeHoverTooltips });
-            onReferences(name.rule);
+            onReferences(name);
           });
           dom.append(button);
         }
@@ -524,27 +583,53 @@ function lspFeatures(
 
   const peek = hoverTooltip((v, pos) => {
     const name = nameAt(v.state, pos);
-    if (name && name.rule.head.from === name.word.from) return headCard(v, name);
-    const word = referenceAt(v.state, pos);
-    if (!word) return null;
-    const target = definitionAt(v.state, word.from);
-    const rule = target && [...rules.values()].find((r) => r.head.from === target.from);
-    if (!rule) return null;
+    if (!name || name.word.from === dismissed) return null;
+    if (name.defines) return definitionCard(v, name);
+    const rule = name.rule;
+    const labeled = rule ? null : alternativeOf(name.definition);
+    if (!rule && !labeled) return null;
     return {
-      pos: word.from,
-      end: word.to,
-      above: false,
+      pos: name.word.from,
+      end: name.word.to,
+      above: true,
       create() {
         const dom = document.createElement("div");
         dom.className = "cm-lsp-peek";
-        // The first 12 lines of the rule, and an ellipsis for the rest.
         const doc = v.state.doc;
-        const first = doc.lineAt(rule.rule.from).number;
-        const last = doc.lineAt(rule.rule.to).number;
-        const cut = last - first >= 12 ? doc.line(first + 11).to : rule.rule.to;
-        const pre = highlighted(doc, tokens, rule.rule.from, cut);
-        if (cut < rule.rule.to) pre.append("\n  …");
-        dom.append(pre);
+        if (rule) {
+          // The first 12 lines of the rule, and an ellipsis for the rest.
+          const first = doc.lineAt(rule.rule.from).number;
+          const last = doc.lineAt(rule.rule.to).number;
+          const cut = last - first >= 12 ? doc.line(first + 11).to : rule.rule.to;
+          const pre = highlighted(doc, tokens, rule.rule.from, cut);
+          if (cut < rule.rule.to) pre.append("\n  …");
+          dom.append(pre);
+        } else {
+          // The head of the rule and the labeled alternative, with an ellipsis
+          // for the alternatives before it and for those after it. The
+          // alternative keeps its `=`, `|`, or `>` and its associativity. The
+          // label follows the symbols directly, without the spaces that align
+          // it with the other labels of the rule.
+          const { rule: owner, alternative } = labeled!;
+          const label = name.definition;
+          const symbols = doc.sliceString(alternative.from, label.from).trimEnd();
+          const withoutComments = (from: number, to: number) => doc.sliceString(from, to).replace(/\/\/.*/g, "").trim();
+          const lineStart = doc.lineAt(alternative.from).from;
+          const prefix = /([=|>])\s*(left|right|none)?\s*$/.exec(doc.sliceString(lineStart, alternative.from));
+          const first = prefix?.[1] === "=";
+          const last = withoutComments(alternative.to, owner.rule.to) === "";
+          const pre = highlighted(doc, tokens, owner.head.from, owner.head.to);
+          pre.append(first ? "\n  = " : `\n  = …\n  ${prefix?.[1] ?? "|"} `);
+          if (prefix?.[2]) {
+            const from = lineStart + prefix.index + prefix[0].indexOf(prefix[2]);
+            pre.append(...highlighted(doc, tokens, from, from + prefix[2].length).childNodes, " ");
+          }
+          pre.append(...highlighted(doc, tokens, alternative.from, alternative.from + symbols.length).childNodes);
+          pre.append("  ");
+          pre.append(...highlighted(doc, tokens, label.from, label.to).childNodes);
+          if (!last) pre.append("\n  …");
+          dom.append(pre);
+        }
         return { dom };
       },
     };
@@ -558,15 +643,16 @@ function lspFeatures(
     occurrencePlugin,
     peek,
     EditorView.domEventHandlers({
-      // A reference under the pointer is underlined as a link; a rule head,
+      // A reference under the pointer is underlined as a link; a definition,
       // which has a card but no click, gets a dotted underline instead.
       mousemove(event, v) {
         const pos = v.posAtCoords({ x: event.clientX, y: event.clientY });
         const name = pos == null ? null : nameAt(v.state, pos);
         let mark: (TextRange & { cls: string }) | null = null;
-        if (name && overWord(v, name.word, event.clientX)) {
-          const head = name.rule.head.from === name.word.from;
-          mark = { ...name.word, cls: head ? "cm-lsp-head" : "cm-lsp-link" };
+        const hovered = name && overWord(v, name.word, event.clientX) ? name.word.from : null;
+        if (hovered !== dismissed) dismissed = null;
+        if (hovered != null) {
+          mark = { ...name!.word, cls: name!.defines ? "cm-lsp-head" : "cm-lsp-link" };
         }
         const current = v.state.field(link.field);
         let same = false;
@@ -577,6 +663,7 @@ function lspFeatures(
           : Decoration.none) });
       },
       mouseleave(_event, v) {
+        dismissed = null;
         if (v.state.field(link.field).size) v.dispatch({ effects: link.set.of(Decoration.none) });
       },
       // CodeMirror redraws the word under the pointer between mousedown and
@@ -591,9 +678,11 @@ function lspFeatures(
         pressed = null;
         if (!start || Math.abs(event.clientX - start.x) > 3 || Math.abs(event.clientY - start.y) > 3) return false;
         const pos = v.posAtCoords({ x: event.clientX, y: event.clientY });
-        const word = pos == null ? null : referenceAt(v.state, pos);
-        if (!word || !overWord(v, word, event.clientX)) return false;
-        setTimeout(() => goToDefinition(pos!));
+        const name = pos == null ? null : referenceAt(v.state, pos);
+        if (!name || !overWord(v, name.word, event.clientX)) return false;
+        dismissed = name.word.from;
+        v.dispatch({ effects: closeHoverTooltips });
+        setTimeout(() => goToDefinition(name));
         return false;
       },
     }),
@@ -739,7 +828,16 @@ function mountGrammarView(host: HTMLElement, { source, name, ruleButtonHost, too
         // when it does; the ranges arrive with a fresh gutter then.
         foldSlot.of(folding([])),
         lspSlot.of([]),
-        tooltips({ parent: cards }),
+        // A card stays inside the visible part of the view. It opens above
+        // its word, or below when there is no room above, and it moves left
+        // when it would pass the right edge.
+        tooltips({
+          parent: cards,
+          tooltipSpace: () => {
+            const { left, right, top, bottom } = host.getBoundingClientRect();
+            return { left, right, top: Math.max(top, 0), bottom: Math.min(bottom, window.innerHeight) };
+          },
+        }),
         drawSelection(),
         highlightActiveLine(),
         bracketMatching(),
@@ -785,7 +883,7 @@ function mountGrammarView(host: HTMLElement, { source, name, ruleButtonHost, too
       label: r.symbol.name,
       detail: `${r.symbol.kind === 10 ? "lexical" : "syntax"} · line ${r.symbol.selectionRange.start.line + 1}`,
       rule: r,
-      run: () => { features!.reveal(r.head.from, r.head.to); view.focus(); },
+      run: () => { features!.reveal(r.head.from, r.head.to, r.rule); view.focus(); },
     }));
     pick.open(items, {
       placeholder: "Go to rule",
@@ -800,9 +898,9 @@ function mountGrammarView(host: HTMLElement, { source, name, ruleButtonHost, too
     });
   }
 
-  function openReferences(rule: Rule) {
-    const word = rule.symbol.name;
-    const refs = features!.references(rule.head.from).filter((r) => r.from !== rule.head.from);
+  function openReferences(name: Name) {
+    const word = view.state.sliceDoc(name.definition.from, name.definition.to);
+    const refs = features!.references(name.word.from).filter((r) => r.from !== name.definition.from);
     const items = refs.map((r): QuickPickItem => {
       const line = view.state.doc.lineAt(r.from);
       const indent = line.text.length - line.text.trimStart().length;

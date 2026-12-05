@@ -3,8 +3,17 @@
 `grammar-view` shows an Iggy grammar in a read-only CodeMirror editor on the
 Iguana website. Once the language server loads, a click on a reference goes to
 its rule, and hovering a reference shows a peek of the rule. Hovering a rule head
-shows its reference count, and a click on the count lists the references. A Go to
-rule button lists the rules.
+shows its reference count, and a click on the count lists the references. The
+label in an exclusion such as `A!x` is a reference as well: a click goes to the
+`#x` label of `A`, hovering it shows the alternative with that label, and
+hovering `#x` shows the count of its exclusions. A Go to rule button lists the
+rules.
+
+A hover card opens above its word, or below when there is no room above, and it
+stays inside the view. Escape closes it. A jump does not scroll when its target
+is already visible. Otherwise it centers the target, which is the rule for a rule
+head and the alternative for a label. A rule taller than the view starts at the
+top.
 
 The module mounts itself when it loads, so the host page needs one script tag:
 

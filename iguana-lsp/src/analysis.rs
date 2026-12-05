@@ -1,6 +1,5 @@
 use std::time::Duration;
 
-use iguana_compiler::grammar::symbols::DefinitionId;
 use iguana_compiler::spans::build_spans;
 use iguana_runtime::{arena::Arena, input::Input, utf16::Utf16Columns};
 use lsp_types::{Diagnostic, DocumentSymbol, FoldingRange, Position, Range, SemanticToken};
@@ -124,39 +123,32 @@ impl Analysis {
         &self.diagnostics
     }
 
-    /// The rule head of the name at `position`, or `None` when `position` is
-    /// not on a resolved name.
+    /// The definition of the name at `position`, or `None` when `position` is
+    /// not on a resolved name. The definition of a rule name is the rule head.
+    /// The definition of the label in an exclusion such as `A!x` is the `#x`
+    /// label of `A`.
     pub fn definition(&self, position: Position) -> Option<Range> {
-        let definition = self.definition_id_at(position)?;
-        let &head = self.names.definitions.get(&definition)?;
-        Some(to_range(head, &self.input, &self.columns))
+        let offset = to_offset(position, &self.input, &self.columns)?;
+        let definition = self.names.references_at(offset)?.0?;
+        Some(to_range(definition, &self.input, &self.columns))
     }
 
     /// The references to the name at `position`, in source order. The list
-    /// starts with the rule head when `include_declaration` is true, and it is
-    /// empty when `position` is not on a resolved name.
+    /// starts with the definition when `include_declaration` is true, and it
+    /// is empty when `position` is not on a resolved name.
     pub fn references(&self, position: Position, include_declaration: bool) -> Vec<Range> {
-        let Some(definition) = self.definition_id_at(position) else {
+        let Some((definition, references)) = to_offset(position, &self.input, &self.columns)
+            .and_then(|offset| self.names.references_at(offset))
+        else {
             return vec![];
         };
 
-        let mut ranges = vec![];
-        if include_declaration {
-            if let Some(&head) = self.names.definitions.get(&definition) {
-                ranges.push(to_range(head, &self.input, &self.columns));
-            }
-        }
-        if let Some(references) = self.names.references.get(&definition) {
-            for &span in references {
-                ranges.push(to_range(span, &self.input, &self.columns));
-            }
-        }
-        ranges
-    }
-
-    fn definition_id_at(&self, position: Position) -> Option<DefinitionId> {
-        let offset = to_offset(position, &self.input, &self.columns)?;
-        self.names.definition_id_at(offset)
+        let definition = definition.filter(|_| include_declaration);
+        definition
+            .iter()
+            .chain(references)
+            .map(|&span| to_range(span, &self.input, &self.columns))
+            .collect()
     }
 }
 
@@ -165,6 +157,7 @@ mod tests {
     use super::*;
     use crate::semantic_tokens::token_type;
     use iggy::highlighting::Group;
+    use iguana_compiler::grammar::symbols::DefinitionId;
     use iguana_compiler::spans::GrammarSpans;
     use lsp_types::DiagnosticSeverity;
     use std::{
@@ -475,6 +468,74 @@ Long
         assert_eq!(analysis.document_symbols().len(), 2);
     }
 
+    // `Add` is a label of `E` and of `F`, and `B` is a label of `E` and a rule.
+    const LABELS: &str = r#"
+grammar T
+
+S
+  = E!Add !>> "x"
+  | E!Add!B
+  | F!Add
+  | E!Sub
+
+E
+  = "a"      #B
+  > E "+" E  #Add
+
+F
+  = "f"  #Add
+
+B
+  = "b"
+"#;
+
+    #[test]
+    fn definition_of_an_excluded_label_is_the_label_of_the_alternative() {
+        for (line, column) in [(3, 6), (4, 6)] {
+            let range = find_def(LABELS, line, column).unwrap();
+            assert_eq!(range.start, Position::new(10, 13));
+            assert_eq!(range.end, Position::new(10, 17));
+        }
+    }
+
+    #[test]
+    fn an_excluded_label_is_looked_up_in_the_rule_of_the_exclusion() {
+        let range = find_def(LABELS, 5, 6).unwrap();
+        assert_eq!(range.start, Position::new(13, 9));
+    }
+
+    #[test]
+    fn an_excluded_label_with_the_name_of_a_rule_is_not_a_reference_to_the_rule() {
+        let range = find_def(LABELS, 4, 10).unwrap();
+        assert_eq!(range.start, Position::new(9, 13));
+        assert!(find_refs(LABELS, 15, 0, false).is_empty());
+    }
+
+    #[test]
+    fn definition_of_a_label_is_the_label() {
+        let range = find_def(LABELS, 10, 14).unwrap();
+        assert_eq!(range.start, Position::new(10, 13));
+    }
+
+    #[test]
+    fn references_to_a_label_are_its_exclusions() {
+        let starts = |ranges: Vec<Range>| ranges.iter().map(|r| r.start).collect::<Vec<_>>();
+        let exclusions = vec![Position::new(3, 6), Position::new(4, 6)];
+        // From the label and from one of its exclusions.
+        assert_eq!(starts(find_refs(LABELS, 10, 14, false)), exclusions);
+        assert_eq!(starts(find_refs(LABELS, 4, 6, false)), exclusions);
+
+        let mut with_definition = vec![Position::new(10, 13)];
+        with_definition.extend(exclusions);
+        assert_eq!(starts(find_refs(LABELS, 10, 14, true)), with_definition);
+    }
+
+    #[test]
+    fn an_excluded_label_the_rule_does_not_have_is_not_a_name() {
+        assert!(find_def(LABELS, 6, 6).is_none());
+        assert!(find_refs(LABELS, 6, 6, true).is_empty());
+    }
+
     #[test]
     fn empty_source_is_not_on_a_name() {
         let analysis = Analysis::new("");
@@ -515,6 +576,10 @@ Long
         let names = NameResolutionIndex::new(&grammar_def, &spans);
 
         for offset in 0..input.len() {
+            // The scan finds rule names only.
+            if names.is_on_label(offset) {
+                continue;
+            }
             let position = crate::to_position(offset, &input, &columns);
             let definition = scan_for_definition(&names, &spans, offset);
             let head = definition.and_then(|id| names.definitions.get(&id));

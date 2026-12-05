@@ -72,6 +72,8 @@ pub struct GrammarSpans<'a> {
     pub syntax_rules: FxHashMap<ByAddress<&'a SyntaxRule>, SourceRegion>,
     pub lexical_rules: FxHashMap<ByAddress<&'a LexicalRule>, SourceRegion>,
     pub alternatives: FxHashMap<ByAddress<&'a Alternative>, SourceRegion>,
+    /// A map from each labeled alternative to the span of its `#label`.
+    pub alternative_labels: FxHashMap<ByAddress<&'a Alternative>, Span>,
     pub symbols: FxHashMap<ByAddress<&'a Symbol>, SourceRegion>,
     pub identifiers: FxHashMap<ByAddress<&'a Identifier>, SourceRegion>,
     /// A map from each restriction operand of a syntax rule to its region.
@@ -145,6 +147,14 @@ impl<'a> GrammarSpans<'a> {
         self.terminals
             .get(&ByAddress(terminal))
             .unwrap_or_else(|| panic!("terminal `{}` has no source region", terminal.name))
+    }
+
+    /// The span of the `#label` of `alternative`, or `None` when the
+    /// alternative does not have a label.
+    pub fn alternative_label(&self, alternative: &'a Alternative) -> Option<Span> {
+        self.alternative_labels
+            .get(&ByAddress(alternative))
+            .copied()
     }
 
     /// The spans of the `!label` conditions on an `Exclude` symbol, in source
@@ -348,13 +358,20 @@ fn collect_syntax_rule_spans<'a>(
             spans
                 .alternatives
                 .insert(ByAddress(gr_alt), SourceRegion::new(alt_span));
-            let pt_syms: Vec<_> = match pt_alt {
-                parse_tree::Alternative::Symbols { symbols, .. } => symbols.symbols().collect(),
-                parse_tree::Alternative::Empty { .. } => Vec::new(),
+            let (pt_syms, label): (Vec<_>, _) = match pt_alt {
+                parse_tree::Alternative::Symbols { symbols, label, .. } => {
+                    (symbols.symbols().collect(), label)
+                }
+                parse_tree::Alternative::Empty { label, .. } => (Vec::new(), label),
                 parse_tree::Alternative::Amb(_) => {
                     unreachable!("ambiguous trees are rejected before this point")
                 }
             };
+            if let Some(label) = label.value() {
+                spans
+                    .alternative_labels
+                    .insert(ByAddress(gr_alt), label.span());
+            }
             for (gr_sym, pt_sym) in gr_alt.symbols.iter().zip(pt_syms) {
                 collect_symbol_spans(gr_sym, pt_sym, input, spans);
             }

@@ -5,6 +5,11 @@ symbols, folding, go-to-definition, and find-references navigation for
 [Iggy](https://iguana-parser.org/docs/grammar-definition/) grammars. The server
 communicates over standard input and output.
 
+Go-to-definition and find-references work on rule names and on the labels of
+alternatives. The definition of a rule name is the rule head. The definition of
+the label in an exclusion such as `A!x` is the `#x` label of `A`, and the
+references to `#x` are the exclusions of that label.
+
 The [Iguana extension for VS Code](https://github.com/iguana-parser/iguana-rs/tree/main/editors/vscode)
 launches `iguana-lsp` as a separate process.
 
