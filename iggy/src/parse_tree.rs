@@ -301,6 +301,21 @@ impl<'a> ParseTree<'a> {
             ParseTree::Token(token) => token.kind.name(),
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ParseTree::Rule(node) => node.alternative_label(),
+            ParseTree::Annotation(node) => node.alternative_label(),
+            ParseTree::RegexPostCondition(node) => node.alternative_label(),
+            ParseTree::RegexOperand(node) => node.alternative_label(),
+            ParseTree::Alternative(node) => node.alternative_label(),
+            ParseTree::Symbol(node) => node.alternative_label(),
+            ParseTree::PostCondition(node) => node.alternative_label(),
+            ParseTree::Operand(node) => node.alternative_label(),
+            ParseTree::Regex(node) => node.alternative_label(),
+            ParseTree::Literal(node) => node.alternative_label(),
+            _ => None,
+        }
+    }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match self {
             ParseTree::Grammar(node) => node.child(index),
@@ -1927,6 +1942,13 @@ impl<'a> Rule<'a> {
             _ => "Rule",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Rule::SyntaxRule { .. } => Some("SyntaxRule"),
+            Rule::RegexRule { .. } => Some("RegexRule"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2050,6 +2072,13 @@ impl<'a> Annotation<'a> {
         match self {
             Annotation::Amb(_) => "Amb",
             _ => "Annotation",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Annotation::NoLayout { .. } => Some("NoLayout"),
+            Annotation::Layout { .. } => Some("Layout"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2311,6 +2340,13 @@ impl<'a> RegexPostCondition<'a> {
             _ => "RegexPostCondition",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            RegexPostCondition::Except { .. } => Some("Except"),
+            RegexPostCondition::FollowRestriction { .. } => Some("FollowRestriction"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2356,6 +2392,15 @@ impl<'a> RegexOperand<'a> {
         match self {
             RegexOperand::Amb(_) => "Amb",
             _ => "RegexOperand",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            RegexOperand::CharClass { .. } => Some("CharClass"),
+            RegexOperand::Char { .. } => Some("Char"),
+            RegexOperand::Literal { .. } => Some("Literal"),
+            RegexOperand::Identifier { .. } => Some("Identifier"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2495,6 +2540,13 @@ impl<'a> Alternative<'a> {
             _ => "Alternative",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Alternative::Symbols { .. } => Some("Symbols"),
+            Alternative::Empty { .. } => Some("Empty"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2600,6 +2652,22 @@ impl<'a> Symbol<'a> {
         match self {
             Symbol::Amb(_) => "Amb",
             _ => "Symbol",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Symbol::Identifier { .. } => Some("Identifier"),
+            Symbol::Paren { .. } => Some("Paren"),
+            Symbol::Literal { .. } => Some("Literal"),
+            Symbol::StarSep { .. } => Some("StarSep"),
+            Symbol::PlusSep { .. } => Some("PlusSep"),
+            Symbol::Star { .. } => Some("Star"),
+            Symbol::Plus { .. } => Some("Plus"),
+            Symbol::Opt { .. } => Some("Opt"),
+            Symbol::PostCondition { .. } => Some("PostCondition"),
+            Symbol::PreCondition { .. } => Some("PreCondition"),
+            Symbol::Labeled { .. } => Some("Labeled"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2722,6 +2790,18 @@ impl<'a> PostCondition<'a> {
             _ => "PostCondition",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            PostCondition::Except { .. } => Some("Except"),
+            PostCondition::Require { .. } => Some("Require"),
+            PostCondition::FollowRestriction { .. } => Some("FollowRestriction"),
+            PostCondition::LayoutAwareFollowRestriction { .. } => {
+                Some("LayoutAwareFollowRestriction")
+            }
+            PostCondition::Exclude { .. } => Some("Exclude"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2757,6 +2837,13 @@ impl<'a> Operand<'a> {
         match self {
             Operand::Amb(_) => "Amb",
             _ => "Operand",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Operand::Identifier { .. } => Some("Identifier"),
+            Operand::Literal { .. } => Some("Literal"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2830,6 +2917,19 @@ impl<'a> Regex<'a> {
             _ => "Regex",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Regex::Plus { .. } => Some("Plus"),
+            Regex::Star { .. } => Some("Star"),
+            Regex::Opt { .. } => Some("Opt"),
+            Regex::Paren { .. } => Some("Paren"),
+            Regex::CharClass { .. } => Some("CharClass"),
+            Regex::Char { .. } => Some("Char"),
+            Regex::Literal { .. } => Some("Literal"),
+            Regex::Identifier { .. } => Some("Identifier"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2874,6 +2974,14 @@ impl<'a> Literal<'a> {
         match self {
             Literal::Amb(_) => "Amb",
             _ => "Literal",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Literal::Plain { .. } => Some("Plain"),
+            Literal::IgnoreCase { .. } => Some("IgnoreCase"),
+            Literal::Exact { .. } => Some("Exact"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -6387,6 +6495,9 @@ impl<'a> parse_tree::ParseTreeNode for ParseTree<'a> {
     }
     fn display_name(&self) -> &'static str {
         ParseTree::display_name(self)
+    }
+    fn alternative_label(&self) -> Option<&'static str> {
+        ParseTree::alternative_label(self)
     }
     fn span(&self) -> Span {
         ParseTree::span(self)

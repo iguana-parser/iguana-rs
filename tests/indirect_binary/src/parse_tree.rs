@@ -412,6 +412,20 @@ impl<'a> ParseTree<'a> {
             ParseTree::Token(token) => token.kind.name(),
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ParseTree::ExcludedOperand(node) => node.alternative_label(),
+            ParseTree::PackedMiddle(node) => node.alternative_label(),
+            ParseTree::OwnLabel(node) => node.alternative_label(),
+            ParseTree::OwnOperand(node) => node.alternative_label(),
+            ParseTree::ExcludeOnly(node) => node.alternative_label(),
+            ParseTree::Dynamic(node) => node.alternative_label(),
+            ParseTree::DynamicOperand(node) => node.alternative_label(),
+            ParseTree::IndirectExclude(node) => node.alternative_label(),
+            ParseTree::IndirectExcludeOperand(node) => node.alternative_label(),
+            _ => None,
+        }
+    }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match self {
             ParseTree::S(node) => node.child(index),
@@ -3880,6 +3894,13 @@ impl<'a> ExcludedOperand<'a> {
             _ => "ExcludedOperand",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ExcludedOperand::Plain { .. } => Some("plain"),
+            ExcludedOperand::Paren { .. } => Some("paren"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -4376,6 +4397,13 @@ impl<'a> PackedMiddle<'a> {
         match self {
             PackedMiddle::Amb(_) => "Amb",
             _ => "PackedMiddle",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            PackedMiddle::Plain { .. } => Some("plain"),
+            PackedMiddle::Paren { .. } => Some("paren"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -5146,6 +5174,13 @@ impl<'a> OwnLabel<'a> {
             _ => "OwnLabel",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            OwnLabel::Atom { .. } => Some("atom"),
+            OwnLabel::Binary { .. } => Some("binary"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -5185,6 +5220,13 @@ impl<'a> OwnOperand<'a> {
         match self {
             OwnOperand::Amb(_) => "Amb",
             _ => "OwnOperand",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            OwnOperand::Allowed { .. } => Some("allowed"),
+            OwnOperand::Blocked { .. } => Some("blocked"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -5261,6 +5303,12 @@ impl<'a> ExcludeOnly<'a> {
         match self {
             ExcludeOnly::Amb(_) => "Amb",
             _ => "ExcludeOnly",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ExcludeOnly::Blocked { .. } => Some("blocked"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -6016,6 +6064,15 @@ impl<'a> Dynamic<'a> {
             _ => "Dynamic",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Dynamic::Binary { .. } => Some("binary"),
+            Dynamic::Prefix { .. } => Some("prefix"),
+            Dynamic::Postfix { .. } => Some("postfix"),
+            Dynamic::Atom { .. } => Some("atom"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -6051,6 +6108,13 @@ impl<'a> DynamicOperand<'a> {
         match self {
             DynamicOperand::Amb(_) => "Amb",
             _ => "DynamicOperand",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            DynamicOperand::Pass { .. } => Some("pass"),
+            DynamicOperand::Closed { .. } => Some("closed"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -6987,6 +7051,13 @@ impl<'a> IndirectExclude<'a> {
             _ => "IndirectExclude",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            IndirectExclude::Atom { .. } => Some("atom"),
+            IndirectExclude::Binary { .. } => Some("binary"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -7027,6 +7098,13 @@ impl<'a> IndirectExcludeOperand<'a> {
         match self {
             IndirectExcludeOperand::Amb(_) => "Amb",
             _ => "IndirectExcludeOperand",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            IndirectExcludeOperand::Pass { .. } => Some("pass"),
+            IndirectExcludeOperand::Closed { .. } => Some("closed"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -10541,6 +10619,9 @@ impl<'a> parse_tree::ParseTreeNode for ParseTree<'a> {
     }
     fn display_name(&self) -> &'static str {
         ParseTree::display_name(self)
+    }
+    fn alternative_label(&self) -> Option<&'static str> {
+        ParseTree::alternative_label(self)
     }
     fn span(&self) -> Span {
         ParseTree::span(self)

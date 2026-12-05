@@ -58,6 +58,12 @@ impl<'a> ParseTree<'a> {
             ParseTree::Token(token) => token.kind.name(),
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ParseTree::S(node) => node.alternative_label(),
+            _ => None,
+        }
+    }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match self {
             ParseTree::S(node) => node.child(index),
@@ -246,6 +252,13 @@ impl<'a> S<'a> {
         match self {
             S::Amb(_) => "Amb",
             _ => "S",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            S::Word { .. } => Some("Word"),
+            S::Id { .. } => Some("Id"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -550,6 +563,9 @@ impl<'a> parse_tree::ParseTreeNode for ParseTree<'a> {
     }
     fn display_name(&self) -> &'static str {
         ParseTree::display_name(self)
+    }
+    fn alternative_label(&self) -> Option<&'static str> {
+        ParseTree::alternative_label(self)
     }
     fn span(&self) -> Span {
         ParseTree::span(self)

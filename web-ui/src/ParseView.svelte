@@ -55,6 +55,8 @@
   interface TreeNode {
     id: number;
     label: string;
+    // The label of the node's alternative, without its `#`.
+    alternativeLabel?: string;
     kind: "Nonterminal" | "Token" | "Amb";
     start: number;
     end: number;
@@ -228,7 +230,7 @@
       // only while the same tree is filtered again (setDisplayOptions).
       const pathKey = node.path_key ?? node.id;
       if (seen.has(nodeId)) {
-        return { id: node.id, label: node.label, kind: node.kind, start: node.start, end: node.end, pathKey, children: [], ref: true, key: `ref-${nodeId}-${refCounter++}` };
+        return { id: node.id, label: node.label, alternativeLabel: node.alternative_label, kind: node.kind, start: node.start, end: node.end, pathKey, children: [], ref: true, key: `ref-${nodeId}-${refCounter++}` };
       }
       seen.add(nodeId);
       if (parentId !== null) parentMap.set(node.id, parentId);
@@ -236,6 +238,7 @@
       return {
         id: node.id,
         label: node.label,
+        alternativeLabel: node.alternative_label,
         kind: node.kind,
         start: node.start,
         end: node.end,
@@ -286,6 +289,12 @@
   // "Spans" checkbox in the Show menu. Label-only, so unlike the structural
   // toggles below it does not pass through buildDisplayGraph.
   let showSpans = $state(false);
+
+  // Show the label of a node's alternative on the tree rows, such as #Add
+  // after Expr. True by default, driven by the "Labels" checkbox in the Show
+  // menu. It changes only the tree rows, so the menu has the checkbox only in
+  // the Tree tab.
+  let showLabels = $state(true);
 
   // Whether the Show menu (the parse tree display toggles) is open.
   let viewMenuOpen = $state(false);
@@ -1717,6 +1726,12 @@
                       onchange={(e) => setDisplayOptions({ showWrappers: e.currentTarget.checked })} />
                     Wrappers
                   </label>
+                  {#if activeTab === "tree"}
+                    <label>
+                      <input type="checkbox" bind:checked={showLabels} />
+                      Labels
+                    </label>
+                  {/if}
                   <label>
                     <input type="checkbox" checked={showSpans}
                       onchange={(e) => setShowSpans(e.currentTarget.checked)} />
@@ -1797,6 +1812,9 @@
                     >
                       {node.label}{#if node.ref}<span class="tree-ref-icon"><CornerRightUp size={13} /></span>{/if}
                     </span>
+                    {#if showLabels && node.alternativeLabel}
+                      <span class="tree-alt-label">#{node.alternativeLabel}</span>
+                    {/if}
                     {#if showSpans}
                       <span class="tree-span">[{node.start}:{node.end}]</span>
                     {/if}
@@ -2404,6 +2422,11 @@
     display: inline-flex;
     vertical-align: middle;
     margin-left: 4px;
+  }
+
+  /* The label of a node's alternative, in the color of a label in a grammar. */
+  .tree-alt-label {
+    color: var(--iguana-syntax-label, #d7ba7d);
   }
 
   .tree-span {

@@ -154,6 +154,41 @@ impl<'a> ParseTree<'a> {
             ParseTree::Token(token) => token.kind.name(),
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ParseTree::Direct(node) => node.alternative_label(),
+            ParseTree::MutualC(node) => node.alternative_label(),
+            ParseTree::MutualB(node) => node.alternative_label(),
+            ParseTree::ChainC(node) => node.alternative_label(),
+            ParseTree::ChainA(node) => node.alternative_label(),
+            ParseTree::ChainB(node) => node.alternative_label(),
+            ParseTree::SharedA(node) => node.alternative_label(),
+            ParseTree::SharedB(node) => node.alternative_label(),
+            ParseTree::TwoExitsC(node) => node.alternative_label(),
+            ParseTree::TwoExitsB(node) => node.alternative_label(),
+            ParseTree::TwoRoutesC(node) => node.alternative_label(),
+            ParseTree::TwoRoutesA(node) => node.alternative_label(),
+            ParseTree::TwoRoutesB(node) => node.alternative_label(),
+            ParseTree::Nullable(node) => node.alternative_label(),
+            ParseTree::SiblingC(node) => node.alternative_label(),
+            ParseTree::SiblingD(node) => node.alternative_label(),
+            ParseTree::EmptyE(node) => node.alternative_label(),
+            ParseTree::EmptyF(node) => node.alternative_label(),
+            ParseTree::ParentC(node) => node.alternative_label(),
+            ParseTree::ParentD(node) => node.alternative_label(),
+            ParseTree::OverlapC(node) => node.alternative_label(),
+            ParseTree::OverlapB(node) => node.alternative_label(),
+            ParseTree::IntermediateY(node) => node.alternative_label(),
+            ParseTree::IntermediateA(node) => node.alternative_label(),
+            ParseTree::IntermediateB(node) => node.alternative_label(),
+            ParseTree::MidInput(node) => node.alternative_label(),
+            ParseTree::Consuming(node) => node.alternative_label(),
+            ParseTree::Ordinary(node) => node.alternative_label(),
+            ParseTree::Optional(node) => node.alternative_label(),
+            ParseTree::Grouped(node) => node.alternative_label(),
+            _ => None,
+        }
+    }
     pub(crate) fn child(&self, index: usize) -> Option<ParseTree<'a>> {
         match self {
             ParseTree::Direct(node) => node.child(index),
@@ -1371,6 +1406,13 @@ impl<'a> Direct<'a> {
             _ => "Direct",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Direct::C1 { .. } => Some("C1"),
+            Direct::C2 { .. } => Some("C2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -1412,6 +1454,13 @@ impl<'a> MutualC<'a> {
             _ => "MutualC",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            MutualC::C1 { .. } => Some("C1"),
+            MutualC::C2 { .. } => Some("C2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -1447,6 +1496,12 @@ impl<'a> MutualB<'a> {
             MutualB::Amb(_) => "Amb",
             MutualB::Cycle { .. } => "Cycle",
             _ => "MutualB",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            MutualB::B1 { .. } => Some("B1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -1497,6 +1552,13 @@ impl<'a> ChainC<'a> {
             _ => "ChainC",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ChainC::C1 { .. } => Some("C1"),
+            ChainC::C2 { .. } => Some("C2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -1532,6 +1594,12 @@ impl<'a> ChainA<'a> {
             ChainA::Amb(_) => "Amb",
             ChainA::Cycle { .. } => "Cycle",
             _ => "ChainA",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ChainA::A1 { .. } => Some("A1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -1576,6 +1644,12 @@ impl<'a> ChainB<'a> {
             ChainB::Amb(_) => "Amb",
             ChainB::Cycle { .. } => "Cycle",
             _ => "ChainB",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ChainB::B1 { .. } => Some("B1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -1671,6 +1745,13 @@ impl<'a> SharedA<'a> {
             _ => "SharedA",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            SharedA::A1 { .. } => Some("A1"),
+            SharedA::A2 { .. } => Some("A2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -1706,6 +1787,12 @@ impl<'a> SharedB<'a> {
             SharedB::Amb(_) => "Amb",
             SharedB::Cycle { .. } => "Cycle",
             _ => "SharedB",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            SharedB::B1 { .. } => Some("B1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -1756,6 +1843,13 @@ impl<'a> TwoExitsC<'a> {
             _ => "TwoExitsC",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            TwoExitsC::C1 { .. } => Some("C1"),
+            TwoExitsC::C2 { .. } => Some("C2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -1795,6 +1889,13 @@ impl<'a> TwoExitsB<'a> {
             TwoExitsB::Amb(_) => "Amb",
             TwoExitsB::Cycle { .. } => "Cycle",
             _ => "TwoExitsB",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            TwoExitsB::B1 { .. } => Some("B1"),
+            TwoExitsB::B2 { .. } => Some("B2"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -1842,6 +1943,14 @@ impl<'a> TwoRoutesC<'a> {
             _ => "TwoRoutesC",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            TwoRoutesC::C1 { .. } => Some("C1"),
+            TwoRoutesC::C2 { .. } => Some("C2"),
+            TwoRoutesC::C3 { .. } => Some("C3"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -1877,6 +1986,12 @@ impl<'a> TwoRoutesA<'a> {
             TwoRoutesA::Amb(_) => "Amb",
             TwoRoutesA::Cycle { .. } => "Cycle",
             _ => "TwoRoutesA",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            TwoRoutesA::A1 { .. } => Some("A1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -1921,6 +2036,12 @@ impl<'a> TwoRoutesB<'a> {
             TwoRoutesB::Amb(_) => "Amb",
             TwoRoutesB::Cycle { .. } => "Cycle",
             _ => "TwoRoutesB",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            TwoRoutesB::B1 { .. } => Some("B1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -1975,6 +2096,14 @@ impl<'a> Nullable<'a> {
             _ => "Nullable",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Nullable::C1 { .. } => Some("C1"),
+            Nullable::C2 { .. } => Some("C2"),
+            Nullable::C3 { .. } => Some("C3"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2017,6 +2146,13 @@ impl<'a> SiblingC<'a> {
             _ => "SiblingC",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            SiblingC::C1 { .. } => Some("C1"),
+            SiblingC::C2 { .. } => Some("C2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2054,6 +2190,13 @@ impl<'a> SiblingD<'a> {
             _ => "SiblingD",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            SiblingD::D1 { .. } => Some("D1"),
+            SiblingD::D2 { .. } => Some("D2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2084,6 +2227,12 @@ impl<'a> EmptyE<'a> {
         match self {
             EmptyE::Amb(_) => "Amb",
             _ => "EmptyE",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            EmptyE::E1 { .. } => Some("E1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2118,6 +2267,12 @@ impl<'a> EmptyF<'a> {
             _ => "EmptyF",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            EmptyF::F1 { .. } => Some("F1"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2150,6 +2305,12 @@ impl<'a> ParentC<'a> {
         match self {
             ParentC::Amb(_) => "Amb",
             _ => "ParentC",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ParentC::C1 { .. } => Some("C1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2205,6 +2366,13 @@ impl<'a> ParentD<'a> {
             _ => "ParentD",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            ParentD::D1 { .. } => Some("D1"),
+            ParentD::D2 { .. } => Some("D2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2246,6 +2414,13 @@ impl<'a> OverlapC<'a> {
             _ => "OverlapC",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            OverlapC::C1 { .. } => Some("C1"),
+            OverlapC::C2 { .. } => Some("C2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2285,6 +2460,13 @@ impl<'a> OverlapB<'a> {
             OverlapB::Amb(_) => "Amb",
             OverlapB::Cycle { .. } => "Cycle",
             _ => "OverlapB",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            OverlapB::B1 { .. } => Some("B1"),
+            OverlapB::B2 { .. } => Some("B2"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2336,6 +2518,13 @@ impl<'a> IntermediateY<'a> {
             _ => "IntermediateY",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            IntermediateY::Y1 { .. } => Some("Y1"),
+            IntermediateY::Y2 { .. } => Some("Y2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2366,6 +2555,12 @@ impl<'a> IntermediateA<'a> {
         match self {
             IntermediateA::Amb(_) => "Amb",
             _ => "IntermediateA",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            IntermediateA::A1 { .. } => Some("A1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2404,6 +2599,13 @@ impl<'a> IntermediateB<'a> {
             _ => "IntermediateB",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            IntermediateB::B1 { .. } => Some("B1"),
+            IntermediateB::B2 { .. } => Some("B2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2436,6 +2638,12 @@ impl<'a> MidInput<'a> {
         match self {
             MidInput::Amb(_) => "Amb",
             _ => "MidInput",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            MidInput::S1 { .. } => Some("S1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2488,6 +2696,13 @@ impl<'a> Consuming<'a> {
             _ => "Consuming",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Consuming::C1 { .. } => Some("C1"),
+            Consuming::C2 { .. } => Some("C2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2519,6 +2734,12 @@ impl<'a> Ordinary<'a> {
         match self {
             Ordinary::Amb(_) => "Amb",
             _ => "Ordinary",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Ordinary::C1 { .. } => Some("C1"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -2685,6 +2906,13 @@ impl<'a> Optional<'a> {
             _ => "Optional",
         }
     }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Optional::C1 { .. } => Some("C1"),
+            Optional::C2 { .. } => Some("C2"),
+            _ => None,
+        }
+    }
     pub fn origin(&self) -> Option<Origin> {
         None
     }
@@ -2724,6 +2952,13 @@ impl<'a> Grouped<'a> {
             Grouped::Amb(_) => "Amb",
             Grouped::Cycle { .. } => "Cycle",
             _ => "Grouped",
+        }
+    }
+    pub fn alternative_label(&self) -> Option<&'static str> {
+        match self {
+            Grouped::C1 { .. } => Some("C1"),
+            Grouped::C2 { .. } => Some("C2"),
+            _ => None,
         }
     }
     pub fn origin(&self) -> Option<Origin> {
@@ -4229,6 +4464,9 @@ impl<'a> parse_tree::ParseTreeNode for ParseTree<'a> {
     }
     fn display_name(&self) -> &'static str {
         ParseTree::display_name(self)
+    }
+    fn alternative_label(&self) -> Option<&'static str> {
+        ParseTree::alternative_label(self)
     }
     fn span(&self) -> Span {
         ParseTree::span(self)

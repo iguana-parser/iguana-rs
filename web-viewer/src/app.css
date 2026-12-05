@@ -3,9 +3,10 @@
    shared components fall back to. See web-ui/src/theme.ts for what each
    property colors. In the tree, the graph, and the S-expression, a nonterminal,
    a token of a lexical rule, and a token of a literal have the colors that
-   syntax-theme.json gives a rule, a lexical rule, and a string. The dark palette keeps the components' values
-   of these, and the light one sets its own. The other light syntax colors are
-   those of Light+.
+   syntax-theme.json gives a rule, a lexical rule, and a string, and the label
+   of a node's alternative in the tree has the color of a label. The dark
+   palette keeps the components' values of these, and the light one sets its
+   own. The other light syntax colors are those of Light+.
    The theme is dark unless <html> carries data-theme="light", which App.svelte
    sets (see its theme comment). :where() keeps the specificity at zero, so a host's
    theme.css overrides any of these whatever the stylesheet order. */
@@ -42,6 +43,7 @@
   --iguana-syntax-nonterminal: #0b7565;
   --iguana-syntax-token: #a83c1a;
   --iguana-syntax-terminal: #8a3a86;
+  --iguana-syntax-label: #8a6500;
   --iguana-syntax-reference: #af00db;
   --iguana-syntax-reference-hover: #8a00ad;
   --iguana-syntax-paren: #795e26;

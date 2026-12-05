@@ -25,6 +25,8 @@ type Stylesheet = any;
 //   --iguana-warning                        an ambiguity in the input editors
 //   --iguana-syntax-nonterminal, -token, -reference, -reference-hover, -paren,
 //   -comment, -ambiguity                    the tree views' and the outline's colors
+//   --iguana-syntax-label                   the label of a node's alternative in
+//                                           the tree
 //   --iguana-syntax-terminal                a token of a lexical rule in the tree
 //                                           views; -token is then a token of a
 //                                           literal

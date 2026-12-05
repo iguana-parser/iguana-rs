@@ -30,6 +30,11 @@ struct JsonNode {
     id: u32,
     kind: &'static str,
     label: &'static str,
+    /// The label of the alternative that the node was built from
+    /// (`ParseTreeNode::alternative_label`). A node without a label does not
+    /// have the field.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    alternative_label: Option<&'static str>,
     start: u32,
     end: u32,
     origin: Option<&'static str>,
@@ -84,6 +89,7 @@ pub(super) fn to_json<N: ParseTreeNode>(
                 NodeKind::Cycle => unreachable!("cycle references are resolved before rendering"),
             },
             label: child.node.display_name(),
+            alternative_label: child.node.alternative_label(),
             start: span.left_extent,
             end: span.right_extent,
             origin: origin_name(child.node.origin()),
@@ -302,6 +308,16 @@ mod tests {
             .iter()
             .map(|node| (node["label"].as_str().unwrap(), key(node)))
             .collect()
+    }
+
+    #[test]
+    fn a_node_has_the_label_of_its_alternative() {
+        let kids = [leaf("a", 1)];
+        let root = nonterminal("E", 0, &kids).labeled("Add");
+        let nodes = &graph(&root.to_json(None, DisplayOptions::default()))["nodes"];
+        assert_eq!(nodes[0]["alternative_label"], "Add");
+        // A node without a label does not have the field.
+        assert!(nodes[1].get("alternative_label").is_none());
     }
 
     #[test]

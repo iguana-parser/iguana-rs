@@ -638,6 +638,11 @@ pub trait ParseTreeNode: Copy {
     }
 
     fn display_name(&self) -> &'static str;
+    /// The label of the alternative that the node was built from. For example,
+    /// the `Expr` node that is the result of parsing the alternative
+    /// `Expr "+" Expr #Add` returns `Some("Add")`. Returns `None` if the
+    /// alternative does not have a label or the node is not a nonterminal node.
+    fn alternative_label(&self) -> Option<&'static str>;
     fn span(&self) -> Span;
     fn kind(&self) -> NodeKind;
     /// A stable identity for the node, or `None` for nodes that are never
@@ -649,9 +654,7 @@ pub trait ParseTreeNode: Copy {
     fn nonterminal_id(&self) -> Option<NonterminalId>;
     /// The grammar construct this node was derived from, or `None` for a
     /// user-declared nonterminal or a token.
-    fn origin(&self) -> Option<Origin> {
-        None
-    }
+    fn origin(&self) -> Option<Origin>;
 
     /// The target of a Cycle node. It is not part of `children()`.
     fn cycle_target(&self) -> Option<Self> {
@@ -932,6 +935,15 @@ mod tests {
         kind: NodeKind,
         origin: Option<Origin>,
         children: &'a [Node<'a>],
+        alternative_label: Option<&'static str>,
+    }
+
+    impl Node<'_> {
+        /// The node as a derivation of an alternative with `label`.
+        pub(super) fn labeled(mut self, label: &'static str) -> Self {
+            self.alternative_label = Some(label);
+            self
+        }
     }
 
     impl<'a> ParseTreeNode for Node<'a> {
@@ -943,6 +955,9 @@ mod tests {
         }
         fn display_name(&self) -> &'static str {
             self.name
+        }
+        fn alternative_label(&self) -> Option<&'static str> {
+            self.alternative_label
         }
         fn span(&self) -> Span {
             Span::new(0, 0)
@@ -981,6 +996,7 @@ mod tests {
             kind: NodeKind::Nonterminal,
             origin: None,
             children,
+            alternative_label: None,
         }
     }
 
@@ -993,6 +1009,7 @@ mod tests {
             kind: NodeKind::Nonterminal,
             origin: None,
             children,
+            alternative_label: None,
         }
     }
 
@@ -1009,6 +1026,7 @@ mod tests {
             kind: NodeKind::Nonterminal,
             origin: Some(origin),
             children,
+            alternative_label: None,
         }
     }
 
@@ -1021,6 +1039,7 @@ mod tests {
             kind: NodeKind::Amb,
             origin: None,
             children,
+            alternative_label: None,
         }
     }
 
@@ -1031,6 +1050,7 @@ mod tests {
             kind: NodeKind::Token,
             origin: None,
             children: &[],
+            alternative_label: None,
         }
     }
 

@@ -213,6 +213,10 @@ export interface ParseTreeNodeData {
   id: number;
   kind: "Nonterminal" | "Token" | "Amb";
   label: string;
+  /** The label of the node's alternative, such as `Add` for `#Add`. A node
+   * without a label, and a node from a parser of an earlier version of
+   * Iguana, does not have it. */
+  alternative_label?: string;
   start: number;
   end: number;
   origin?: Origin | null;

@@ -356,6 +356,7 @@ impl<'a> ParseTreeGen<'a> {
         let child_count_method = self.gen_child_count_method(nonterminal);
         let span_method = self.gen_span_method(nonterminal);
         let display_name_method = self.gen_nonterminal_display_name_method(nonterminal);
+        let alternative_label_method = self.gen_nonterminal_alternative_label_method(nonterminal);
         let origin_method = self.gen_nonterminal_origin_method(nonterminal);
         let typed_accessor = self.gen_typed_accessor(nonterminal);
         let field_accessors = self.gen_field_accessor_methods(nonterminal);
@@ -366,6 +367,7 @@ impl<'a> ParseTreeGen<'a> {
                 #child_count_method
                 #span_method
                 #display_name_method
+                #alternative_label_method
                 #origin_method
                 #typed_accessor
                 #field_accessors
@@ -444,6 +446,43 @@ impl<'a> ParseTreeGen<'a> {
                     #ident::Amb(_) => "Amb",
                     #cycle_arm
                     _ => #display_name,
+                }
+            }
+        }
+    }
+
+    /// Whether an alternative of `nonterminal` has a label.
+    fn has_labeled_alternative(&self, nonterminal: &Nonterminal) -> bool {
+        self.grammar
+            .alternatives(nonterminal)
+            .iter()
+            .any(|alternative| alternative.label.is_some())
+    }
+
+    /// Generates `alternative_label` on a nonterminal type that has an
+    /// alternative with a label. The method returns the label of the node's
+    /// alternative as the grammar writes it, such as `"Add"` for `#Add`, and
+    /// `None` for an alternative without a label and for an `Amb` or `Cycle`
+    /// node. A type without a labeled alternative does not get the method.
+    fn gen_nonterminal_alternative_label_method(&self, nonterminal: &Nonterminal) -> TokenStream {
+        if !self.has_labeled_alternative(nonterminal) {
+            return quote! {};
+        }
+        let ident = nt_ident(&nonterminal.name);
+        let arms = self
+            .grammar
+            .alternatives(nonterminal)
+            .iter()
+            .filter_map(|alternative| {
+                let label = alternative.label.as_ref()?;
+                let variant = nt_ident(label);
+                Some(quote! { #ident::#variant { .. } => Some(#label), })
+            });
+        quote! {
+            pub fn alternative_label(&self) -> Option<&'static str> {
+                match self {
+                    #(#arms)*
+                    _ => None,
                 }
             }
         }
@@ -889,6 +928,7 @@ impl<'a> ParseTreeGen<'a> {
     fn gen_parse_tree_impl(&self) -> TokenStream {
         let unwrap_methods = self.gen_unwrap_methods();
         let name_method = self.gen_parse_tree_name_method();
+        let alternative_label_method = self.gen_parse_tree_alternative_label_method();
         let child_method = self.gen_parse_tree_child_method();
         let child_count_method = self.gen_parse_tree_child_count_method();
         let span_method = self.gen_parse_tree_span_method();
@@ -900,6 +940,7 @@ impl<'a> ParseTreeGen<'a> {
         quote! {
             impl<'a> ParseTree<'a> {
                 #name_method
+                #alternative_label_method
                 #child_method
                 #child_count_method
                 #span_method
@@ -1020,6 +1061,38 @@ impl<'a> ParseTreeGen<'a> {
                     ParseTree::Start(start) => start.display_name(),
                     ParseTree::Token(token) => token.kind.name(),
                 }
+            }
+        }
+    }
+
+    /// Generates `alternative_label` on `ParseTree`, which asks the node types
+    /// that have the method (`gen_nonterminal_alternative_label_method`). The
+    /// other nodes do not have a label.
+    fn gen_parse_tree_alternative_label_method(&self) -> TokenStream {
+        let arms: Vec<_> = self
+            .grammar
+            .nonterminals()
+            .filter(|n| !self.grammar.is_start(n) && self.has_labeled_alternative(n))
+            .map(|n| {
+                let name_ident = nt_ident(&n.name);
+                quote! { ParseTree::#name_ident(node) => node.alternative_label() }
+            })
+            .collect();
+        // A match with only a wildcard arm is a Clippy warning in the
+        // generated crate.
+        let body = if arms.is_empty() {
+            quote! { None }
+        } else {
+            quote! {
+                match self {
+                    #(#arms,)*
+                    _ => None,
+                }
+            }
+        };
+        quote! {
+            pub fn alternative_label(&self) -> Option<&'static str> {
+                #body
             }
         }
     }
@@ -1803,6 +1876,10 @@ impl<'a> ParseTreeGen<'a> {
 
                 fn display_name(&self) -> &'static str {
                     ParseTree::display_name(self)
+                }
+
+                fn alternative_label(&self) -> Option<&'static str> {
+                    ParseTree::alternative_label(self)
                 }
 
                 fn span(&self) -> Span {

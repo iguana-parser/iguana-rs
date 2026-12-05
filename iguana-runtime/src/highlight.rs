@@ -191,7 +191,7 @@ pub fn lexical_highlight<S: Scanner, T, H: Copy>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ids::NonterminalId;
+    use crate::{ids::NonterminalId, parse_tree::Origin};
 
     /// The tests' groups are strings.
     type Group = &'static str;
@@ -340,6 +340,12 @@ mod tests {
         }
         fn display_name(&self) -> &'static str {
             self.0.name
+        }
+        fn alternative_label(&self) -> Option<&'static str> {
+            None
+        }
+        fn origin(&self) -> Option<Origin> {
+            None
         }
         fn span(&self) -> Span {
             Span::new(self.0.span.0, self.0.span.1)

@@ -832,7 +832,7 @@ const RESERVED_NONTERMINAL_NAMES: &[&str] = &[
 ];
 
 /// Names that nonterminals, lexical rules, and labels cannot use because they
-/// would conflict with the methods every parse tree type has. A reference to a
+/// would conflict with the methods of a parse tree type. A reference to a
 /// rule becomes a field named after the rule, or after its label if it has
 /// one. The type of a rule with a single alternative gets an accessor method
 /// for each field. `span` also conflicts with the span field of every
@@ -840,6 +840,7 @@ const RESERVED_NONTERMINAL_NAMES: &[&str] = &[
 const RESERVED_FIELD_NAMES: &[&str] = &[
     "span",
     "display_name",
+    "alternative_label",
     "origin",
     "child",
     "child_count",
@@ -1291,7 +1292,7 @@ Iterator = "c"
     fn rules_and_labels_named_like_node_methods_are_rejected() {
         let source = r#"grammar G
 
-S = Span DisplayName AsParseTree Origin child:"a" child_count:"b"
+S = Span DisplayName AsParseTree Origin child:"a" child_count:"b" alternative_label:"f"
 Span = "c"
 DisplayName = "d"
 AsParseTree = "e"
@@ -1309,6 +1310,7 @@ Origin = [a-z]+
                 "`Origin` conflicts with `origin` in the generated code",
                 "`child` conflicts with a name in the generated code",
                 "`child_count` conflicts with a name in the generated code",
+                "`alternative_label` conflicts with a name in the generated code",
             ]
         );
     }
