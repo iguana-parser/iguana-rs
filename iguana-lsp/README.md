@@ -16,7 +16,7 @@ launches `iguana-lsp` as a separate process.
 ## Installation
 
 ```bash
-cargo install iguana-lsp --version 0.1.0-alpha.6
+cargo install iguana-lsp --version 0.1.0-alpha.7
 ```
 
 The VS Code extension first checks its `iguana.lsp.path` setting, then the
