@@ -27,7 +27,7 @@
 
 :where(:root[data-theme="light"]) {
   color-scheme: light;
-  --iguana-bg: #f6f2ea;
+  --iguana-bg: #f7f4ed;
   --iguana-bg-raised: #ebe5da;
   --iguana-bg-hover: #e6dfd2;
   --iguana-border: #ddd5c6;

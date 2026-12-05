@@ -131,7 +131,7 @@ const theme = EditorView.theme({
   ".cm-line": { padding: "0 1rem 0 0.5rem" },
   ".cm-gutters": {
     backgroundColor: "var(--bg-code)",
-    color: "var(--gv-muted)",
+    color: "var(--gv-dim)",
     border: "none",
     paddingLeft: "0.4rem",
   },

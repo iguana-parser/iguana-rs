@@ -1,6 +1,6 @@
 {
   "keyword": { "dark": "#569cd6", "light": "#2a3fb8" },
-  "comment": { "dark": "#86a0bd", "light": "#4d6890" },
+  "comment": { "dark": "#a09f93", "light": "#707168" },
   "decorator": { "dark": "#569cd6", "light": "#2a3fb8" },
   "string": { "dark": "#ce9178", "light": "#a83c1a" },
   "string.escape": { "dark": "#f59e5f", "light": "#d9480f" },
