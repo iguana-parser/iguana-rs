@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 use crate::ids::{GssNodeId, NonterminalId, SPPFNodeId, SlotId, TerminalId};
 use crate::input::Span;
 use crate::parser::GLLFailureKind;
@@ -11,7 +9,8 @@ use crate::{grammar::Grammar, parser::Parser};
 /// vector, instead of a pointer to the static in `GLLFailureKind`. This is
 /// because a program that reads a trace file, such as Terrarium, does not
 /// have that static.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TraceFailureKind {
     /// Terminal match failed: expected one of these terminals at this position.
     UnexpectedToken { expected: Vec<TerminalId> },
@@ -49,9 +48,11 @@ impl From<GLLFailureKind> for TraceFailureKind {
     }
 }
 
-/// Trace events emitted during GLL parsing. Serializable and deserializable
-/// in every build; recording them requires the `debug-trace` feature.
-#[derive(Debug, Serialize, Deserialize)]
+/// Trace events emitted during GLL parsing. Serializing and deserializing
+/// them requires the `serde` feature, and recording them requires the
+/// `debug-trace` feature.
+#[derive(Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TraceEvent {
     ProcessingDescriptor(SlotId, u32, GssNodeId, Option<SPPFNodeId>),
     DescriptorAdded(SlotId, u32, GssNodeId, Option<SPPFNodeId>),
@@ -402,7 +403,7 @@ macro_rules! record {
     ($self:expr, $kind:ident $(, $args:expr)*) => {};
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "serde"))]
 mod tests {
     use super::*;
     use crate::scanner::TerminalSet;

@@ -1305,16 +1305,3 @@ pub trait Parser<'i, 'arena>: Sized {
     #[cfg(feature = "debug-trace")]
     fn trace_events(&self) -> &[TraceEvent];
 }
-
-pub fn init_logger() {
-    use std::sync::Once;
-    static INIT: Once = Once::new();
-    INIT.call_once(|| {
-        let _ = env_logger::Builder::from_default_env()
-            .format(|buf, record| {
-                use std::io::Write;
-                writeln!(buf, "{}: {}", record.level(), record.args())
-            })
-            .try_init();
-    });
-}

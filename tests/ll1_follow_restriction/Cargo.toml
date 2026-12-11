@@ -17,7 +17,6 @@ test = false
 [dependencies]
 iguana-runtime = { workspace = true, features = ["cli"] }
 rustc-hash = "2.1.1"
-serde_json = "1.0"
 
 [features]
 debug-trace = ["iguana-runtime/debug-trace"]
@@ -25,3 +24,6 @@ instrument = ["iguana-runtime/instrument"]
 dhat-heap = ["iguana-runtime/dhat-heap"]
 [lints]
 workspace = true
+
+[dev-dependencies]
+serde_json = "1.0"

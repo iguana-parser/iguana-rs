@@ -154,8 +154,11 @@ fn patch_workspace_cargo_toml(original: &str) -> io::Result<String> {
     // sources are built with warnings denied and a generator regression that
     // reintroduces one fails `cargo xtask test`. The standalone end-user crate
     // is never patched, so its build only warns.
+    //
+    // The hand-written tests of a workspace-member parser read the JSON that
+    // the parser writes, which the generated sources do not do themselves.
     Ok(format!(
-        "{}\n[lints]\nworkspace = true\n",
+        "{}\n[lints]\nworkspace = true\n\n[dev-dependencies]\nserde_json = \"1.0\"\n",
         replaced.trim_end()
     ))
 }
@@ -222,7 +225,45 @@ fn patch_iggy_cargo_toml(path: &Path) -> io::Result<()> {
         ));
     }
 
-    fs::write(path, with_metadata)
+    fs::write(path, with_cli_feature(&with_metadata)?)
+}
+
+/// Move the command-line interface of iggy behind a default `cli` feature.
+/// The compiler and the language server depend on iggy as a library without
+/// its default features, and their builds then leave out the command-line
+/// dependencies of the runtime.
+fn with_cli_feature(manifest: &str) -> io::Result<String> {
+    let substitutions = [
+        (
+            "iguana-runtime = { workspace = true, features = [\"cli\"] }\n",
+            "iguana-runtime.workspace = true\n",
+        ),
+        (
+            "path = \"src/main.rs\"\ntest = false\n",
+            "path = \"src/main.rs\"\ntest = false\nrequired-features = [\"cli\"]\n",
+        ),
+        (
+            "[features]\n",
+            "[features]\ndefault = [\"cli\"]\ncli = [\"iguana-runtime/cli\"]\n",
+        ),
+        (
+            "dhat-heap = [\"iguana-runtime/dhat-heap\"]\n",
+            "dhat-heap = [\"cli\", \"iguana-runtime/dhat-heap\"]\n",
+        ),
+    ];
+    let mut manifest = manifest.to_owned();
+    for (from, to) in substitutions {
+        let replaced = manifest.replace(from, to);
+        if replaced == manifest {
+            return Err(io::Error::other(format!(
+                "iggy Cargo.toml: `{}` not found; \
+                 cargo_toml_gen template may have changed and this patch needs updating",
+                from.trim_end()
+            )));
+        }
+        manifest = replaced;
+    }
+    Ok(manifest)
 }
 
 /// Adapt a test grammar's regenerated Cargo.toml to workspace membership,

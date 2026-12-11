@@ -1,19 +1,25 @@
 use std::num::NonZeroU32;
 
-use proc_macro2::Literal;
-use serde::{Deserialize, Serialize};
-use specta::Type;
-
 /// A unique identifier for a nonterminal in the grammar.
 ///
 /// This is a type-safe wrapper around an index into the grammar's nonterminal list.
 /// Uses `u16` since real-world grammars rarely exceed a few hundred nonterminals
-#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct NonterminalId(pub u16);
 
 impl NonterminalId {
     pub fn index(&self) -> usize {
         self.0 as usize
+    }
+}
+
+#[cfg(feature = "codegen")]
+impl quote::ToTokens for NonterminalId {
+    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
+        let id = proc_macro2::Literal::u16_unsuffixed(self.0);
+        tokens.extend(quote::quote! { NonterminalId(#id) });
     }
 }
 
@@ -23,19 +29,14 @@ impl std::fmt::Display for NonterminalId {
     }
 }
 
-impl quote::ToTokens for NonterminalId {
-    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
-        let id = Literal::u16_unsuffixed(self.0);
-        tokens.extend(quote::quote! { NonterminalId(#id) });
-    }
-}
-
 /// A unique identifier for a grammar slot. Grammar slots of of the form A → ⍺ . β, similar
 /// to LR items.
 ///
 /// This is a type-safe wrapper around an index into the grammar's grammar slot list.
 /// Uses `u16` since real-world grammars rarely exceed a few thousand grammar slots.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct SlotId(pub u16);
 
 impl SlotId {
@@ -53,16 +54,17 @@ impl SlotId {
     }
 }
 
-impl std::fmt::Display for SlotId {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.0)
+#[cfg(feature = "codegen")]
+impl quote::ToTokens for SlotId {
+    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
+        let id = proc_macro2::Literal::u16_unsuffixed(self.0);
+        tokens.extend(quote::quote! { SlotId(#id) });
     }
 }
 
-impl quote::ToTokens for SlotId {
-    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
-        let id = Literal::u16_unsuffixed(self.0);
-        tokens.extend(quote::quote! { SlotId(#id) });
+impl std::fmt::Display for SlotId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
     }
 }
 
@@ -70,7 +72,8 @@ impl quote::ToTokens for SlotId {
 ///
 /// This is a type-safe wrapper around an index into the grammar's terminal list.
 /// Uses `u16` since real-world grammars rarely exceed a few hundred terminals.
-#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct TerminalId(pub u16);
 
 impl TerminalId {
@@ -79,16 +82,17 @@ impl TerminalId {
     }
 }
 
-impl std::fmt::Display for TerminalId {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.0)
+#[cfg(feature = "codegen")]
+impl quote::ToTokens for TerminalId {
+    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
+        let id = proc_macro2::Literal::u16_unsuffixed(self.0);
+        tokens.extend(quote::quote! { TerminalId(#id) });
     }
 }
 
-impl quote::ToTokens for TerminalId {
-    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
-        let id = Literal::u16_unsuffixed(self.0);
-        tokens.extend(quote::quote! { TerminalId(#id) });
+impl std::fmt::Display for TerminalId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
     }
 }
 
@@ -108,13 +112,6 @@ impl std::fmt::Display for BindingId {
     }
 }
 
-impl quote::ToTokens for BindingId {
-    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
-        let id = Literal::u8_unsuffixed(self.0);
-        tokens.extend(quote::quote! { BindingId(#id) });
-    }
-}
-
 /// An id that addresses an element of an [`IdVec`](crate::utils::id_vec::IdVec).
 /// Ids start at 1. This is to allow niche optimization for the `Option<Id>` types.
 pub trait Id: Copy {
@@ -126,7 +123,9 @@ pub trait Id: Copy {
 }
 
 /// A unique identifier for a GSS node.
-#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct GssNodeId(NonZeroU32);
 
 impl Id for GssNodeId {
@@ -149,7 +148,9 @@ impl std::fmt::Display for GssNodeId {
 }
 
 /// A unique identifier for an SPPF node.
-#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct SPPFNodeId(NonZeroU32);
 
 impl Id for SPPFNodeId {
@@ -172,7 +173,9 @@ impl std::fmt::Display for SPPFNodeId {
 }
 
 /// A unique identifier for an environment.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct EnvId(NonZeroU32);
 
 impl Id for EnvId {

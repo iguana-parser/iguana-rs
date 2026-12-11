@@ -21,9 +21,8 @@ mod imp {
     use std::collections::BTreeMap;
     use std::fmt;
 
-    use serde::Serialize;
-
-    #[derive(Debug, Default, Clone, Serialize)]
+    #[derive(Debug, Default, Clone)]
+    #[cfg_attr(feature = "serde", derive(serde::Serialize))]
     pub struct Stats {
         pub descriptors_count: usize,
         pub descriptors_peak: usize,

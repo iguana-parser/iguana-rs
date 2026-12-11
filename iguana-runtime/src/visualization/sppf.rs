@@ -1,8 +1,6 @@
 use std::io::{self, Write};
 
 use rustc_hash::FxHashSet;
-use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::{
     ids::{Id, SPPFNodeId},
@@ -11,13 +9,17 @@ use crate::{
     visualization::dot::{ToDot, escape_label},
 };
 
-#[derive(Debug, Serialize, Deserialize, Type)]
+#[derive(Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct SPPF {
     pub nodes: Vec<SPPFDotNode>,
     pub edges: Vec<SPPFDotEdge>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub enum NodeKind {
     Nonterminal { ambiguous: bool },
     Intermediate { ambiguous: bool },
@@ -25,7 +27,9 @@ pub enum NodeKind {
     Packed,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct SPPFDotNode {
     pub id: SPPFNodeId,
     pub kind: NodeKind,
@@ -34,7 +38,9 @@ pub struct SPPFDotNode {
     pub right_extent: u32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct SPPFDotEdge {
     pub src: SPPFNodeId,
     pub dest: SPPFNodeId,

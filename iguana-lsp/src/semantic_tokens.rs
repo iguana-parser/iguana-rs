@@ -9,7 +9,7 @@ use iguana_compiler::{
 };
 use iguana_runtime::{
     arena::Arena,
-    highlight::{Highlight, flatten, group_name, highlight, lexical_highlight},
+    highlight::{Highlight, HighlightGroup, flatten, highlight, lexical_highlight},
     input::{Input, Span},
     utf16::Utf16Columns,
 };
@@ -24,7 +24,7 @@ pub fn legend() -> SemanticTokensLegend {
     SemanticTokensLegend {
         token_types: Group::ALL
             .iter()
-            .map(|&group| SemanticTokenType::from(token_type_name(&group_name(group))))
+            .map(|&group| SemanticTokenType::from(token_type_name(group.name())))
             .collect(),
         token_modifiers: vec![],
     }
@@ -237,7 +237,7 @@ mod tests {
                 let units = &lines[line as usize][column as usize..][..token.length as usize];
                 (
                     String::from_utf16(units).unwrap(),
-                    group_name(Group::ALL[token.token_type as usize]),
+                    Group::ALL[token.token_type as usize].name().to_string(),
                 )
             })
             .collect()

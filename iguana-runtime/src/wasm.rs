@@ -3,7 +3,11 @@
 use serde::Serialize;
 use serde_json::value::RawValue;
 
-use crate::{highlight::Highlight, input::Span, result::ParseSummary};
+use crate::{
+    highlight::{Highlight, HighlightGroup},
+    input::Span,
+    result::ParseSummary,
+};
 
 /// The reply of the WebAssembly `parse`, which returns it as JSON: the
 /// summary of the parse, with its fields at the top level, the parse tree,
@@ -15,6 +19,7 @@ use crate::{highlight::Highlight, input::Span, result::ParseSummary};
 /// `ambiguities` are the spans of the ambiguities of the whole tree
 /// (`ParseTreeNode::ambiguities`), which is empty after a failure.
 #[derive(Serialize)]
+#[serde(bound(serialize = "G: HighlightGroup"))]
 pub struct WasmParseOutput<G> {
     #[serde(flatten)]
     pub summary: ParseSummary,

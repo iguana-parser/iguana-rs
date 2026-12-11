@@ -4,8 +4,6 @@
 //! feature, which pulls in `clap`. The JSON report `Symbols` is always
 //! compiled, because Terrarium reads it.
 
-use serde::{Deserialize, Serialize};
-
 #[cfg(feature = "cli")]
 mod args;
 #[cfg(feature = "cli")]
@@ -30,7 +28,8 @@ pub use run::main;
 
 /// The names of every nonterminal, terminal, and slot of a grammar, written
 /// as JSON by `--write-symbols`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Symbols {
     pub nonterminals: Vec<String>,
     pub terminals: Vec<String>,

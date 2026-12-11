@@ -29,7 +29,6 @@ allocator-api2 = "0.2"
 bumpalo = "3.17"
 clap = { version = "4.5.51", features = ["derive"] }
 hashbrown = "0.17"
-log = "0.4"
 proc-macro2 = { version = "1.0.103", features = ["span-locations"] }
 quote = "1.0.41"
 rustc-hash = "2.1.1"
@@ -45,7 +44,7 @@ lsp-types = "0.97"
 iguana-runtime = { path = "iguana-runtime", version = "=0.1.0-alpha.7" }
 # The crates.io name `iggy` is taken by an unrelated project; the package
 # publishes as iguana-iggy and keeps `iggy` as its dependency and import name.
-iggy = { path = "iggy", version = "=0.1.0-alpha.7", package = "iguana-iggy" }
+iggy = { path = "iggy", version = "=0.1.0-alpha.7", package = "iguana-iggy", default-features = false }
 iguana-compiler = { path = "iguana-compiler", version = "=0.1.0-alpha.7" }
 
 # Line tables let profilers show line numbers and inlined functions. They add

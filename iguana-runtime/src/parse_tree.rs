@@ -17,6 +17,7 @@ use crate::{
 
 mod ambiguity;
 mod digest;
+#[cfg(feature = "serde")]
 mod json;
 mod sexpr;
 
@@ -667,6 +668,7 @@ pub trait ParseTreeNode: Copy {
     /// edges to their targets, without separate nodes.
     /// The root is always the first entry in `nodes`. The tree is filtered
     /// with `options` first, as `to_sexpr_with` does.
+    #[cfg(feature = "serde")]
     fn to_json(&self, layout_name: Option<&str>, options: DisplayOptions) -> String {
         json::to_json(*self, layout_name, options)
     }
@@ -940,6 +942,7 @@ mod tests {
 
     impl Node<'_> {
         /// The node as a derivation of an alternative with `label`.
+        #[cfg(feature = "serde")]
         pub(super) fn labeled(mut self, label: &'static str) -> Self {
             self.alternative_label = Some(label);
             self

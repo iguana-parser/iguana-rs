@@ -17,8 +17,6 @@
 //!
 //! The languages provide the actual highlighting rules.
 
-use serde::Serialize;
-
 use crate::{
     ids::TerminalId,
     input::{Input, Span},
@@ -26,9 +24,22 @@ use crate::{
     scanner::Scanner,
 };
 
-/// A span of the input and its group. A group serializes as its name, such
-/// as `string.escape`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+/// A highlight group of a language, such as the `Group` enum in the
+/// language's `highlighting.rs`.
+pub trait HighlightGroup: Copy {
+    /// The name of the group, such as `string.escape`.
+    fn name(self) -> &'static str;
+}
+
+/// A string is a group with itself as the name.
+impl HighlightGroup for &'static str {
+    fn name(self) -> &'static str {
+        self
+    }
+}
+
+/// A span of the input and its group.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Highlight<G> {
     pub span: Span,
     pub group: G,
@@ -40,11 +51,17 @@ impl<G> Highlight<G> {
     }
 }
 
-/// The name of `group`, as it serializes, such as `string.escape`.
-pub fn group_name(group: impl Serialize) -> String {
-    match serde_json::to_value(group) {
-        Ok(serde_json::Value::String(name)) => name,
-        _ => panic!("a highlight group serializes as a string"),
+/// A highlight serializes as its span and the name of its group, such as
+/// `string.escape`.
+#[cfg(feature = "serde")]
+impl<G: HighlightGroup> serde::Serialize for Highlight<G> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+
+        let mut highlight = serializer.serialize_struct("Highlight", 2)?;
+        highlight.serialize_field("span", &self.span)?;
+        highlight.serialize_field("group", self.group.name())?;
+        highlight.end()
     }
 }
 
@@ -211,19 +228,25 @@ mod tests {
             .collect()
     }
 
+    #[cfg(feature = "serde")]
     #[test]
     fn a_highlight_serializes_its_group_by_name() {
-        #[derive(Clone, Copy, Serialize)]
+        #[derive(Clone, Copy)]
         enum Escape {
-            #[serde(rename = "string.escape")]
             StringEscape,
+        }
+        impl HighlightGroup for Escape {
+            fn name(self) -> &'static str {
+                match self {
+                    Escape::StringEscape => "string.escape",
+                }
+            }
         }
         let highlight = Highlight::new(Span::new(0, 2), Escape::StringEscape);
         assert_eq!(
             serde_json::to_value(highlight).unwrap(),
             serde_json::json!({ "span": serde_json::to_value(Span::new(0, 2)).unwrap(), "group": "string.escape" })
         );
-        assert_eq!(group_name(Escape::StringEscape), "string.escape");
     }
 
     #[test]

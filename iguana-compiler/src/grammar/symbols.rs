@@ -4,7 +4,6 @@ use std::{fmt::Display, hash::Hasher};
 use itertools::Itertools;
 use quote::{ToTokens, quote};
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::escapes::escape_literal;
 use crate::grammar::def::Grammar;
@@ -788,7 +787,7 @@ impl Display for RestrictionOperand {
 }
 
 /// What a terminal is defined by.
-#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TerminalKind {
     /// A lexical rule, such as `Identifier`.
     LexicalRule,
@@ -802,7 +801,7 @@ pub enum TerminalKind {
 }
 
 /// A terminal represents a lexical definition.
-#[derive(Debug, Clone, Hash, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Hash, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Terminal {
     pub name: String,
     pub kind: TerminalKind,

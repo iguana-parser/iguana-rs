@@ -1,4 +1,3 @@
-use serde::{Deserialize, Serialize};
 use std::hash::{Hash, Hasher};
 use std::sync::OnceLock;
 use std::{fs, io, path::Path};
@@ -6,7 +5,9 @@ use std::{fs, io, path::Path};
 /// A half-open range `[left_extent, right_extent)` of input indexes.
 /// `left_extent` is inclusive, `right_extent` exclusive, so `right_extent - left_extent`
 /// is the width and a span covering the whole input is `[0, Input::len())`.
-#[derive(Debug, Clone, PartialEq, Eq, Copy, Default, Serialize, Deserialize, specta::Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Copy, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct Span {
     pub left_extent: u32,
     pub right_extent: u32,

@@ -1,3 +1,7 @@
+// Cargo builds the `iggy` binary that these tests run only with the `cli`
+// feature.
+#![cfg(feature = "cli")]
+
 use std::{
     env, fs,
     path::PathBuf,

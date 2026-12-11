@@ -5,16 +5,15 @@ use std::error::Error;
 use std::fmt::{self, Display, Formatter};
 use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
-use specta::Type;
-
 use crate::input::{Input, Span};
 
 /// A parse failure, as a span and a message naming what was expected.
 /// `Display` prints the message with the span offsets, so `{e}` works
 /// without the source. `render` takes the input and produces the located,
 /// caret-annotated form.
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct ParseError {
     /// The input range the failure covers. A failure at the end of the input
     /// has an empty span there, so the range always stays within the input.
@@ -67,7 +66,9 @@ pub struct ParseSuccess<T> {
 /// The outcome of a parse without its tree: the timings of a success, or the
 /// error of a failure. `--write-result` writes it as JSON. The command-line
 /// interface sets `tree_construction_ms` only when it builds the tree.
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct ParseSummary {
     pub error: Option<ParseError>,
     pub parse_ms: Option<u32>,
@@ -174,10 +175,12 @@ a
         );
     }
 
+    #[cfg(feature = "serde")]
     fn summary_of(result: Result<ParseSuccess<()>, ParseError>) -> String {
         serde_json::to_string(&ParseSummary::from(&result)).unwrap()
     }
 
+    #[cfg(feature = "serde")]
     #[test]
     fn the_summary_of_a_success_has_its_timings_in_milliseconds() {
         let success = ParseSuccess {
@@ -192,6 +195,7 @@ a
         );
     }
 
+    #[cfg(feature = "serde")]
     #[test]
     fn the_summary_of_a_failure_has_its_span_and_message() {
         let json = summary_of(Err(error(Span::new(4, 7), "Expected Id")));

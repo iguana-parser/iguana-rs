@@ -104,12 +104,24 @@ runtime's `Parser` trait is the contract between the runtime and the generated
 crate: the runtime implements the parsing algorithm as the trait's provided
 methods, and the generated parser implements its required methods.
 
-The runtime also holds the command-line interface of a generated parser,
-behind its `cli` feature. The generated `main.rs` is a stub that calls the
-interface with the crate's parser type, and the generated `Cargo.toml` enables
-the feature. The `dhat-heap` feature adds the heap profiler to the interface.
-A crate generated without a CLI, such as a WebAssembly bundle, depends on the
-runtime without these features.
+Some parts of the runtime are behind Cargo features, so that a crate compiles
+their dependencies only when it uses them:
+
+- `cli` holds the command-line interface of a generated parser. The generated
+  `main.rs` is a stub that calls the interface with the crate's parser type,
+  and the generated `Cargo.toml` enables the feature.
+- `dhat-heap` adds the heap profiler to the command-line interface.
+- `serde` adds serialization to the runtime's data types and the JSON output of
+  a parse tree.
+- `specta` exports the types that Terrarium shares with its TypeScript code.
+- `codegen` lets the generator write the runtime's ids into generated source.
+
+The `debug-trace` and `instrument` features record trace events and statistics
+during a parse. They have no dependencies and are off by default to keep their
+cost out of a normal parse.
+
+A crate generated without a CLI, such as the parser crate of a WebAssembly
+bundle, depends on the runtime without these features.
 
 Syntax highlighting is grammar-independent and part of the runtime. The
 runtime's `highlight` module assigns highlight groups to an input from its

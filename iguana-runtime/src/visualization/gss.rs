@@ -1,8 +1,5 @@
 use std::io::{self, Write};
 
-use serde::{Deserialize, Serialize};
-use specta::Type;
-
 use crate::{
     grammar::Grammar,
     ids::GssNodeId,
@@ -10,19 +7,25 @@ use crate::{
     visualization::dot::{ToDot, escape_label},
 };
 
-#[derive(Debug, Serialize, Deserialize, Type)]
+#[derive(Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct GSS {
     pub nodes: Vec<GSSDotNode>,
     pub edges: Vec<GSSDotEdge>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct GSSDotNode {
     pub id: GssNodeId,
     pub label: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct GSSDotEdge {
     pub src: GssNodeId,
     pub dest: GssNodeId,

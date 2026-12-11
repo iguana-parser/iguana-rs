@@ -1,5 +1,3 @@
-use serde::Serialize;
-
 use crate::{
     arena::Arena,
     ids::{EnvId, GssNodeId, NonterminalId, SPPFNodeId, SlotId},
@@ -12,13 +10,14 @@ use crate::{
 /// in different maps.
 pub type PoppedElementKey = (u32, Option<i32>);
 
-#[derive(Debug, Serialize)]
+#[derive(Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct GSSNode<'arena> {
     pub nonterminal_id: NonterminalId,
     pub index: u32,
-    #[serde(skip)]
+    #[cfg_attr(feature = "serde", serde(skip))]
     edges: InlineVec<'arena, GSSEdge, 16>,
-    #[serde(skip)]
+    #[cfg_attr(feature = "serde", serde(skip))]
     popped_elements: InlineMap<'arena, PoppedElementKey, SPPFNodeId>,
 }
 

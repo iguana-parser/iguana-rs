@@ -2,9 +2,8 @@
 //! generated `lib.rs` declares this file as the module `highlighting`.
 
 use iguana_runtime::{
-    highlight::{Highlight, backslash_escapes},
+    highlight::{Highlight, HighlightGroup, backslash_escapes},
     input::{Input, Span},
-    serde::Serialize,
 };
 
 use crate::parse_tree::{ParseTree, PostCondition, Symbol, Token, TokenKind};
@@ -14,27 +13,43 @@ use crate::parse_tree::{ParseTree, PostCondition, Symbol, Token, TokenKind};
 /// those in a second pass: it highlights the name of a syntax rule as
 /// `RuleSyntax`, the name of a lexical rule as `RuleLexical`, and a name that
 /// does not resolve as `Unresolved`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(crate = "iguana_runtime::serde", rename_all = "lowercase")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Group {
     Keyword,
     Operator,
     Comment,
     Decorator,
     String,
-    #[serde(rename = "string.escape")]
     StringEscape,
     Regexp,
-    #[serde(rename = "regexp.escape")]
     RegexpEscape,
     Label,
     Property,
     Rule,
-    #[serde(rename = "rule.syntax")]
     RuleSyntax,
-    #[serde(rename = "rule.lexical")]
     RuleLexical,
     Unresolved,
+}
+
+impl HighlightGroup for Group {
+    fn name(self) -> &'static str {
+        match self {
+            Group::Keyword => "keyword",
+            Group::Operator => "operator",
+            Group::Comment => "comment",
+            Group::Decorator => "decorator",
+            Group::String => "string",
+            Group::StringEscape => "string.escape",
+            Group::Regexp => "regexp",
+            Group::RegexpEscape => "regexp.escape",
+            Group::Label => "label",
+            Group::Property => "property",
+            Group::Rule => "rule",
+            Group::RuleSyntax => "rule.syntax",
+            Group::RuleLexical => "rule.lexical",
+            Group::Unresolved => "unresolved",
+        }
+    }
 }
 
 impl Group {

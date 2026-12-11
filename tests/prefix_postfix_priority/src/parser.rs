@@ -24,7 +24,7 @@ use iguana_runtime::{
     parser::{
         DD_GSS_INDEX_CAPACITY_DIVISOR, DESCRIPTORS_CAPACITY_DIVISOR, DESCRIPTORS_CAPACITY_FLOOR,
         ENVS_CAPACITY_MULTIPLIER, GLLFailure, GLLFailureKind, GSS_CAPACITY_MULTIPLIER, Parser,
-        SPPF_CAPACITY_MULTIPLIER, init_logger,
+        SPPF_CAPACITY_MULTIPLIER,
     },
     prediction::Prediction,
     record,
@@ -794,7 +794,6 @@ impl<'i, 'arena> PrefixPostfixPriorityParser<'i, 'arena> {
     /// `parser_arena` is where the parser's internal objects (GSS, SPPF nodes,
     /// etc.) are allocated.
     pub fn new(input: &'i Input, parser_arena: &'arena Arena) -> Self {
-        init_logger();
         let vec_arena = parser_arena;
         Self {
             vec_arena,

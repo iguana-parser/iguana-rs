@@ -344,7 +344,7 @@ impl<'a> ParserGen<'a> {
                 arena::{Arena, ArenaIdVec, #arena_map_import ArenaVec, ChunkedArenaVec},
                 input::Input,
                 node_index::{GSSNodeIndex, GSSNodeKey, #sppf_index_imports},
-                parser::{Parser, GLLFailure, GLLFailureKind, init_logger, DESCRIPTORS_CAPACITY_DIVISOR, DESCRIPTORS_CAPACITY_FLOOR, #parameters_capacity_imports GSS_CAPACITY_MULTIPLIER, SPPF_CAPACITY_MULTIPLIER},
+                parser::{Parser, GLLFailure, GLLFailureKind, DESCRIPTORS_CAPACITY_DIVISOR, DESCRIPTORS_CAPACITY_FLOOR, #parameters_capacity_imports GSS_CAPACITY_MULTIPLIER, SPPF_CAPACITY_MULTIPLIER},
                 record,
                 result::{ParseError, ParseSuccess},
                 prediction::Prediction,
@@ -1514,7 +1514,6 @@ impl<'a> ParserGen<'a> {
             #[doc = " `parser_arena` is where the parser's internal objects (GSS, SPPF nodes,"]
             #[doc = " etc.) are allocated."]
             pub fn new(input: &'i Input, parser_arena: &'arena Arena) -> Self {
-                init_logger();
                 let vec_arena = parser_arena;
                 Self {
                     vec_arena,

@@ -14,8 +14,15 @@ categories = ["parsing"]
 [features]
 debug-trace = []
 instrument = []
+# `Serialize` and `Deserialize` on the runtime's data types, and the JSON
+# output: the JSON of a parse tree and the reply of a WebAssembly wrapper.
+serde = ["dep:serde", "dep:serde_json"]
+# `ToTokens` on the id types, which the generator writes into generated source.
+codegen = ["dep:proc-macro2", "dep:quote"]
+# `specta::Type` on the types that Terrarium exports to TypeScript.
+specta = ["serde", "dep:specta"]
 # The command-line interface of a generated parser (`cli::main`).
-cli = ["dep:clap", "dep:nix"]
+cli = ["serde", "dep:clap", "dep:nix"]
 # Heap profiling with dhat, part of the command-line interface.
 dhat-heap = ["cli", "dep:dhat"]
 
@@ -29,15 +36,13 @@ path = "src/lib.rs"
 allocator-api2.workspace = true
 bumpalo = { workspace = true, features = ["allocator-api2"] }
 hashbrown.workspace = true
-log.workspace = true
-proc-macro2.workspace = true
-quote.workspace = true
+proc-macro2 = { workspace = true, optional = true }
+quote = { workspace = true, optional = true }
 rustc-hash.workspace = true
-serde.workspace = true
-serde_json.workspace = true
-specta.workspace = true
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+specta = { workspace = true, optional = true }
 web-time.workspace = true
-env_logger = "0.11.8"
 clap = { workspace = true, optional = true }
 dhat = { version = "0.3", optional = true }
 

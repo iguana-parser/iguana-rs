@@ -1,9 +1,8 @@
-use serde::{Deserialize, Serialize};
-use specta::Type;
-
 use crate::ids::{EnvId, GssNodeId, SPPFNodeId, SlotId};
 
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 pub struct Descriptor {
     pub input_index: u32,
     pub slot_id: SlotId,

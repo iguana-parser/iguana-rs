@@ -16,24 +16,31 @@ pub fn pinned_runtime_dependency() -> String {
 /// the generated `main.rs` calls. Public because xtask's workspace patching
 /// replaces this exact line.
 pub fn pinned_cli_runtime_dependency() -> String {
+    pinned_runtime_dependency_with("cli")
+}
+
+/// The pinned release with the runtime's feature `feature`.
+fn pinned_runtime_dependency_with(feature: &str) -> String {
     format!(
-        "iguana-runtime = {{ version = \"={}\", features = [\"cli\"] }}",
+        "iguana-runtime = {{ version = \"={}\", features = [\"{feature}\"] }}",
         env!("CARGO_PKG_VERSION")
     )
 }
 
 /// The `iguana-runtime` dependency line for a generated Cargo.toml: a local
 /// path when `runtime_path` is set, otherwise the pinned crates.io release.
-/// The CLI shape adds the runtime's `cli` feature.
-fn runtime_dependency(runtime_path: Option<&Path>, cli: bool) -> String {
-    match (runtime_path, cli) {
-        (Some(path), true) => format!(
-            "iguana-runtime = {{ path = \"{}\", features = [\"cli\"] }}",
+/// `feature` is the runtime feature that the shape needs: `cli` for the CLI
+/// shape, and `serde` for the WebAssembly wrapper, which writes its reply as
+/// JSON. The two library shapes do not need a feature.
+fn runtime_dependency(runtime_path: Option<&Path>, feature: Option<&str>) -> String {
+    match (runtime_path, feature) {
+        (Some(path), Some(feature)) => format!(
+            "iguana-runtime = {{ path = \"{}\", features = [\"{feature}\"] }}",
             path.display()
         ),
-        (Some(path), false) => format!("iguana-runtime = {{ path = \"{}\" }}", path.display()),
-        (None, true) => pinned_cli_runtime_dependency(),
-        (None, false) => pinned_runtime_dependency(),
+        (Some(path), None) => format!("iguana-runtime = {{ path = \"{}\" }}", path.display()),
+        (None, Some(feature)) => pinned_runtime_dependency_with(feature),
+        (None, None) => pinned_runtime_dependency(),
     }
 }
 
@@ -57,7 +64,7 @@ fn generated_source_features(extra: &[&str]) -> String {
 /// Generate the contents of `Cargo.toml` for a parser crate.
 ///
 /// `wasm` produces a standalone lib shape with only the wasm-safe deps
-/// (`iguana-runtime`, `rustc-hash`, `serde_json`) and no `[[bin]]`, so the
+/// (`iguana-runtime`, `rustc-hash`) and no `[[bin]]`, so the
 /// crate compiles for `wasm32` as a dependency of the wrapper crate.
 ///
 /// `cli` (without `wasm`) produces a full standalone-parser shape with the
@@ -91,7 +98,7 @@ pub fn generate(
 /// runtime and the serialization deps the wrapper itself uses.
 pub fn generate_wasm_wrapper(grammar: &Grammar, runtime_path: Option<&Path>) -> String {
     let name = to_snake_case(&grammar.name);
-    let runtime = runtime_dependency(runtime_path, false);
+    let runtime = runtime_dependency(runtime_path, Some("serde"));
     format!(
         r#"
 # A self-contained workspace, so the bundle builds when dropped into a repo
@@ -119,7 +126,7 @@ serde_json = "1.0"
 
 /// The wasm lib shape, which adds no features.
 fn generate_wasm_lib(name: &str, runtime_path: Option<&Path>) -> (String, &'static [&'static str]) {
-    let runtime = runtime_dependency(runtime_path, false);
+    let runtime = runtime_dependency(runtime_path, None);
     let body = format!(
         r#"
 [package]
@@ -133,7 +140,6 @@ path = "src/lib.rs"
 [dependencies]
 {runtime}
 rustc-hash = "2.1.1"
-serde_json = "1.0"
     "#
     );
     (body.trim().to_owned(), &[])
@@ -147,7 +153,7 @@ fn generate_full(
     runtime_path: Option<&Path>,
     bin_name: Option<&str>,
 ) -> (String, &'static [&'static str]) {
-    let runtime = runtime_dependency(runtime_path, true);
+    let runtime = runtime_dependency(runtime_path, Some("cli"));
     // The [[bin]] is always explicit. It lets bin_name decouple the binary
     // name from the crate name (a grammar like Java avoids a binary called
     // "java" that shadows the JDK), and test = false keeps cargo test and
@@ -168,7 +174,6 @@ path = "src/lib.rs"
 {bin_section}[dependencies]
 {runtime}
 rustc-hash = "2.1.1"
-serde_json = "1.0"
     "#
     );
     (
@@ -194,7 +199,6 @@ doctest = false
 [dependencies]
 iguana-runtime.workspace = true
 rustc-hash.workspace = true
-serde_json.workspace = true
     "#
     );
     (body.trim().to_owned(), &[])
@@ -226,7 +230,11 @@ mod tests {
             })
             .contains(&expected)
         );
-        assert!(generate_wasm_wrapper(&demo_grammar(), None).contains(&expected));
+        let expected_serde = format!(
+            "iguana-runtime = {{ version = \"={}\", features = [\"serde\"] }}",
+            env!("CARGO_PKG_VERSION")
+        );
+        assert!(generate_wasm_wrapper(&demo_grammar(), None).contains(&expected_serde));
     }
 
     fn demo_grammar() -> Grammar {
