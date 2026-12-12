@@ -36,16 +36,13 @@ fn main() -> Result<(), Box<dyn Error + Sync + Send>> {
     })
     .unwrap();
 
-    let initialization_params = match connection.initialize(server_capabilities) {
-        Ok(it) => it,
-        Err(e) => {
-            if e.channel_is_disconnected() {
-                io_threads.join()?;
-            }
-            return Err(e.into());
+    if let Err(e) = connection.initialize(server_capabilities) {
+        if e.channel_is_disconnected() {
+            io_threads.join()?;
         }
-    };
-    main_loop(connection, initialization_params)?;
+        return Err(e.into());
+    }
+    main_loop(connection)?;
     io_threads.join()?;
 
     eprintln!("shutting down iguana LSP server");

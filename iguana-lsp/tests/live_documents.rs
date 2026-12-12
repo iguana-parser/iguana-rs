@@ -4,10 +4,12 @@ use std::{
     path::PathBuf,
     process::{self, Child, ChildStdin, ChildStdout, Command, Stdio},
     str::FromStr,
-    time::{SystemTime, UNIX_EPOCH},
+    sync::mpsc::{self, Receiver},
+    thread,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use lsp_server::{Message, Notification, Request, RequestId, Response};
+use lsp_server::{ErrorCode, Message, Notification, Request, RequestId, Response};
 use lsp_types::{
     Diagnostic, DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
     DocumentFormattingParams, FormattingOptions, GotoDefinitionParams, GotoDefinitionResponse,
@@ -19,13 +21,38 @@ use lsp_types::{
         DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument, Exit, Initialized,
         Notification as _, PublishDiagnostics,
     },
-    request::{Formatting, GotoDefinition, Initialize, References, Shutdown},
+    request::{Formatting, GotoDefinition, Initialize, References, Request as _, Shutdown},
 };
 
 struct LspProcess {
     child: Child,
     stdin: ChildStdin,
-    stdout: BufReader<ChildStdout>,
+    /// The messages of the server, which a thread reads from its stdout.
+    messages: Receiver<Message>,
+}
+
+/// How long a test waits for a message of the server before it fails.
+const RECEIVE_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Reads one message of the server, or `None` at the end of its output.
+fn read_message(stdout: &mut BufReader<ChildStdout>) -> Option<Message> {
+    let mut content_length = None;
+    loop {
+        let mut header = String::new();
+        if stdout.read_line(&mut header).unwrap() == 0 {
+            return None;
+        }
+        if header == "\r\n" {
+            break;
+        }
+        if let Some(value) = header.strip_prefix("Content-Length:") {
+            content_length = Some(value.trim().parse::<usize>().unwrap());
+        }
+    }
+
+    let mut payload = vec![0; content_length.unwrap()];
+    stdout.read_exact(&mut payload).unwrap();
+    Some(serde_json::from_slice(&payload).unwrap())
 }
 
 impl LspProcess {
@@ -37,11 +64,19 @@ impl LspProcess {
             .spawn()
             .unwrap();
         let stdin = child.stdin.take().unwrap();
-        let stdout = BufReader::new(child.stdout.take().unwrap());
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let (sender, messages) = mpsc::channel();
+        thread::spawn(move || {
+            while let Some(message) = read_message(&mut stdout) {
+                if sender.send(message).is_err() {
+                    break;
+                }
+            }
+        });
         let mut process = Self {
             child,
             stdin,
-            stdout,
+            messages,
         };
 
         process.request::<Initialize>(InitializeParams::default());
@@ -56,22 +91,12 @@ impl LspProcess {
         self.stdin.flush().unwrap();
     }
 
+    /// The next message of the server. A server that does not send one in
+    /// time fails the test, so a request without a response cannot hang it.
     fn receive(&mut self) -> Message {
-        let mut content_length = None;
-        loop {
-            let mut header = String::new();
-            assert_ne!(self.stdout.read_line(&mut header).unwrap(), 0);
-            if header == "\r\n" {
-                break;
-            }
-            if let Some(value) = header.strip_prefix("Content-Length:") {
-                content_length = Some(value.trim().parse::<usize>().unwrap());
-            }
-        }
-
-        let mut payload = vec![0; content_length.unwrap()];
-        self.stdout.read_exact(&mut payload).unwrap();
-        serde_json::from_slice(&payload).unwrap()
+        self.messages
+            .recv_timeout(RECEIVE_TIMEOUT)
+            .expect("the server did not send a message in time")
     }
 
     fn receive_response(&mut self, id: &RequestId) -> Response {
@@ -402,4 +427,229 @@ fn raw_newline_in_a_literal_publishes_a_parse_error() {
     assert_eq!(diagnostics[0].range.start, Position::new(1, 4));
 
     server.shutdown();
+}
+
+impl LspProcess {
+    /// Sends a request with `params` as written and returns the code of the
+    /// error in the response.
+    fn error_code(&mut self, method: &str, params: serde_json::Value) -> i32 {
+        let id = RequestId::from(2);
+        self.send(Message::Request(Request::new(
+            id.clone(),
+            method.to_string(),
+            params,
+        )));
+        self.receive_response(&id).response_result.unwrap_err().code
+    }
+}
+
+#[test]
+fn a_request_that_cannot_be_answered_gets_an_error_response() {
+    let (_, missing_uri) = temporary_file("missing");
+    let mut server = LspProcess::start();
+
+    assert_eq!(
+        server.error_code(Formatting::METHOD, serde_json::json!({ "textDocument": 7 })),
+        ErrorCode::InvalidParams as i32
+    );
+    assert_eq!(
+        server.error_code("iguana/unknown", serde_json::Value::Null),
+        ErrorCode::MethodNotFound as i32
+    );
+    let params = DocumentFormattingParams {
+        text_document: TextDocumentIdentifier::new(missing_uri),
+        options: FormattingOptions::default(),
+        work_done_progress_params: WorkDoneProgressParams::default(),
+    };
+    assert_eq!(
+        server.error_code(Formatting::METHOD, serde_json::to_value(params).unwrap()),
+        ErrorCode::RequestFailed as i32
+    );
+
+    server.shutdown();
+}
+
+#[test]
+fn a_notification_with_unreadable_parameters_is_skipped() {
+    let uri = editor_uri();
+    let mut server = LspProcess::start();
+    server.send(Message::Notification(Notification::new(
+        DidOpenTextDocument::METHOD.to_string(),
+        serde_json::json!({ "textDocument": 7 }),
+    )));
+
+    // The server is still running and answers from the next notification.
+    server.open(&uri, "grammar Test\n\nA\n  = \"a\"\n");
+    assert_eq!(server.format(&uri), Some(Vec::new()));
+
+    server.shutdown();
+}
+
+#[test]
+fn a_skipped_change_puts_the_document_out_of_sync() {
+    let uri = editor_uri();
+    let mut server = LspProcess::start();
+    server.open(&uri, "grammar Test\n\nA = \"a\"\n");
+
+    // A change without a version, which the server cannot read.
+    server.send(Message::Notification(Notification::new(
+        DidChangeTextDocument::METHOD.to_string(),
+        serde_json::json!({
+            "textDocument": { "uri": uri.as_str() },
+            "contentChanges": [{ "text": "grammar Test\n\nA = \"b\"\n" }],
+        }),
+    )));
+    let params = DocumentFormattingParams {
+        text_document: TextDocumentIdentifier::new(uri.clone()),
+        options: FormattingOptions::default(),
+        work_done_progress_params: WorkDoneProgressParams::default(),
+    };
+    assert_eq!(
+        server.error_code(Formatting::METHOD, serde_json::to_value(params).unwrap()),
+        ErrorCode::RequestFailed as i32
+    );
+
+    // The next full text of the document puts it back in sync.
+    server.change(&uri, "grammar Test\n\nA\n  = \"b\"\n");
+    assert_eq!(server.format(&uri), Some(Vec::new()));
+
+    server.shutdown();
+}
+
+impl LspProcess {
+    /// Whether the server answers a formatting request for `uri` with the
+    /// error of a document that is out of sync.
+    fn refuses_to_format(&mut self, uri: &Uri) -> bool {
+        let params = DocumentFormattingParams {
+            text_document: TextDocumentIdentifier::new(uri.clone()),
+            options: FormattingOptions::default(),
+            work_done_progress_params: WorkDoneProgressParams::default(),
+        };
+        let id = RequestId::from(3);
+        self.send(Message::Request(Request::new(
+            id.clone(),
+            Formatting::METHOD.to_string(),
+            params,
+        )));
+        match self.receive_response(&id).response_result {
+            Ok(_) => false,
+            Err(error) => {
+                assert!(
+                    error
+                        .message
+                        .ends_with("the server does not have the current text of the document"),
+                    "{}",
+                    error.message
+                );
+                true
+            }
+        }
+    }
+
+    /// Sends a change that replaces the first character of `uri` with `text`.
+    fn change_first_character(&mut self, uri: &Uri, text: &str) {
+        self.notify::<DidChangeTextDocument>(DidChangeTextDocumentParams {
+            text_document: VersionedTextDocumentIdentifier::new(uri.clone(), 3),
+            content_changes: vec![TextDocumentContentChangeEvent {
+                range: Some(Range::new(Position::new(0, 0), Position::new(0, 1))),
+                range_length: None,
+                text: text.to_string(),
+            }],
+        });
+    }
+}
+
+const FORMATTED: &str = "grammar Test\n\nA\n  = \"a\"\n";
+
+#[test]
+fn an_open_notification_without_a_uri_leaves_the_open_documents_in_sync() {
+    let first = editor_uri();
+    let second = Uri::from_str("file:///second-live-document.iggy").unwrap();
+    let mut server = LspProcess::start();
+    server.open(&first, FORMATTED);
+    server.open(&second, FORMATTED);
+
+    server.send(Message::Notification(Notification::new(
+        DidOpenTextDocument::METHOD.to_string(),
+        serde_json::json!({ "textDocument": 7 }),
+    )));
+
+    assert_eq!(server.format(&first), Some(Vec::new()));
+    assert_eq!(server.format(&second), Some(Vec::new()));
+    server.shutdown();
+}
+
+#[test]
+fn an_open_notification_the_server_cannot_read_puts_its_document_out_of_sync() {
+    let first = editor_uri();
+    // The file is on disk, so the server could answer from it if it did not
+    // know that the editor has the document open.
+    let (path, second) = temporary_file("unreadable-open");
+    fs::write(&path, FORMATTED).unwrap();
+    let mut server = LspProcess::start();
+    server.open(&first, FORMATTED);
+
+    // An open notification without the text of the document.
+    server.send(Message::Notification(Notification::new(
+        DidOpenTextDocument::METHOD.to_string(),
+        serde_json::json!({ "textDocument": { "uri": second.as_str() } }),
+    )));
+
+    assert!(server.refuses_to_format(&second));
+    assert_eq!(server.format(&first), Some(Vec::new()));
+    server.shutdown();
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn a_change_without_a_uri_puts_every_open_document_out_of_sync() {
+    let first = editor_uri();
+    let second = Uri::from_str("file:///second-live-document.iggy").unwrap();
+    let mut server = LspProcess::start();
+    server.open(&first, FORMATTED);
+    server.open(&second, FORMATTED);
+
+    server.send(Message::Notification(Notification::new(
+        DidChangeTextDocument::METHOD.to_string(),
+        serde_json::json!({ "contentChanges": [{ "text": FORMATTED }] }),
+    )));
+
+    assert!(server.refuses_to_format(&first));
+    assert!(server.refuses_to_format(&second));
+    server.shutdown();
+}
+
+#[test]
+fn a_change_with_a_range_puts_the_document_out_of_sync() {
+    let uri = editor_uri();
+    let mut server = LspProcess::start();
+    server.open(&uri, FORMATTED);
+    assert_eq!(server.format(&uri), Some(Vec::new()));
+
+    server.change_first_character(&uri, "G");
+    assert!(server.refuses_to_format(&uri));
+
+    // A second change with a range does not put the document back in sync.
+    server.change_first_character(&uri, "g");
+    assert!(server.refuses_to_format(&uri));
+
+    // The full text does.
+    server.change(&uri, FORMATTED);
+    assert_eq!(server.format(&uri), Some(Vec::new()));
+    server.shutdown();
+}
+
+#[test]
+fn closing_a_document_that_is_out_of_sync_answers_from_the_file_on_disk() {
+    let (path, uri) = temporary_file("out-of-sync-closed");
+    fs::write(&path, FORMATTED).unwrap();
+    let mut server = LspProcess::start();
+    server.open(&uri, FORMATTED);
+    server.change_first_character(&uri, "G");
+    assert!(server.refuses_to_format(&uri));
+
+    server.close(&uri);
+    assert_eq!(server.format(&uri), Some(Vec::new()));
+    server.shutdown();
+    fs::remove_file(path).unwrap();
 }

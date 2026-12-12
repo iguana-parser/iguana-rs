@@ -3,8 +3,11 @@ use std::error::Error;
 use crate::documents::{DocumentStore, end_position};
 use iguana_lsp::analysis::Analysis;
 use iguana_lsp::format::{format_source, line_width};
-use lsp_server::{Connection, Message, Notification, Request, RequestId, Response};
-use lsp_types::notification::Notification as LspNotification;
+use lsp_server::{Connection, ErrorCode, Message, Notification, Request, Response};
+use lsp_types::notification::{
+    DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument,
+    Notification as LspNotification, PublishDiagnostics,
+};
 use lsp_types::request::{
     DocumentSymbolRequest, FoldingRangeRequest, Formatting, GotoDefinition, References,
     Request as LspRequest, SemanticTokensFullRequest,
@@ -13,14 +16,16 @@ use lsp_types::{
     Diagnostic, DocumentSymbolResponse, GotoDefinitionResponse, Location, Position,
     PublishDiagnosticsParams, Range, SemanticTokens, SemanticTokensResult, TextEdit, Uri,
 };
-use serde::Serialize;
+use serde::{Serialize, de::DeserializeOwned};
 
-pub fn main_loop(
-    connection: Connection,
-    params: serde_json::Value,
-) -> Result<(), Box<dyn Error + Sync + Send>> {
-    let _params: lsp_types::InitializeParams = serde_json::from_value(params).unwrap();
-    eprintln!("starting main loop");
+/// Why a request has no result: the error code of the protocol and a message
+/// for the client.
+struct RequestError {
+    code: ErrorCode,
+    message: String,
+}
+
+pub fn main_loop(connection: Connection) -> Result<(), Box<dyn Error + Sync + Send>> {
     let mut documents = DocumentStore::default();
     for msg in &connection.receiver {
         match msg {
@@ -28,90 +33,65 @@ pub fn main_loop(
                 if connection.handle_shutdown(&req)? {
                     return Ok(());
                 }
-                match req.method.as_str() {
-                    SemanticTokensFullRequest::METHOD => {
-                        let (id, params) = cast::<SemanticTokensFullRequest>(req);
-                        let uri = &params.text_document.uri;
-                        respond(&connection, &documents, id, uri, |analysis| {
-                            SemanticTokensResult::Tokens(SemanticTokens {
-                                result_id: None,
-                                data: analysis.semantic_tokens().to_vec(),
-                            })
-                        })?;
-                    }
-                    Formatting::METHOD => {
-                        let (id, params) = cast::<Formatting>(req);
-                        let uri = &params.text_document.uri;
-                        let line_width = line_width(&params.options);
-                        respond(&connection, &documents, id, uri, |analysis| {
-                            formatting_edits(analysis.source(), line_width)
-                        })?;
-                    }
-                    References::METHOD => {
-                        let (id, params) = cast::<References>(req);
-                        let uri = &params.text_document_position.text_document.uri;
-                        let position = params.text_document_position.position;
-                        let include_declaration = params.context.include_declaration;
-                        respond(&connection, &documents, id, uri, |analysis| {
-                            analysis
-                                .references(position, include_declaration)
-                                .into_iter()
-                                .map(|range| Location::new(uri.clone(), range))
-                                .collect::<Vec<_>>()
-                        })?;
-                    }
-                    GotoDefinition::METHOD => {
-                        let (id, params) = cast::<GotoDefinition>(req);
-                        let uri = &params.text_document_position_params.text_document.uri;
-                        let position = params.text_document_position_params.position;
-                        respond(&connection, &documents, id, uri, |analysis| {
-                            analysis.definition(position).map(|range| {
-                                GotoDefinitionResponse::Scalar(Location::new(uri.clone(), range))
-                            })
-                        })?;
-                    }
-                    DocumentSymbolRequest::METHOD => {
-                        let (id, params) = cast::<DocumentSymbolRequest>(req);
-                        let uri = &params.text_document.uri;
-                        respond(&connection, &documents, id, uri, |analysis| {
-                            DocumentSymbolResponse::Nested(analysis.document_symbols().to_vec())
-                        })?;
-                    }
-                    FoldingRangeRequest::METHOD => {
-                        let (id, params) = cast::<FoldingRangeRequest>(req);
-                        let uri = &params.text_document.uri;
-                        respond(&connection, &documents, id, uri, |analysis| {
-                            analysis.folding_ranges().to_vec()
-                        })?;
-                    }
-                    _ => {}
-                }
+                let id = req.id.clone();
+                let response = match answer(&documents, req) {
+                    Ok(result) => Response::new_ok(id, result),
+                    Err(error) => Response::new_err(id, error.code as i32, error.message),
+                };
+                connection.sender.send(Message::Response(response))?;
             }
-            Message::Response(resp) => {
-                eprintln!("got response: {resp:?}");
-            }
+            // The server does not send requests, so it expects no responses.
+            Message::Response(_) => {}
             Message::Notification(notif) => match notif.method.as_str() {
-                lsp_types::notification::DidOpenTextDocument::METHOD => {
-                    let params: lsp_types::DidOpenTextDocumentParams =
-                        serde_json::from_value(notif.params).unwrap();
+                DidOpenTextDocument::METHOD => {
+                    let uri = document_uri(&notif.params);
+                    let Some(params) = params::<DidOpenTextDocument>(notif) else {
+                        // The client has the document open, and the server
+                        // does not have its text. Without a URI, the
+                        // notification is about a document that was not
+                        // open, and the open documents keep their text.
+                        if let Some(uri) = uri {
+                            documents.set_out_of_sync(uri);
+                        }
+                        continue;
+                    };
                     let uri = params.text_document.uri;
                     let analysis = Analysis::new(&params.text_document.text);
                     publish_diagnostics(&connection, uri.clone(), analysis.diagnostics())?;
                     documents.set(uri, analysis);
                 }
-                lsp_types::notification::DidChangeTextDocument::METHOD => {
-                    let params: lsp_types::DidChangeTextDocumentParams =
-                        serde_json::from_value(notif.params).unwrap();
-                    if let Some(change) = params.content_changes.into_iter().last() {
-                        let uri = params.text_document.uri;
-                        let analysis = Analysis::new(&change.text);
-                        publish_diagnostics(&connection, uri.clone(), analysis.diagnostics())?;
-                        documents.set(uri, analysis);
+                DidChangeTextDocument::METHOD => {
+                    let uri = document_uri(&notif.params);
+                    let Some(params) = params::<DidChangeTextDocument>(notif) else {
+                        // Without a URI, the change can be to any of the
+                        // open documents.
+                        match uri {
+                            Some(uri) => documents.set_out_of_sync(uri),
+                            None => documents.set_all_out_of_sync(),
+                        }
+                        continue;
+                    };
+                    let uri = params.text_document.uri;
+                    match params.content_changes.into_iter().last() {
+                        // The server asks the client for the full text of a
+                        // changed document. A change with a range has only
+                        // the text that replaces the range.
+                        Some(change) if change.range.is_some() => {
+                            eprintln!("skipped a change with a range to {}", uri.path().as_str());
+                            documents.set_out_of_sync(uri);
+                        }
+                        Some(change) => {
+                            let analysis = Analysis::new(&change.text);
+                            publish_diagnostics(&connection, uri.clone(), analysis.diagnostics())?;
+                            documents.set(uri, analysis);
+                        }
+                        None => {}
                     }
                 }
-                lsp_types::notification::DidCloseTextDocument::METHOD => {
-                    let params: lsp_types::DidCloseTextDocumentParams =
-                        serde_json::from_value(notif.params).unwrap();
+                DidCloseTextDocument::METHOD => {
+                    let Some(params) = params::<DidCloseTextDocument>(notif) else {
+                        continue;
+                    };
                     documents.close(&params.text_document.uri);
                 }
                 _ => {}
@@ -121,24 +101,85 @@ pub fn main_loop(
     Ok(())
 }
 
-/// Sends the answer computed from the analysis of `uri`. The server does not
-/// respond to a request for a file it cannot read.
-fn respond<T: Serialize>(
-    connection: &Connection,
+/// The result of the request `req`, as JSON.
+fn answer(documents: &DocumentStore, req: Request) -> Result<serde_json::Value, RequestError> {
+    match req.method.as_str() {
+        SemanticTokensFullRequest::METHOD => {
+            let params = cast::<SemanticTokensFullRequest>(req)?;
+            analyze(documents, &params.text_document.uri, |analysis| {
+                SemanticTokensResult::Tokens(SemanticTokens {
+                    result_id: None,
+                    data: analysis.semantic_tokens().to_vec(),
+                })
+            })
+        }
+        Formatting::METHOD => {
+            let params = cast::<Formatting>(req)?;
+            let line_width = line_width(&params.options);
+            analyze(documents, &params.text_document.uri, |analysis| {
+                formatting_edits(analysis.source(), line_width)
+            })
+        }
+        References::METHOD => {
+            let params = cast::<References>(req)?;
+            let uri = &params.text_document_position.text_document.uri;
+            let position = params.text_document_position.position;
+            let include_declaration = params.context.include_declaration;
+            analyze(documents, uri, |analysis| {
+                analysis
+                    .references(position, include_declaration)
+                    .into_iter()
+                    .map(|range| Location::new(uri.clone(), range))
+                    .collect::<Vec<_>>()
+            })
+        }
+        GotoDefinition::METHOD => {
+            let params = cast::<GotoDefinition>(req)?;
+            let uri = &params.text_document_position_params.text_document.uri;
+            let position = params.text_document_position_params.position;
+            analyze(documents, uri, |analysis| {
+                analysis
+                    .definition(position)
+                    .map(|range| GotoDefinitionResponse::Scalar(Location::new(uri.clone(), range)))
+            })
+        }
+        DocumentSymbolRequest::METHOD => {
+            let params = cast::<DocumentSymbolRequest>(req)?;
+            analyze(documents, &params.text_document.uri, |analysis| {
+                DocumentSymbolResponse::Nested(analysis.document_symbols().to_vec())
+            })
+        }
+        FoldingRangeRequest::METHOD => {
+            let params = cast::<FoldingRangeRequest>(req)?;
+            analyze(documents, &params.text_document.uri, |analysis| {
+                analysis.folding_ranges().to_vec()
+            })
+        }
+        method => Err(RequestError {
+            code: ErrorCode::MethodNotFound,
+            message: format!("unknown request: {method}"),
+        }),
+    }
+}
+
+/// The answer computed from the analysis of `uri`, as JSON. The request fails
+/// for a file that the client has not opened and the server cannot read, and
+/// for a document that is out of sync.
+fn analyze<T: Serialize>(
     documents: &DocumentStore,
-    id: RequestId,
     uri: &Uri,
     answer: impl FnOnce(&Analysis) -> T,
-) -> Result<(), Box<dyn Error + Sync + Send>> {
-    match documents.with_analysis(uri, answer) {
-        Ok(result) => {
-            let result = serde_json::to_value(&result).unwrap();
-            let resp = Response::new_ok(id, result);
-            connection.sender.send(Message::Response(resp))?;
-        }
-        Err(e) => eprintln!("failed to read {}: {}", uri.path().as_str(), e),
-    }
-    Ok(())
+) -> Result<serde_json::Value, RequestError> {
+    let result = documents
+        .with_analysis(uri, answer)
+        .map_err(|error| RequestError {
+            code: ErrorCode::RequestFailed,
+            message: format!("{}: {error}", uri.path().as_str()),
+        })?;
+    serde_json::to_value(&result).map_err(|error| RequestError {
+        code: ErrorCode::InternalError,
+        message: error.to_string(),
+    })
 }
 
 /// The edits that replace `source` with its text formatted for lines of
@@ -170,17 +211,47 @@ fn publish_diagnostics(
         version: None,
     };
     let notif = Notification {
-        method: lsp_types::notification::PublishDiagnostics::METHOD.to_string(),
+        method: PublishDiagnostics::METHOD.to_string(),
         params: serde_json::to_value(params).unwrap(),
     };
     connection.sender.send(Message::Notification(notif))?;
     Ok(())
 }
 
-fn cast<R>(req: Request) -> (RequestId, R::Params)
+/// The parameters of the request `req` of kind `R`.
+fn cast<R>(req: Request) -> Result<R::Params, RequestError>
 where
-    R: lsp_types::request::Request,
-    R::Params: serde::de::DeserializeOwned,
+    R: LspRequest,
+    R::Params: DeserializeOwned,
 {
-    req.extract(R::METHOD).unwrap()
+    match req.extract(R::METHOD) {
+        Ok((_, params)) => Ok(params),
+        Err(error) => Err(RequestError {
+            code: ErrorCode::InvalidParams,
+            message: error.to_string(),
+        }),
+    }
+}
+
+/// The URI in the `textDocument` of the parameters of a notification, if the
+/// parameters have one.
+fn document_uri(params: &serde_json::Value) -> Option<Uri> {
+    params.pointer("/textDocument/uri")?.as_str()?.parse().ok()
+}
+
+/// The parameters of the notification `notif` of kind `N`. A notification has
+/// no response, so one with parameters that cannot be read is reported on
+/// stderr and skipped.
+fn params<N>(notif: Notification) -> Option<N::Params>
+where
+    N: LspNotification,
+    N::Params: DeserializeOwned,
+{
+    match notif.extract(N::METHOD) {
+        Ok(params) => Some(params),
+        Err(error) => {
+            eprintln!("{error}");
+            None
+        }
+    }
 }
