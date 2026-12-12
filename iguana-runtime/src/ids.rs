@@ -29,7 +29,7 @@ impl std::fmt::Display for NonterminalId {
     }
 }
 
-/// A unique identifier for a grammar slot. Grammar slots of of the form A → ⍺ . β, similar
+/// A unique identifier for a grammar slot. Grammar slots are of the form A → ⍺ . β, similar
 /// to LR items.
 ///
 /// This is a type-safe wrapper around an index into the grammar's grammar slot list.

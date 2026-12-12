@@ -648,10 +648,10 @@ pub trait Parser<'i, 'arena>: Sized {
             None => self.gss_node(gss_node_id).index,
         };
         // If there is already a GSS node for this call, just add the edge
-        if let Some(exiting_gss_node_id) = self.get_gss_node(nonterminal_id, i) {
+        if let Some(existing_gss_node_id) = self.get_gss_node(nonterminal_id, i) {
             record!(self, GSSNodeFound, nonterminal_id, i);
             self.add_edge_to_existing_gss_node(
-                exiting_gss_node_id,
+                existing_gss_node_id,
                 gss_node_id,
                 sppf_node_id,
                 return_slot,
