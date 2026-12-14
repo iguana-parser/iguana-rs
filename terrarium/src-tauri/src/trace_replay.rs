@@ -720,7 +720,7 @@ impl TraceReplay {
                     children: vec![*child],
                 });
             }
-            TraceEvent::GLLFailure(input_index, slot_id, gss_node_id, ref kind) => {
+            TraceEvent::GLLFailure(input_index, slot_id, gss_node_id, kind) => {
                 self.current_action = Some(DebugAction::GLLFailure {
                     input_index: *input_index,
                     slot_id: *slot_id,
@@ -946,7 +946,7 @@ impl TraceReplay {
                 ),
                 "match_success".to_string(),
             ),
-            TraceEvent::GLLFailure(input_index, slot_id, _, ref kind) => {
+            TraceEvent::GLLFailure(input_index, slot_id, _, kind) => {
                 let description = self.format_failure_kind(kind);
                 let slot_name = self.symbols.slot(*slot_id);
                 (

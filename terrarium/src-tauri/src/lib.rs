@@ -12,7 +12,7 @@ use std::{
 };
 
 use iguana_lsp::analysis::Analysis;
-use iguana_lsp::format::{format_source, DEFAULT_LINE_WIDTH};
+use iguana_lsp::format::{DEFAULT_LINE_WIDTH, format_source};
 use iguana_runtime::ids::SPPFNodeId;
 use iguana_runtime::input::read_to_string;
 use iguana_runtime::result::ParseSummary;
@@ -21,7 +21,7 @@ use lsp_types::{DiagnosticSeverity, DocumentSymbol, Position, Range, SymbolKind}
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{Emitter, Manager};
-use tauri_specta::{collect_commands, Builder};
+use tauri_specta::{Builder, collect_commands};
 use tempfile::{NamedTempFile, TempDir};
 use toml::Value;
 
