@@ -1,6 +1,7 @@
 use std::error::Error;
+use std::path::PathBuf;
 
-use crate::documents::{DocumentStore, end_position};
+use crate::documents::{DocumentStore, end_position, file_path};
 use iguana_lsp::analysis::Analysis;
 use iguana_lsp::format::{format_source, line_width};
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, Response};
@@ -50,15 +51,18 @@ pub fn main_loop(connection: Connection) -> Result<(), Box<dyn Error + Sync + Se
                         // does not have its text. Without a URI, the
                         // notification is about a document that was not
                         // open, and the open documents keep their text.
-                        if let Some(uri) = uri {
-                            documents.set_out_of_sync(uri);
+                        if let Some(path) = uri.as_ref().and_then(document_path) {
+                            documents.set_out_of_sync(path);
                         }
                         continue;
                     };
                     let uri = params.text_document.uri;
+                    let Some(path) = document_path(&uri) else {
+                        continue;
+                    };
                     let analysis = Analysis::new(&params.text_document.text);
-                    publish_diagnostics(&connection, uri.clone(), analysis.diagnostics())?;
-                    documents.set(uri, analysis);
+                    publish_diagnostics(&connection, uri, analysis.diagnostics())?;
+                    documents.set(path, analysis);
                 }
                 DidChangeTextDocument::METHOD => {
                     let uri = document_uri(&notif.params);
@@ -66,24 +70,31 @@ pub fn main_loop(connection: Connection) -> Result<(), Box<dyn Error + Sync + Se
                         // Without a URI, the change can be to any of the
                         // open documents.
                         match uri {
-                            Some(uri) => documents.set_out_of_sync(uri),
+                            Some(uri) => {
+                                if let Some(path) = document_path(&uri) {
+                                    documents.set_out_of_sync(path);
+                                }
+                            }
                             None => documents.set_all_out_of_sync(),
                         }
                         continue;
                     };
                     let uri = params.text_document.uri;
+                    let Some(path) = document_path(&uri) else {
+                        continue;
+                    };
                     match params.content_changes.into_iter().last() {
                         // The server asks the client for the full text of a
                         // changed document. A change with a range has only
                         // the text that replaces the range.
                         Some(change) if change.range.is_some() => {
-                            eprintln!("skipped a change with a range to {}", uri.path().as_str());
-                            documents.set_out_of_sync(uri);
+                            eprintln!("skipped a change with a range to {}", uri.as_str());
+                            documents.set_out_of_sync(path);
                         }
                         Some(change) => {
                             let analysis = Analysis::new(&change.text);
-                            publish_diagnostics(&connection, uri.clone(), analysis.diagnostics())?;
-                            documents.set(uri, analysis);
+                            publish_diagnostics(&connection, uri, analysis.diagnostics())?;
+                            documents.set(path, analysis);
                         }
                         None => {}
                     }
@@ -92,7 +103,9 @@ pub fn main_loop(connection: Connection) -> Result<(), Box<dyn Error + Sync + Se
                     let Some(params) = params::<DidCloseTextDocument>(notif) else {
                         continue;
                     };
-                    documents.close(&params.text_document.uri);
+                    if let Some(path) = document_path(&params.text_document.uri) {
+                        documents.close(&path);
+                    }
                 }
                 _ => {}
             },
@@ -163,18 +176,18 @@ fn answer(documents: &DocumentStore, req: Request) -> Result<serde_json::Value, 
 }
 
 /// The answer computed from the analysis of `uri`, as JSON. The request fails
-/// for a file that the client has not opened and the server cannot read, and
-/// for a document that is out of sync.
+/// for a document that is not a file, for a file that the client has not
+/// opened and the server cannot read, and for a document that is out of sync.
 fn analyze<T: Serialize>(
     documents: &DocumentStore,
     uri: &Uri,
     answer: impl FnOnce(&Analysis) -> T,
 ) -> Result<serde_json::Value, RequestError> {
-    let result = documents
-        .with_analysis(uri, answer)
+    let result = file_path(uri)
+        .and_then(|path| documents.with_analysis(&path, answer))
         .map_err(|error| RequestError {
             code: ErrorCode::RequestFailed,
-            message: format!("{}: {error}", uri.path().as_str()),
+            message: format!("{}: {error}", uri.as_str()),
         })?;
     serde_json::to_value(&result).map_err(|error| RequestError {
         code: ErrorCode::InternalError,
@@ -237,6 +250,19 @@ where
 /// parameters have one.
 fn document_uri(params: &serde_json::Value) -> Option<Uri> {
     params.pointer("/textDocument/uri")?.as_str()?.parse().ok()
+}
+
+/// The path of the document `uri` of a notification. A notification has no
+/// response, so one about a document that is not a file is reported on
+/// stderr and skipped.
+fn document_path(uri: &Uri) -> Option<PathBuf> {
+    match file_path(uri) {
+        Ok(path) => Some(path),
+        Err(error) => {
+            eprintln!("{}: {error}", uri.as_str());
+            None
+        }
+    }
 }
 
 /// The parameters of the notification `notif` of kind `N`. A notification has

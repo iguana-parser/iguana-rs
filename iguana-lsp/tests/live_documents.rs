@@ -1,7 +1,7 @@
 use std::{
     env, fs,
     io::{BufRead, BufReader, Read, Write},
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{self, Child, ChildStdin, ChildStdout, Command, Stdio},
     str::FromStr,
     sync::mpsc::{self, Receiver},
@@ -236,8 +236,25 @@ fn temporary_file(name: &str) -> (PathBuf, Uri) {
         .unwrap()
         .as_nanos();
     let path = env::temp_dir().join(format!("iguana-lsp-{name}-{}-{unique}.iggy", process::id()));
-    let uri = Uri::from_str(&format!("file://{}", path.display())).unwrap();
+    let uri = file_uri(&path, true);
     (path, uri)
+}
+
+/// The `file` URI of the Unix path `path`. Every byte of the path other than a letter, a
+/// digit, `-`, `.`, `_`, `~`, and `/` is escaped, with uppercase or lowercase
+/// hexadecimal digits.
+fn file_uri(path: &Path, uppercase: bool) -> Uri {
+    let mut uri = String::from("file://");
+    for byte in path.to_str().unwrap().bytes() {
+        match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' | b'/' => {
+                uri.push(byte as char);
+            }
+            _ if uppercase => uri.push_str(&format!("%{byte:02X}")),
+            _ => uri.push_str(&format!("%{byte:02x}")),
+        }
+    }
+    Uri::from_str(&uri).unwrap()
 }
 
 /// The URI of a document that exists only in the editor.
@@ -650,6 +667,136 @@ fn closing_a_document_that_is_out_of_sync_answers_from_the_file_on_disk() {
 
     server.close(&uri);
     assert_eq!(server.format(&uri), Some(Vec::new()));
+    server.shutdown();
+    fs::remove_file(path).unwrap();
+}
+
+/// A file path under the temporary directory with a space and a character
+/// outside ASCII in its name. The file does not exist yet.
+fn temporary_file_with_escapes() -> PathBuf {
+    let unique = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    env::temp_dir().join(format!("iguana lsp é-{}-{unique}.iggy", process::id()))
+}
+
+#[test]
+fn an_unopened_file_with_escaped_characters_in_its_uri_is_read_from_disk() {
+    let path = temporary_file_with_escapes();
+    fs::write(&path, FORMATTED).unwrap();
+    let uri = file_uri(&path, true);
+    assert!(uri.as_str().contains("%20") && uri.as_str().contains("%C3%A9"));
+
+    let mut server = LspProcess::start();
+    assert_eq!(server.format(&uri), Some(Vec::new()));
+
+    server.shutdown();
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn uris_that_escape_the_path_differently_are_one_document() {
+    let path = temporary_file_with_escapes();
+    fs::write(&path, FORMATTED).unwrap();
+    let opened = file_uri(&path, true);
+    let requested = file_uri(&path, false);
+    assert_ne!(opened, requested);
+
+    // The text in the editor is not formatted, and the file on disk is.
+    let mut server = LspProcess::start();
+    server.open(&opened, "grammar Test\n\nA = \"a\"\n");
+    let edits = server.format(&requested).unwrap();
+    assert_eq!(edits.len(), 1);
+    assert_eq!(edits[0].new_text, FORMATTED);
+
+    // Closing the document by the other URI closes it.
+    server.close(&requested);
+    assert_eq!(server.format(&opened), Some(Vec::new()));
+
+    server.shutdown();
+    fs::remove_file(path).unwrap();
+}
+
+const UNFORMATTED: &str = "grammar Test\n\nA = \"a\"\n";
+
+#[test]
+fn a_document_that_is_not_a_local_file_is_refused() {
+    let (path, file) = temporary_file("not-a-file");
+    fs::write(&path, FORMATTED).unwrap();
+    let mut server = LspProcess::start();
+
+    // The path of the file in a URI of another kind, on another host, and as
+    // a relative path, and a path that is not UTF-8.
+    for uri in [
+        file.as_str().replacen("file://", "git:", 1),
+        file.as_str().replacen("file://", "file://host", 1),
+        file.as_str().replacen("file:///", "file:", 1),
+        "file:///tmp/%FF.iggy".to_string(),
+    ] {
+        // The open notification is skipped: the file keeps the text it has
+        // on disk.
+        server.open(&Uri::from_str(&uri).unwrap(), UNFORMATTED);
+        assert_eq!(server.format(&file), Some(Vec::new()), "{uri}");
+
+        let params = serde_json::json!({
+            "textDocument": { "uri": uri },
+            "options": { "tabSize": 2, "insertSpaces": true },
+        });
+        assert_eq!(
+            server.error_code(Formatting::METHOD, params),
+            ErrorCode::RequestFailed as i32,
+            "{uri}"
+        );
+    }
+    server.shutdown();
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn a_file_uri_with_the_host_localhost_is_the_local_file() {
+    let (path, uri) = temporary_file("localhost");
+    fs::write(&path, FORMATTED).unwrap();
+    let with_host = uri.as_str().replacen("file://", "file://LocalHost", 1);
+    let with_host = Uri::from_str(&with_host).unwrap();
+
+    // The file is read from disk when it is not open.
+    let mut server = LspProcess::start();
+    assert_eq!(server.format(&with_host), Some(Vec::new()));
+
+    // The text in the editor answers a request by the other URI.
+    server.open(&with_host, UNFORMATTED);
+    assert_eq!(server.format(&uri).unwrap().len(), 1);
+    server.close(&uri);
+    assert_eq!(server.format(&with_host), Some(Vec::new()));
+
+    server.shutdown();
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn empty_and_dot_segments_in_a_path_do_not_change_the_document() {
+    let (path, uri) = temporary_file("segments");
+    fs::write(&path, FORMATTED).unwrap();
+    let name = path.file_name().unwrap().to_str().unwrap();
+    let mut server = LspProcess::start();
+    for segment in ["./", "%2E/", "/"] {
+        let variant = uri.as_str().replacen(name, &format!("{segment}{name}"), 1);
+        let variant = Uri::from_str(&variant).unwrap();
+        assert_ne!(variant, uri);
+
+        // The file is read from disk when it is not open.
+        assert_eq!(server.format(&variant), Some(Vec::new()));
+
+        // The text in the editor answers a request by the other URI, and so
+        // does a document that is out of sync.
+        server.open(&uri, UNFORMATTED);
+        assert_eq!(server.format(&variant).unwrap().len(), 1);
+        server.change_first_character(&uri, "G");
+        assert!(server.refuses_to_format(&variant));
+        server.close(&variant);
+        assert_eq!(server.format(&uri), Some(Vec::new()));
+    }
     server.shutdown();
     fs::remove_file(path).unwrap();
 }
