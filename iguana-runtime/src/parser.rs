@@ -27,15 +27,18 @@ use crate::trace::TraceEvent;
 
 /// Initial-capacity parameters for the parser's arena-backed accumulators,
 /// applied to `input.len()` in `Parser::new`. Growing a vector inside the
-/// arena always copies the whole buffer and abandons the old one, because a
-/// bump allocation cannot be extended in place. Reserved-but-untouched pages
-/// are never faulted, so over-sizing is nearly free while under-sizing pays
-/// that copy on the hot path. Measured on the Java corpus: SPPF nodes reach
-/// 2.5-3 per input char (10 on pathological files), GSS nodes stay below 1,
-/// envs reach 0.4-0.6 (about 4 on pathological files), and the descriptor
-/// queue peaks at 4-23% of the input length.
-pub const SPPF_CAPACITY_MULTIPLIER: usize = 8;
-pub const GSS_CAPACITY_MULTIPLIER: usize = 2;
+/// arena copies the whole buffer and leaves the old one in the arena, so the
+/// initial capacity should be large enough for most inputs.
+///
+/// The values are based on the Java corpus, where most files do not need more
+/// than the initial capacity. The number of SPPF nodes per input char is 1.75
+/// at the median, 3.3 at the 99th percentile, and 6.9 at most. The number of
+/// GSS nodes per input char is 0.49 at the median, 1.07 at the 99th percentile,
+/// and 2.7 at most. Environments stay below 0.6 per input char. The descriptor
+/// queue peaks at 4% of the input length at the median and 19% at the 99.9th
+/// percentile.
+pub const SPPF_CAPACITY_MULTIPLIER: usize = 4;
+pub const GSS_CAPACITY_MULTIPLIER: usize = 1;
 pub const ENVS_CAPACITY_MULTIPLIER: usize = 1;
 pub const DESCRIPTORS_CAPACITY_DIVISOR: usize = 4;
 pub const DESCRIPTORS_CAPACITY_FLOOR: usize = 1024;
