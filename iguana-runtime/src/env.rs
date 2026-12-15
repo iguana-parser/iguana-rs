@@ -25,8 +25,7 @@ const INLINE_CAPACITY: usize = if cfg!(target_pointer_width = "64") {
 /// 32-bit targets. Further entries move into an arena vector. The inline
 /// entries keep names and values in separate arrays, so a one-byte name is not
 /// padded to the alignment of its value. The shared `InlineVec` keeps three
-/// inline entries so that collections with larger elements, such as GSS edges,
-/// do not grow.
+/// inline entries so that collections with larger elements do not grow.
 #[derive(Clone, Debug)]
 pub enum Bindings<'arena> {
     Inline {

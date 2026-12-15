@@ -3092,7 +3092,7 @@ impl<'a> ParserGen<'a> {
 
                 // Histograms
                 for (_, node) in self.gss_nodes() {
-                    stats.record("GssNode::edges: InlineVec", node.edges().len());
+                    stats.record("GssNode::edges: Edges", node.edges().len());
                     stats.record("GssNode::popped_elements: InlineMap", node.popped_elements().len());
                 }
                 for env in self.envs() {

@@ -8,50 +8,48 @@ use crate::arena::{Arena, ArenaMap, ArenaMapIter};
 /// buckets and double the memory footprint.
 const MULTIPLE_CAPACITY: usize = 7;
 
-/// An insertion-only map optimized for the common case of holding 0, 1, or 2
-/// entries without any heap allocation. Once it grows beyond 2 entries it
-/// spills into a `HashMap` allocated from an arena.
+/// An insertion-only map that holds one entry inline and the rest in an
+/// arena. Two entries are stored in an array in the arena, and from the third
+/// on, all entries are in a `HashMap` in the arena.
 ///
-/// The arena is passed rather than stored, so the inline variants stay
-/// allocator-free and minimal-width. Spilled tables live in the arena and
-/// free all at once, not one drop each.
+/// The arena variants hold only a pointer, so the enum stays as small as
+/// possible. Spilled entries live in the arena and free all at once, not one
+/// drop each. The arena does not run destructors, so keys and values must be
+/// `Copy`.
 ///
 /// This is not a general-purpose map. The implementation is designed for the
 /// GLL parser, which inserts a key only after a lookup for that key has failed,
 /// so a key is never inserted twice. The behavior of the map when inserting a
 /// key that is already present is not specified.
 #[derive(Debug, Default)]
-pub enum InlineMap<'arena, K: Clone + Eq + Hash, V: Clone> {
+pub enum InlineMap<'arena, K: Copy + Eq + Hash, V: Copy> {
     #[default]
     Empty,
     Single((K, V)),
-    Pair((K, V), (K, V)),
-    Multiple(ArenaMap<'arena, K, V>),
+    Pair(&'arena [(K, V); 2]),
+    Multiple(&'arena mut ArenaMap<'arena, K, V>),
 }
 
-impl<'arena, K: Clone + Eq + Hash, V: Clone> InlineMap<'arena, K, V> {
-    /// Inserts `(key, value)`. Allocates the spilled table from `arena` on the
-    /// `Pair`-to-`Multiple` transition; smaller variants ignore it. `key` must
-    /// be absent (see the type documentation).
+impl<'arena, K: Copy + Eq + Hash, V: Copy> InlineMap<'arena, K, V> {
+    /// Inserts `(key, value)`. Allocates the pair from `arena` for the second
+    /// entry and the table for the third. `key` must be absent (see the type
+    /// documentation).
     pub fn insert(&mut self, key: K, value: V, arena: &'arena Arena) {
         match self {
             InlineMap::Empty => *self = InlineMap::Single((key, value)),
-            InlineMap::Single(_) => match std::mem::take(self) {
-                InlineMap::Single(p0) => *self = InlineMap::Pair(p0, (key, value)),
-                _ => unreachable!(),
-            },
-            InlineMap::Pair(_, _) => match std::mem::take(self) {
-                InlineMap::Pair(p0, p1) => {
-                    let mut map = arena.map_with_capacity(MULTIPLE_CAPACITY);
-                    map.insert(p0.0, p0.1);
-                    map.insert(p1.0, p1.1);
-                    map.insert(key, value);
-                    *self = InlineMap::Multiple(map);
+            InlineMap::Single(first) => {
+                *self = InlineMap::Pair(arena.alloc([*first, (key, value)]));
+            }
+            InlineMap::Pair(pair) => {
+                let mut map = arena.map_with_capacity(MULTIPLE_CAPACITY);
+                for (k, v) in pair.iter().copied() {
+                    map.insert(k, v);
                 }
-                _ => unreachable!(),
-            },
-            InlineMap::Multiple(items) => {
-                items.insert(key, value);
+                map.insert(key, value);
+                *self = InlineMap::Multiple(arena.alloc(map));
+            }
+            InlineMap::Multiple(map) => {
+                map.insert(key, value);
             }
         }
     }
@@ -60,7 +58,7 @@ impl<'arena, K: Clone + Eq + Hash, V: Clone> InlineMap<'arena, K, V> {
         match self {
             InlineMap::Empty => None,
             InlineMap::Single((k, v)) => (k == key).then_some(v),
-            InlineMap::Pair((k0, v0), (k1, v1)) => {
+            InlineMap::Pair([(k0, v0), (k1, v1)]) => {
                 if k0 == key {
                     Some(v0)
                 } else if k1 == key {
@@ -77,8 +75,8 @@ impl<'arena, K: Clone + Eq + Hash, V: Clone> InlineMap<'arena, K, V> {
         match self {
             InlineMap::Empty => 0,
             InlineMap::Single(_) => 1,
-            InlineMap::Pair(_, _) => 2,
-            InlineMap::Multiple(v) => v.len(),
+            InlineMap::Pair(_) => 2,
+            InlineMap::Multiple(map) => map.len(),
         }
     }
 
@@ -111,7 +109,7 @@ impl<'a, K, V> Iterator for Iter<'a, K, V> {
     }
 }
 
-impl<'a, 'arena, K: Clone + Eq + Hash, V: Clone> IntoIterator for &'a InlineMap<'arena, K, V> {
+impl<'a, 'arena, K: Copy + Eq + Hash, V: Copy> IntoIterator for &'a InlineMap<'arena, K, V> {
     type Item = (&'a K, &'a V);
     type IntoIter = Iter<'a, K, V>;
 
@@ -119,8 +117,8 @@ impl<'a, 'arena, K: Clone + Eq + Hash, V: Clone> IntoIterator for &'a InlineMap<
         match self {
             InlineMap::Empty => Iter::Empty(iter::empty()),
             InlineMap::Single(x) => Iter::Single(iter::once((&x.0, &x.1))),
-            InlineMap::Pair(a, b) => Iter::Pair([(&a.0, &a.1), (&b.0, &b.1)].into_iter()),
-            InlineMap::Multiple(v) => Iter::Multiple(v.iter()),
+            InlineMap::Pair([a, b]) => Iter::Pair([(&a.0, &a.1), (&b.0, &b.1)].into_iter()),
+            InlineMap::Multiple(map) => Iter::Multiple(map.iter()),
         }
     }
 }
@@ -156,7 +154,9 @@ mod tests {
         map.insert(1, 10, &arena);
         assert!(matches!(map, InlineMap::Single(_)));
         map.insert(2, 20, &arena);
-        assert!(matches!(map, InlineMap::Pair(_, _)));
+        assert!(matches!(map, InlineMap::Pair(_)));
+        let pair: Vec<(&usize, &usize)> = map.iter().collect();
+        assert_eq!(pair, vec![(&1, &10), (&2, &20)]);
         map.insert(3, 30, &arena);
         assert!(matches!(map, InlineMap::Multiple(_)));
         let collected: HashMap<&usize, &usize> = map.iter().collect();

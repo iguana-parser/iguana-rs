@@ -475,7 +475,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for EscapedLitParser<'i, 'arena> {
         stats.terminal_nodes_count = self.count_terminal_nodes();
         stats.ambiguous_nodes_count = self.count_ambiguous_nodes();
         for (_, node) in self.gss_nodes() {
-            stats.record("GssNode::edges: InlineVec", node.edges().len());
+            stats.record("GssNode::edges: Edges", node.edges().len());
             stats.record(
                 "GssNode::popped_elements: InlineMap",
                 node.popped_elements().len(),

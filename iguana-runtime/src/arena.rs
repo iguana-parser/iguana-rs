@@ -15,7 +15,8 @@ use crate::{
 pub struct Arena(Bump);
 
 /// A `Vec` allocated from an [`Arena`]. Backs the parser's descriptors and
-/// other large accumulators, and the spilled buffers of `InlineVec`.
+/// other large accumulators, the spilled buffers of `InlineVec`, and the edges
+/// of a GSS node with more than one edge.
 pub type ArenaVec<'arena, T> = AVec<T, &'arena Bump>;
 
 /// An [`IdVec`] allocated from an [`Arena`]. Backs the parser's SPPF node,
